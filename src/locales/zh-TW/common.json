@@ -69,6 +69,49 @@
     "note": "這是一台假電腦，十萬個檔案都是編的，搜尋在你的瀏覽器裡跑。在 Arke 裡先到設定開啟「搜尋整台電腦」，就能這樣找你自己的檔案。",
     "syntax": "搜尋語法"
   },
+  "desk": {
+    "title": "分頁、雙窗格、預覽",
+    "folders": { "photos": "照片", "picks": "精選", "wallpaper": "桌布" },
+    "photos": {
+      "lake": "秋天的湖",
+      "meadow": "草原",
+      "mountains": "雪山",
+      "dunes": "沙丘",
+      "sea": "外海",
+      "night": "月虹"
+    },
+    "split": "分割成兩個窗格",
+    "unsplit": "取消分割",
+    "dropHere": "放開即可並排開啟「{{name}}」",
+    "moveTo": "移動到「{{name}}」",
+    "copyTo": "複製到「{{name}}」",
+    "noTarget": "拖到資料夾上",
+    "empty": "把檔案拖進來",
+    "look": "快速預覽",
+    "step": "上一個／下一個",
+    "previous": "上一個",
+    "next": "下一個",
+    "tricks": {
+      "split": { "how": "把分頁拖到右半邊", "what": "並排開啟" },
+      "move": { "how": "把照片拖到另一邊", "what": "搬過去" },
+      "look": { "how": "選一張按空白鍵", "what": "快速預覽" }
+    },
+    "note": "六張照片是用程式算出來的，每一張裡都是同一道彩虹。"
+  },
+  "download": {
+    "free": "免費、開源",
+    "needs": "大多數電腦用這個就對了。需要 Windows 10 1809 或更新的版本。",
+    "others": "其他下載",
+    "files": {
+      "portable": { "name": "免安裝版", "for": "只有一個執行檔" },
+      "setupArm": { "name": "ARM64 安裝版", "for": "Snapdragon 筆電" },
+      "portableArm": { "name": "ARM64 免安裝版", "for": "只有一個執行檔" }
+    },
+    "copied": "已複製",
+    "signature": "執行檔還沒有程式碼簽章，第一次執行時 SmartScreen 可能會要你確認。",
+    "official": "官方檔案只在 GitHub 和 Scoop 發布，其他下載站都不是我經營的。",
+    "why": "有人放過帶木馬的假檔案"
+  },
   "site": {
     "folder": "首頁",
     "nav": "選單",

@@ -39,7 +39,7 @@ test('all screens are drawn', async ({ page }) => {
   await expect(async () => {
     expect(await page.locator('#sky').evaluate(brightest)).toBeGreaterThan(60);
   }).toPass({ timeout: 60_000 });
-  for (const screen of ['.speed', '.finder']) {
+  for (const screen of ['.speed', '.finder', '.desk', '.get']) {
     await page.locator(screen).evaluate((section) => section.scrollIntoView());
     await expect(async () => {
       expect(await page.locator(`${screen} canvas`).evaluate(brightest)).toBeGreaterThan(60);
