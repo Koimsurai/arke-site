@@ -15,6 +15,23 @@
     "hint": "刪掉 Arke.txt 試試",
     "undo": "復原"
   },
+  "speed": {
+    "arke": "Arke",
+    "explorer": "檔案總管",
+    "seconds": "秒",
+    "took": "{{time}} 秒",
+    "task": "動作",
+    "tasks": {
+      "copy": "複製 {{total}} 個檔案",
+      "move": "搬移 {{total}} 個檔案",
+      "extract": "解壓縮 {{total}} 個檔案",
+      "erase": "永久刪除裝了 {{total}} 個檔案的資料夾",
+      "recycleFolder": "把裝了 {{total}} 個檔案的資料夾丟進資源回收筒",
+      "recycleFiles": "把 {{total}} 個檔案一個個丟進資源回收筒"
+    },
+    "note": "照實測的秒數播放，每一筆刻線是一個檔案。Windows 11、Arke 0.14，只開 Microsoft Defender。",
+    "how": "怎麼量的"
+  },
   "site": {
     "folder": "首頁",
     "nav": "選單",

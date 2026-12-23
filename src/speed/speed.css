@@ -1,0 +1,202 @@
+.speed {
+  --grey: 205, 208, 213;
+  --chalk: 236, 234, 226;
+  /* One moon; everything else is placed around it. */
+  --moon: min(21vw, 31vh, 420px);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: max(100vh, 780px);
+  padding: 6vh 24px 26px;
+  overflow: hidden;
+  color: rgb(var(--chalk));
+}
+
+.speed canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.speed > :not(canvas) {
+  position: relative;
+}
+
+.speed h2 {
+  color: var(--color-paper);
+  font: 500 34px / 1.3 var(--font-serif);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.racers {
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--moon) * 0.95);
+  margin-top: 6.5vh;
+}
+
+.racer {
+  width: var(--moon);
+  text-align: center;
+}
+
+.racer .disc {
+  height: var(--moon);
+}
+
+/* Without WebGL the moons are plain discs that fill up. */
+.flat .disc {
+  border: 1px solid rgba(var(--chalk), 0.35);
+  border-radius: 50%;
+  background: linear-gradient(to left, rgba(var(--chalk), 0.72) var(--lit, 0%), transparent 0);
+}
+
+.racer h3 {
+  margin-top: 30px;
+  color: rgba(var(--chalk), 0.8);
+  font: 500 17px / 1.4 var(--font-serif);
+  letter-spacing: 0.05em;
+}
+
+.racer .clock {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  color: rgba(var(--chalk), 0.62);
+  font: 400 60px / 1.15 var(--font-serif);
+  transition: color 0.4s;
+}
+
+.racer.done .clock {
+  color: var(--color-paper);
+}
+
+.racer .time {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.racer .clock small {
+  font-size: 17px;
+}
+
+.racer .count {
+  color: rgba(var(--chalk), 0.55);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The same rows as the list in the window. */
+.tasks {
+  width: min(720px, 100%);
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+.task {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px 96px;
+  align-items: center;
+  column-gap: 14px;
+  width: 100%;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 6px;
+  color: rgba(var(--grey), 0.77);
+  font-size: 13px;
+  text-align: left;
+}
+
+.task > :not(:first-child) {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.task > :nth-child(2) {
+  color: #e6e8eb;
+}
+
+.task.head {
+  height: 30px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid rgba(var(--grey), 0.085);
+  border-radius: 0;
+  color: rgba(var(--grey), 0.56);
+  font-size: 12.5px;
+}
+
+.task.head > :nth-child(2) {
+  color: inherit;
+}
+
+button.task > :first-child {
+  color: #e6e8eb;
+}
+
+button.task:hover {
+  background: rgba(var(--grey), 0.05);
+}
+
+button.task[aria-pressed="true"] {
+  background: rgba(251, 146, 60, 0.17);
+}
+
+.speed .note {
+  margin-top: 16px;
+  color: rgba(var(--grey), 0.5);
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.speed .note a {
+  color: rgba(var(--grey), 0.77);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--grey), 0.3);
+  text-underline-offset: 3px;
+}
+
+.speed .note a:hover {
+  color: #fff;
+}
+
+@media (max-width: 899.98px) {
+  .speed {
+    --moon: 34vw;
+
+    padding: 72px 12px 28px;
+  }
+
+  .speed h2 {
+    font-size: 23px;
+  }
+
+  .racers {
+    gap: 15vw;
+    margin-top: 56px;
+  }
+
+  .racer h3 {
+    margin-top: 24px;
+    font-size: 15px;
+  }
+
+  .racer .clock {
+    font-size: 44px;
+  }
+
+  .racer .count {
+    white-space: nowrap;
+  }
+
+  .task {
+    grid-template-columns: minmax(0, 1fr) 58px 58px;
+    column-gap: 6px;
+    height: 38px;
+    padding: 0 10px;
+  }
+}

@@ -29,6 +29,8 @@ pnpm dev                              # http://localhost:13998
 - `src/home`: the first screen. `Hero.tsx` is the markup, `scene.ts` ties the rest together: the sky and the falling
   pieces are WebGL (`sky.ts`, `shards.ts`, `shaders.ts`), the window is plain HTML (`explorer.ts`, `preview.ts`,
   `menu.ts`), and the curved text and buttons are SVG (`orbit.ts`).
+- `src/speed`: the second screen, a race between Arke and File Explorer at the speed that was measured. The numbers are
+  in `tasks.ts`; they come from Arke's `docs/benchmarks.md`.
 - `src/locales`: every text on the page.
 - `src/assets/arke`: icons that belong to Arke.
 
