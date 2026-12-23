@@ -15,7 +15,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio;
   vec3 near=texture(uNear,uvOf(p)).rgb,far=texture(uFar,uvOf(p)).rgb;
   vec2 h=uWindow.zw*.5,m=uWindow.xy+h,q=abs(p-m)-h+12.;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-12.;
   vec3 space=vec3(.0004,.0004,.0005),c=space+near*.46+far*.26;
-  if(p.y<uReach){c=tone(c)-tone(space);o=vec4(c,max(c.r,max(c.g,c.b)));return;}
+  if(p.y<uReach){c=(tone(c)-tone(space))*smoothstep(0.,60.,p.y);o=vec4(c,max(c.r,max(c.g,c.b)));return;}
   vec2 s=p-vec2(0.,uReach);float high=uSize.y-uReach;
   c+=vec3(.62,.61,.58)*star(s+vec2(29.,0.))*smoothstep(high*.95,high*.5,s.y)*exp(-dot(far,vec3(30.)));
   // The glass is almost opaque, but the bow behind it shows as a soft light, and stronger along the edge.
@@ -68,7 +68,8 @@ uniform sampler2D uNames,uState;uniform vec4 uWindow;uniform vec2 uSize;uniform 
 void main(){
   vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio,w=abs(p-uWindow.xy-uWindow.zw*.5)-uWindow.zw*.5;
   if(uGlow<.5&&max(w.x,w.y)<-.5)discard;
-  float row=clamp(vAt.y,0.,.99999)*uLanes,lane=floor(row),f=row-lane,each=uLanes/7.,kind=floor(lane/each),line=kind*4.+lane-kind*each;
+  // Red is on top, as in the sky, which puts it on the left where the ribbon comes down, as on the second screen.
+  float row=clamp(vAt.y,0.,.99999)*uLanes,f=fract(row),lane=uLanes-1.-floor(row),each=uLanes/7.,kind=floor(lane/each),line=kind*4.+lane-kind*each;
   vec2 dx=vec2(dFdx(vAt.x)/uPeriod,-dFdx(vAt.y)*uLanes/uAcross),dy=vec2(dFdy(vAt.x)/uPeriod,-dFdy(vAt.y)*uLanes/uAcross);
   float u=vAt.x/uPeriod+uTravel[int(line)];
   float ink=textureGrad(uNames,vec2(u,(line+1.-f)/uAcross),dx,dy).r;
@@ -85,7 +86,7 @@ void main(){
   float engraved=mix(thick,smoothstep(thick+e,thick-e,abs(f-.5)*2.),smoothstep(2.,3.6,tall*uRatio))*(.30+.70*wave);
   float a=mix(ink*(.42+.80*wave),engraved*.62,far);
   float lit=mix(state.r,state.g,smoothstep(0.,1.,clamp(uMix*2.2-1.2*vAt.x/(vAt.x+120.),0.,1.)));
-  vec3 hue=spec(row/uLanes),pure=pow(hue/max(hue.r,max(hue.g,hue.b)),vec3(.82));
+  vec3 hue=spec(1.-row/uLanes),pure=pow(hue/max(hue.r,max(hue.g,hue.b)),vec3(.82));
   vec3 calm=mix(pure,vec3(.92,.90,.86),.10)*.78;
   vec3 dark=mix(pure,vec3(.80,.79,.76),.55)*.135;
   vec3 shine=mix(pure,vec3(1.,.98,.94),.30)*1.12;

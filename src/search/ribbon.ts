@@ -10,6 +10,8 @@ const POINTS = 320;
 const READABLE = 8;
 /** On narrow screens search.css leaves more than this above the title. */
 const ROOM_ABOVE = 150;
+/** How far the ribbon lights up the screen before where it stays on its own, in pixels. */
+const GLOW = 120;
 /** How much of the points go to the arch; the others are for the way down from the second screen. */
 const ARCH = 0.72;
 
@@ -85,15 +87,12 @@ export function courseFor(width: number, height: number, window: Rect, titleTop:
     const turn = window.x * 0.45;
     const reach = Math.max(0, -(source.y + source.height));
     // A little further than the window, so that its edge cuts the ribbon off straight.
-    const end = { x: source.x + source.width * 0.8, y: -reach - width * 0.02, wide: width * 0.014 };
+    const end = { x: source.x + source.width * 0.8, y: -reach - width * 0.02, wide: width * 0.024 };
+    const wide = start.wide + (next.wide - start.wide) * turn;
     const climb = [
       start,
-      {
-        x: joint + turn,
-        y: start.y + (next.y - start.y) * turn,
-        wide: start.wide + (next.wide - start.wide) * turn,
-      },
-      { x: end.x + window.x * 0.42, y: end.y * 0.35, wide: width * 0.018 },
+      { x: joint + turn, y: start.y + (next.y - start.y) * turn, wide },
+      { x: end.x + window.x * 0.42, y: end.y * 0.35, wide: (wide + end.wide) / 2 },
       end,
     ] as const;
     return {
@@ -117,7 +116,8 @@ export function courseFor(width: number, height: number, window: Rect, titleTop:
     },
     hidden: width,
     focus: width * 0.45,
-    reach: 0,
+    // Only its glow gets there.
+    reach: GLOW,
   };
 }
 

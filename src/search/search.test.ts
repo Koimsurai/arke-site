@@ -166,7 +166,7 @@ describe('the course of the bow', () => {
       expect(far.x).toBeGreaterThan(source.x);
       expect(far.x).toBeLessThan(source.x + source.width);
       const near = spots.find(({ x }) => x >= 0);
-      expect(near?.wide).toBeGreaterThan(far.wide * 20);
+      expect(near?.wide).toBeGreaterThan(far.wide * 12);
     });
 
     it('stays clear of the table, the title and the edge of the screen', () => {
@@ -193,9 +193,9 @@ describe('the course of the bow', () => {
   it('passes above the title where there is no room beside the window', () => {
     const source = { x: 201, y: -560, width: 179, height: 280 };
     const course = courseFor(390, 844, { x: 12, y: 270, width: 366, height: 390 }, 220, source);
-    expect(course.reach).toBe(0);
     for (const { x, y, wide } of spotsOf(course)) {
       if (x >= 80 && x <= 390) expect(y + wide / 2).toBeLessThan(220);
+      if (x >= 0 && x <= 390) expect(y - wide / 2).toBeGreaterThan(0);
     }
   });
 });

@@ -40,7 +40,8 @@ pnpm dev                              # http://localhost:13998
 - `src/locales`: every text on the page.
 - `src/assets/arke`: icons that belong to Arke.
 
-CI builds every pull request and keeps pictures of all screens for a week: `gh run download <run> -n screens`.
+To look at a pull request without building it, get the site from its CI run: `gh run download <run> -n site -D .output`,
+then `pnpm start`.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org), the same way as in Arke.
 
