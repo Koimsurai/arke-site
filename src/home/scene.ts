@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { stageNow } from '@/stage/current';
 import { find, listenUntil, type Listen } from './dom';
 import { Explorer } from './explorer';
 import { BOW_INNER, BOW_WIDTH, measure, type Geometry, type Rect } from './geometry';
@@ -23,6 +24,8 @@ type Step =
   | { kind: 'parts'; files: SiteFile[] }
   | { kind: 'library'; ids: number[] }
   | { kind: 'rename'; file: SiteFile; name: string };
+
+let library: Library | null = null;
 
 /** The first screen: a folder whose files are the things on the page. Delete one and it is gone. */
 class HeroScene {
@@ -74,8 +77,12 @@ class HeroScene {
     };
 
     const random = seededRandom(20261223);
-    this.library = new Library(random, names);
-    void graphicsAwake().then(() => {
+    // Making up 100,000 files takes a while. Whoever comes back finds the same ones, all in place again.
+    library ??= new Library(random, names);
+    library.removed.fill(0);
+    this.library = library;
+    // A bow that comes along from another page is there first: building the sky would make it stumble.
+    void Promise.all([graphicsAwake(), stageNow()?.still()]).then(() => {
       if (!signal.aborted) this.light(random);
     });
 
@@ -149,6 +156,9 @@ class HeroScene {
     this.shards = this.sky && new Shards(this.sky.gl, this.reduced);
     this.hero.classList.toggle('flat', !this.sky);
     this.sky?.resize(this.geometry);
+    const stage = stageNow();
+    if (stage?.arriving) this.sky?.skipIntro();
+    if (!this.sky) stage?.skyShown();
     // The page may have been used in the meantime.
     this.selectionChanged();
     this.settle();
@@ -159,7 +169,15 @@ class HeroScene {
     const { sky, shards } = this;
     if (!sky?.ready || !this.pacer.due(time, sky.busy || shards?.busy)) return;
     if (sky.lower()) this.layout();
+    const stage = stageNow();
+    sky.bowThere = 1 - (stage?.standsIn ?? 0);
     sky.draw();
+    if (stage?.arriving) {
+      stage.skyShown();
+      if (!this.reduced) {
+        find(this.hero, '#sky').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+      }
+    }
     const whole = shards?.draw(this.geometry, sky.ratio, !this.file('window').gone) ?? [];
     for (const part of whole) this.showPart(part, true);
   };

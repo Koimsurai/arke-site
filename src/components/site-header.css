@@ -28,6 +28,7 @@
 }
 
 .site-header nav a {
+  position: relative;
   padding: 4px 0;
   background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 1px no-repeat;
   transition:
@@ -38,7 +39,24 @@
 .site-header nav a:hover,
 .site-header nav a[aria-current="page"] {
   color: #fff;
+}
+
+.site-header nav a:not([aria-current="page"]):hover {
   background-size: 100% 1px;
+}
+
+/* The line under the page one is on goes over to the next one. */
+.site-header .here {
+  position: absolute;
+  inset: auto 0 0;
+  display: none;
+  height: 1px;
+  background: #fff;
+}
+
+.site-header [aria-current="page"] .here {
+  display: block;
+  view-transition-name: page-line;
 }
 
 @media (max-width: 899.98px) {

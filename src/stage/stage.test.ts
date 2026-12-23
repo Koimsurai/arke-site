@@ -1,5 +1,6 @@
 import { expect, test } from 'vite-plus/test';
-import { between, spread, stopsOf } from './rail';
+import { between, spread, stopsOf } from './marks';
+import { angleAt, archShape, mixShapes, pointOn, railShape, skyShape } from './shape';
 
 const gapsOf = (at: readonly number[], height: number) => at.slice(1).map((u, i) => (u - at[i]) * height);
 
@@ -43,4 +44,35 @@ test('without room for all names the small ones give theirs up', () => {
   for (const gap of gapsOf(majors, 420)) expect(gap).toBeGreaterThan(20);
   expect(at.every((u) => u >= 0 && u <= 1)).toBe(true);
   expect(at.toSorted((a, b) => a - b)).toEqual(at);
+});
+
+test('the bow beside a text has its newest end up, and stands on the right of the text', () => {
+  const rail = railShape(850, 1440, 900, 0);
+  const [top, middle, bottom] = [0, 0.5, 1].map((place) => pointOn(rail, place));
+  expect(Math.abs(top.y - 128)).toBeLessThan(6);
+  expect(Math.abs(bottom.y - 788)).toBeLessThan(6);
+  expect(middle.x).toBeLessThan(top.x);
+  // Its outer edge is the one next to the text.
+  expect(pointOn(rail, 0.5, rail.wide).x).toBeCloseTo(850 + 84);
+});
+
+test('the bow over the changelog stands on the ground, and rolls to the side in small steps', () => {
+  const arch = archShape(720, 700, 640);
+  expect(pointOn(arch, 0.5, arch.wide).y).toBeCloseTo(60);
+  expect(pointOn(arch, 0).x).toBeGreaterThan(1200);
+  expect(angleAt(arch, 0.5)).toBe(0);
+  const rail = railShape(850, 1440, 900, 1);
+  let before = pointOn(arch, 0.5);
+  for (let i = 1; i <= 50; i++) {
+    const now = pointOn(mixShapes(arch, rail, i / 50), 0.5);
+    expect(Math.hypot(now.x - before.x, now.y - before.y)).toBeLessThan(20);
+    before = now;
+  }
+});
+
+test('the bow of the first page is as large as the real one there, and never far above the view', () => {
+  const sky = skyShape(1440, 900);
+  expect(1 / sky.bend).toBeCloseTo(50.4 * 22);
+  expect(sky.y).toBeCloseTo(18 + 3.3 * 22);
+  expect(skyShape(1440, 900, 5000).y).toBeGreaterThan(-200);
 });

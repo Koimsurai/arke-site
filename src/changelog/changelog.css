@@ -14,15 +14,12 @@
   height: calc(var(--arch) + 40px);
 }
 
-.changelog-head canvas {
+/* Where the bow stands. It is drawn on the canvas of all pages, see stage/. */
+.changelog-sky {
   position: relative;
   top: -64px;
-  display: block;
-  width: 100%;
   height: calc(var(--arch) + 64px);
   margin-bottom: -64px;
-  /* It ends in the haze over the ground, as real ones do. */
-  mask-image: linear-gradient(#000 86%, transparent);
 }
 
 .changelog-title {
@@ -178,6 +175,20 @@
   line-height: 1.8;
   overflow-wrap: anywhere;
   white-space: pre-line;
+}
+
+/* What someone asked for on top of the first few. */
+@media (prefers-reduced-motion: no-preference) {
+  .changes li.late {
+    animation: change-in 0.45s ease-out both;
+  }
+}
+
+@keyframes change-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
 }
 
 .changes li::marker {

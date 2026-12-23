@@ -36,7 +36,7 @@ test.describe('changelog', () => {
   test('the bow says what a line stands for and leads to its release', async ({ page }) => {
     await page.goto('/changelog');
     await expect(page.locator('section[id="0.1.1"] li').first()).toBeAttached();
-    const bow = await page.locator('.changelog-head canvas').boundingBox();
+    const bow = await page.locator('.changelog-sky').boundingBox();
     if (!bow) throw new Error('no bow');
     // A little below its top, in the middle of the band.
     await page.mouse.move(bow.x + bow.width / 2, bow.y + 98 + (bow.height - 98) * 0.1);
@@ -143,6 +143,22 @@ test('the first page leads to the others and back', async ({ page }) => {
   await page.getByRole('link', { name: 'Arke 首頁' }).click();
   await expect(page.locator('#status')).toHaveText(/^7 /);
   expect(problems).toEqual([]);
+});
+
+test('all pages share one bow, which moves from page to page', async ({ page }) => {
+  await page.goto('/docs');
+  const beside = page.locator('.bow-toc.beside');
+  await expect(beside).toBeAttached();
+  await page.locator('#bow-stage').evaluate((bow) => bow.setAttribute('data-same', ''));
+  await page.locator('.site-header').getByRole('link', { name: '更新紀錄' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: '更新紀錄' })).toBeVisible();
+  // It is over the title first, and beside the text once that is read.
+  await expect(beside).not.toBeAttached();
+  await page.evaluate(() => scrollTo(0, 1.5 * innerHeight));
+  await expect(beside).toBeAttached();
+  await page.getByRole('link', { name: 'Arke 首頁' }).click();
+  await expect(page.locator('#status')).toHaveText(/^7 /);
+  await expect(page.locator('#bow-stage[data-same]')).toBeAttached();
 });
 
 test('nothing sticks out on a phone', async ({ page }) => {

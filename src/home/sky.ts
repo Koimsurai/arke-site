@@ -42,6 +42,8 @@ export class Sky {
   /** Brightens the planet's rim while something is dragged towards it. */
   readonly rimLight = new Glide(0);
   readonly bowLight = new Glide(0);
+  /** Less than 1 while the bow that came along from another page is still in its place. */
+  bowThere = 1;
   private readonly selecting = new Glide(0);
 
   private geometry: Geometry | null = null;
@@ -104,6 +106,11 @@ export class Sky {
     attribute(gl, 0, 4, this.seeds);
     attribute(gl, 1, 1, this.places);
     this.stateBuffer = attribute(gl, 2, 1, this.states);
+  }
+
+  /** Begins after the intro, for visitors who bring the bow with them from another page. */
+  skipIntro() {
+    this.born = seconds() - INTRO;
   }
 
   resize(geometry: Geometry) {
@@ -244,7 +251,7 @@ export class Sky {
     gl.uniform1f(at.uLit, this.selectedGain);
     gl.uniform1f(at.uFall, this.fallen(this.moving, now - this.movedAt, 2.6, 2.2, 1.4));
     gl.uniform1f(at.uFallAll, this.fallen(this.all, now - this.allAt, 3.4, 2.6, 1.5));
-    gl.uniform1f(at.uGain, 1 + 0.55 * glow + 0.6 * this.bowLight.step(step, 0.2));
+    gl.uniform1f(at.uGain, (1 + 0.55 * glow + 0.6 * this.bowLight.step(step, 0.2)) * this.bowThere);
     gl.drawArrays(gl.POINTS, 0, FILE_COUNT);
     gl.disable(gl.BLEND);
   }

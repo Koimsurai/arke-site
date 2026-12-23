@@ -5,6 +5,7 @@ import logo from '@/assets/arke/logo.svg?url';
 import { Icon } from '@/components/Icon';
 import { Mark } from '@/components/Mark';
 import { LINKS, RELEASE } from '@/lib/release';
+import { stageNow } from '@/stage/current';
 import { startHero } from './scene';
 import './hero.css';
 
@@ -25,7 +26,11 @@ function EyeShape() {
 export function Hero() {
   const { t } = useTranslation();
   const heroRef = useRef<HTMLElement>(null);
-  useEffect(() => (heroRef.current ? startHero(heroRef.current, t) : undefined), [t]);
+  useEffect(() => {
+    if (!heroRef.current) return;
+    stageNow()?.enterHome();
+    return startHero(heroRef.current, t);
+  }, [t]);
 
   return (
     <section className="hero" ref={heroRef}>

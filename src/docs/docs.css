@@ -19,6 +19,7 @@
 }
 
 .docs-pages a {
+  position: relative;
   color: var(--quiet);
   text-decoration: none;
   transition: color 0.2s;
@@ -29,15 +30,21 @@
   color: var(--color-paper);
 }
 
-.docs-pages a[aria-current="page"]::before {
-  display: inline-block;
+/* The dot runs along to the page that is opened. It takes no room, so the names stay where they are. */
+.docs-pages .here {
+  position: absolute;
+  top: -9px;
+  left: calc(50% - 2px);
+  display: none;
   width: 4px;
   height: 4px;
-  margin-right: 7px;
   border-radius: 50%;
   background: var(--color-signal);
-  vertical-align: 0.22em;
-  content: "";
+}
+
+.docs-pages [aria-current="page"] .here {
+  display: block;
+  view-transition-name: page-dot;
 }
 
 /* ---- The text ---- */

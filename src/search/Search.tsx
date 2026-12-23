@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import logo from '@/assets/arke/logo.svg?url';
 import { Icon } from '@/components/Icon';
+import { stageNow } from '@/stage/current';
 import { Finder } from './finder';
 import './search.css';
 
@@ -22,7 +23,11 @@ export function Search() {
       ready: (total: string) => t('search.ready', { total }),
       matched: (total: string) => t('search.matched', { total }),
     };
-    finderRef.current = new Finder(sectionRef.current, texts, t('search.greeting'), life.signal);
+    const section = sectionRef.current;
+    // Making up a computer takes a while. A bow that comes from another page goes first.
+    void Promise.resolve(stageNow()?.still()).then(() => {
+      if (!life.signal.aborted) finderRef.current = new Finder(section, texts, t('search.greeting'), life.signal);
+    });
     return () => life.abort();
   }, [t]);
 

@@ -29,6 +29,7 @@ function Pages() {
               activeOptions={{ exact: true, includeHash: false }}
             >
               {t(`pages.${page}`)}
+              <i className="here" />
             </Link>
           </li>
         ))}
@@ -71,15 +72,20 @@ export function Docs({ id, page }: { id: PageId; page: Page }) {
   );
 }
 
+/** The bow stands beside this page too, with no names on it. */
+const NOTHING: never[] = [];
+
 export function MissingPage() {
   const { t } = useTranslation('docs');
+  const textRef = useRef<HTMLElement>(null);
   return (
     <main className="docs">
       <SiteHeader />
-      <article className="article">
+      <article className="article" ref={textRef}>
         <Pages />
         <h1>{t('missing')}</h1>
       </article>
+      <BowToc label={t('contents')} items={NOTHING} text={textRef} />
     </main>
   );
 }

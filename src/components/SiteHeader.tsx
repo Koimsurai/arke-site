@@ -13,8 +13,14 @@ export function SiteHeader() {
         <Mark />
       </Link>
       <nav>
-        <Link to="/docs/{-$page}">{t('nav.docs')}</Link>
-        <Link to="/changelog">{t('nav.changelog')}</Link>
+        <Link to="/docs/{-$page}">
+          {t('nav.docs')}
+          <i className="here" />
+        </Link>
+        <Link to="/changelog">
+          {t('nav.changelog')}
+          <i className="here" />
+        </Link>
         <a className="optional" href={LINKS.repository}>
           GitHub
         </a>

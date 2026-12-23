@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { railOf } from './rail';
+import { stageNow } from '@/stage/current';
+import { glideTo } from '@/stage/glide';
+import { Rail } from '@/stage/rail';
 import './bow-toc.css';
 
 interface TocItem {
@@ -14,35 +16,36 @@ interface Props {
   items: readonly TocItem[];
   /** The text it goes along with. */
   text: RefObject<HTMLElement | null>;
+  /** Where the bow stands before the text begins, if the page opens with it. */
+  sky?: RefObject<HTMLElement | null>;
+  /** Tells where every section begins on the bow, whenever that changes. */
+  onPlaces?: (places: ReadonlyMap<string, number>) => void;
 }
 
-/** Jumps far, glides near: past hundreds of changes there is nothing to see on the way. */
-function go(id: string) {
-  const section = document.getElementById(id);
-  if (!section) return;
-  const far = Math.abs(section.getBoundingClientRect().top) > 4 * innerHeight;
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  section.scrollIntoView({ block: 'start', behavior: far || calm ? 'auto' : 'smooth' });
-  history.replaceState(history.state, '', `#${id}`);
-}
-
-/** The table of contents: a bow beside the text, see rail.ts. On a phone it stands at the edge and opens a list. */
-export function BowToc({ label, items, text }: Props) {
+/** The table of contents: the names beside the bow, see stage/rail.ts. On a phone it opens a list instead. */
+export function BowToc({ label, items, text, sky, onPlaces }: Props) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<Rail | null>(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root || !text.current) return;
+    const stage = stageNow();
+    if (!stage || !rootRef.current || !text.current) return;
     const life = new AbortController();
-    railOf({
-      root,
+    const rail = new Rail({
+      stage,
+      root: rootRef.current,
       text: text.current,
-      names: [...root.querySelectorAll<HTMLElement>('[data-id]')],
+      sky: sky?.current ?? undefined,
+      onPlaces,
       signal: life.signal,
     });
+    railRef.current = rail;
+    stage.enter(rail);
     return () => life.abort();
-  }, [items, text]);
+  }, [text, sky, onPlaces]);
+
+  useEffect(() => railRef.current?.rename(), [items]);
 
   useEffect(() => {
     if (!open) return;
@@ -59,17 +62,24 @@ export function BowToc({ label, items, text }: Props) {
     return () => life.abort();
   }, [open]);
 
+  const go = (id: string) => {
+    const section = document.getElementById(id);
+    if (!section || !text.current) return;
+    history.replaceState(history.state, '', `#${id}`);
+    void glideTo(section, text.current);
+  };
+
   return (
     <div className="bow-toc" ref={rootRef} data-open={open || undefined}>
-      <canvas aria-hidden="true" />
       <button
         type="button"
         className="bow-toc-grip"
         aria-label={label}
         aria-expanded={open}
+        hidden={!items.length}
         onClick={() => setOpen(!open)}
       />
-      <nav aria-label={label}>
+      <nav aria-label={label} hidden={!items.length}>
         <ol>
           {items.map(({ id, title, minor }) => (
             <li key={id} data-id={id} data-minor={minor ? '' : undefined}>

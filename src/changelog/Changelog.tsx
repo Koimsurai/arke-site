@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BowToc } from '@/components/BowToc';
 import { Icon } from '@/components/Icon';
@@ -6,7 +6,9 @@ import { Rich } from '@/components/Rich';
 import { SiteHeader } from '@/components/SiteHeader';
 import { formatCount } from '@/home/format';
 import { LINKS } from '@/lib/release';
-import { bowOf, type ChangeBow } from './bow';
+import { stageNow } from '@/stage/current';
+import { glideTo } from '@/stage/glide';
+import { ChangeLines } from './lines';
 import { isFound, wordsOf, type Change, type Group, type Outline, type Release } from './parse';
 import '@/components/article.css';
 import './changelog.css';
@@ -15,11 +17,11 @@ import './changelog.css';
 const FIRST_FIXES = 8;
 
 /** The anchor of a release, such as `#0.14.2`. */
-const show = (version: string) => document.getElementById(version)?.scrollIntoView({ block: 'start' });
+const sectionOf = (version: string) => document.getElementById(version);
 
-function Entry({ change, words }: { change: Change; words: readonly string[] }) {
+function Entry({ change, words, late }: { change: Change; words: readonly string[]; late: boolean }) {
   return (
-    <li>
+    <li className={late ? 'late' : undefined}>
       {change.title && (
         <h4>
           <Rich text={change.title} words={words} />
@@ -35,7 +37,7 @@ function Entry({ change, words }: { change: Change; words: readonly string[] }) 
   );
 }
 
-function Changes({ group, words }: { group: Group; words: readonly string[] }) {
+const Changes = memo(function Changes({ group, words }: { group: Group; words: readonly string[] }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { kind, lead, changes } = group;
@@ -52,8 +54,13 @@ function Changes({ group, words }: { group: Group; words: readonly string[] }) {
         </h3>
       )}
       <ul>
-        {shown.map((change) => (
-          <Entry key={`${change.title}${change.text}`} change={change} words={words} />
+        {shown.map((change, i) => (
+          <Entry
+            key={`${change.title}${change.text}`}
+            change={change}
+            words={words}
+            late={open && !words.length && i >= FIRST_FIXES}
+          />
         ))}
       </ul>
       {short && (
@@ -63,7 +70,7 @@ function Changes({ group, words }: { group: Group; words: readonly string[] }) {
       )}
     </div>
   );
-}
+});
 
 /** Only the changes that were searched for. */
 function search(releases: readonly Release[], words: readonly string[]): Map<string, Group[]> {
@@ -85,8 +92,8 @@ interface Props {
 
 export function Changelog({ outline, latest }: Props) {
   const { t } = useTranslation();
-  const headRef = useRef<HTMLDivElement>(null);
-  const bowRef = useRef<ChangeBow | null>(null);
+  const skyRef = useRef<HTMLDivElement>(null);
+  const lines = useMemo(() => new ChangeLines(outline), [outline]);
   const [releases, setReleases] = useState<Release[]>([latest]);
   const [text, setText] = useState('');
   const [pointed, setPointed] = useState(-1);
@@ -117,47 +124,74 @@ export function Changelog({ outline, latest }: Props) {
 
   useEffect(() => {
     let gone = false;
-    void import('./releases').then(({ releases: all }) => {
-      if (!gone) setReleases(all);
+    let frame = 0;
+    // All at once they would make the page stumble, so they come after the bow, one in each frame.
+    void Promise.all([import('./releases'), stageNow()?.still()]).then(([{ releases: all }]) => {
+      const add = (count: number) => {
+        if (gone) return;
+        setReleases(all.slice(0, count));
+        if (count < all.length) frame = requestAnimationFrame(() => add(count + 1));
+      };
+      add(location.hash ? all.length : 2);
     });
     return () => {
       gone = true;
+      cancelAnimationFrame(frame);
     };
   }, []);
 
   // A link to an older release can only be followed when the ones before it have their full height.
   useEffect(() => {
-    if (complete && location.hash) show(decodeURIComponent(location.hash.slice(1)));
+    if (complete && location.hash) sectionOf(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
   }, [complete]);
 
+  // Every change is a line across the bow, which is the one of all pages.
   useEffect(() => {
-    if (!headRef.current) return;
+    const [stage, sky] = [stageNow(), skyRef.current];
+    if (!stage || !sky) return;
+    stage.texture = lines;
     const life = new AbortController();
-    bowRef.current = bowOf(headRef.current, {
-      outline,
-      signal: life.signal,
-      onPoint: setPointed,
-      onPick: (change) => {
-        history.replaceState(history.state, '', `#${versionOf[change]}`);
-        show(versionOf[change]);
+    const { signal } = life;
+    const under = ({ clientX, clientY }: MouseEvent) => stage.at((shape) => lines.changeUnder(shape, clientX, clientY));
+    const point = (change: number) => {
+      if (!lines.point(change)) return;
+      sky.style.cursor = change < 0 ? '' : 'pointer';
+      setPointed(change);
+      stage.wake();
+    };
+    sky.addEventListener('pointermove', (event) => point(under(event)), { signal });
+    sky.addEventListener('pointerleave', () => point(-1), { signal });
+    addEventListener('scroll', () => point(-1), { signal, passive: true });
+    sky.addEventListener(
+      'click',
+      (event) => {
+        const section = sectionOf(versionOf[under(event)] ?? '');
+        if (!section || !textRef.current) return;
+        point(-1);
+        history.replaceState(history.state, '', `#${section.id}`);
+        void glideTo(section, textRef.current);
       },
-    });
+      { signal },
+    );
     return () => life.abort();
-  }, [outline, versionOf]);
+  }, [lines, versionOf]);
+
+  const place = useCallback((places: ReadonlyMap<string, number>) => lines.place(places), [lines]);
 
   useEffect(() => {
     const found =
       words.length && complete ? Uint8Array.from(changes, (change) => Number(isFound(change, words))) : null;
-    bowRef.current?.light(found);
-  }, [words, complete, changes]);
+    lines.light(found);
+    stageNow()?.wake();
+  }, [lines, words, complete, changes]);
 
   const change = pointed >= 0 ? changes[pointed] : undefined;
 
   return (
     <main className="changelog">
       <SiteHeader />
-      <div className="changelog-head" ref={headRef}>
-        <canvas aria-hidden="true" />
+      <div className="changelog-head">
+        <div className="changelog-sky" ref={skyRef} />
         <div className="changelog-title">
           <h1>{t('nav.changelog')}</h1>
           <p className="changelog-facts">
@@ -209,7 +243,7 @@ export function Changelog({ outline, latest }: Props) {
           );
         })}
       </div>
-      <BowToc label={t('changelog.versions')} items={contents} text={textRef} />
+      <BowToc label={t('changelog.versions')} items={contents} text={textRef} sky={skyRef} onPlaces={place} />
     </main>
   );
 }
