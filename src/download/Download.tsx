@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Backdrop, EYE } from '@/bow/backdrop';
-import { lengthToButton } from '@/bow/course';
+import { lengthDownTo, lengthToButton } from '@/bow/course';
 import { Icon } from '@/components/Icon';
 import { eyePath } from '@/home/geometry';
 import { seconds } from '@/home/sky';
@@ -16,8 +16,11 @@ const SHAPE = { ...EYE, angle: 0, radius: 100_000 };
 /** Pixels per second: how fast the bow arrives, and the light that runs along it after a click. */
 const ARRIVAL = 1500;
 const RUSH = 1700;
-/** How far up the bow that light starts. */
+/** How far up the bow that light starts, and how far from the button the bow waits until this screen is in view. */
 const RUN_UP = 1100;
+const WAIT = 350;
+/** Its end is soft and bright, so it stays this far below the view while the visitor scrolls. */
+const AHEAD = 400;
 
 const OTHERS = ['portable', 'setupArm', 'portableArm'] as const;
 const SCOOP = ['scoop bucket add arke https://github.com/Koimsurai/scoop-bucket', 'scoop install arke/arke'];
@@ -35,7 +38,8 @@ export function Download() {
     if (!section) return;
     const life = new AbortController();
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let arrivedAt: number | null = null;
+    let arrived = false;
+    let grown = 0;
     let drawnAt = 0;
     let bright = 0;
     // oxlint-disable-next-line no-new -- it draws until the signal ends it
@@ -47,10 +51,10 @@ export function Download() {
         const elapsed = Math.min(0.1, now - drawnAt);
         drawnAt = now;
         bright += ((hoverRef.current ? 1 : 0) - bright) * (1 - Math.exp(-elapsed * 9));
-        // It starts to come down when a good part of the way to the button is in view.
-        if (arrivedAt === null && section.getBoundingClientRect().top < innerHeight * 0.6) arrivedAt = now;
-        const start = Math.max(0, end - 1500);
-        const grown = arrivedAt === null ? start : start + (now - arrivedAt) * ARRIVAL;
+        // It comes down with the scrolling, and goes on by itself when the button is in view.
+        arrived ||= section.getBoundingClientRect().top < innerHeight * 0.6;
+        const inView = Math.min(end - WAIT, lengthDownTo(points, scrollY + innerHeight + AHEAD));
+        grown = Math.max(grown + (arrived ? elapsed * ARRIVAL : 0), inView);
         const pulse = reduced ? -1e6 : end - RUN_UP + (now - clickedRef.current) * RUSH;
         return { open: 0, grown: reduced ? 1e6 : grown, pulse, gain: 1 + 0.45 * bright };
       },

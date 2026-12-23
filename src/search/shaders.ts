@@ -17,6 +17,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio;
   vec2 s=p-vec2(0.,uReach);float high=uSize.y-uReach;
   // It starts with the black that the second screen ends with.
   vec3 space=vec3(.0004,.0004,.0005)*mix(.44,1.,smoothstep(0.,300.,s.y)),c=space+near*.46+far*.26;
+  c=mix(space,c,smoothstep(0.,220.,uSize.y-p.y));
   if(s.y<0.){c=(tone(c)-tone(space))*smoothstep(0.,60.,p.y);o=vec4(c,max(c.r,max(c.g,c.b)));return;}
   c+=vec3(.62,.61,.58)*star(s+vec2(29.,0.))*smoothstep(high*.95,high*.5,s.y)*exp(-dot(far,vec3(30.)));
   // The glass is almost opaque, but the bow behind it shows as a soft light, and stronger along the edge.
@@ -61,7 +62,7 @@ void main(){float side=float(gl_VertexID&1),s=aAlong/uLanes;
 
 /**
  * Lines of file names in the colours of the bow, all on their way to the visitor. Up close they can be read; far
- * away each lane becomes a line of light. With a query, the names it found shine and the others go dark.
+ * away each lane becomes a line of light. With a query, the names it found stay bright and the others step back.
  */
 export const RIBBON_FRAGMENT = `#version 300 es
 precision highp float;precision highp sampler2D;in vec2 vAt;in float vSlope;out vec4 o;
@@ -88,14 +89,16 @@ void main(){
   float far=1.-smoothstep(4.,9.,tall),thick=.16+.62*wave,e=.75/max(tall*uRatio,.01);
   float engraved=mix(thick,smoothstep(thick+e,thick-e,abs(f-.5)*2.),smoothstep(2.,3.6,tall*uRatio))*(.30+.70*wave);
   float a=mix(ink*(.42+.80*wave),engraved*.62,far);
-  float lit=mix(state.r,state.g,smoothstep(0.,1.,clamp(uMix*2.2-1.2*vAt.x/(vAt.x+120.),0.,1.)));
+  float lit=mix(state.r,state.g,uMix);
   vec3 hue=spec(1.-row/uLanes),pure=pow(hue/max(hue.r,max(hue.g,hue.b)),vec3(.82));
   vec3 calm=mix(pure,vec3(.92,.90,.86),.10)*.78;
-  vec3 dark=mix(pure,vec3(.80,.79,.76),.55)*.135;
-  vec3 shine=mix(pure,vec3(1.,.98,.94),.30)*1.12;
+  // Together these are about as bright as the names without a query, so a search does not light up the page.
+  vec3 dark=mix(pure,vec3(.80,.79,.76),.35)*.24;
+  vec3 shine=mix(pure,vec3(1.,.98,.94),.26)*1.04;
   vec3 c=mix(calm,mix(dark,shine,lit),uAsked)*a;
-  if(uGlow>.5)c=mix(calm*a*.8,mix(dark*a*.5,shine*(a*2.2+.10)*(1.-.6*far),lit),uAsked);
+  if(uGlow>.5)c=mix(calm*a*.8,mix(dark*a*.8,shine*(a*1.25+.03)*(1.-.3*far),lit),uAsked);
   // The ribbon itself: just enough to tell that the names are on something, brighter where it turns to the light.
   c+=hue*(.012+.05*max(0.,vSlope))*mix(1.,.45,uAsked)*(.6+.8*wave);
   float edge=min(vAt.y,1.-vAt.y),soft=fwidth(vAt.y);
-  c*=smoothstep(0.,soft*1.5+.004,edge);o=vec4(c,max(c.r,max(c.g,c.b)));}`;
+  // It is gone where the next screen begins, or its names would be cut off there in a straight line.
+  c*=smoothstep(0.,soft*1.5+.004,edge)*smoothstep(0.,220.,uSize.y-p.y);o=vec4(c,max(c.r,max(c.g,c.b)));}`;

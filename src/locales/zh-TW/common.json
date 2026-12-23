@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Arke — 永遠不卡的 Windows 檔案總管",
-    "description": "Arke 是免費開源的 Windows 檔案總管：十萬個檔案捲起來一樣順，整台電腦的檔案打字就找得到。"
+    "description": "用 Rust 寫的 Windows 檔案總管，免費、開源。複製兩萬個小檔案只要 7 秒，開十萬個檔案的資料夾也不會卡。"
   },
   "nav": {
     "docs": "說明",
@@ -12,7 +12,7 @@
     "title": "Arke",
     "tagline": "永遠不卡的 Windows 檔案總管",
     "download": "下載 Arke",
-    "hint": "刪掉 Arke.txt 試試",
+    "hint": "把 Arke.txt 刪掉看看",
     "undo": "復原"
   },
   "speed": {
@@ -48,8 +48,8 @@
       "recycleFolder": "正在從 {{from}} 回收 {{total}} 個項目",
       "recycleFiles": "正在從 {{from}} 回收 {{total}} 個項目"
     },
-    "note": "照實測的秒數播放，一點光是一個檔案。Windows 11、Arke 0.14，只開 Microsoft Defender。",
-    "how": "怎麼量的"
+    "note": "秒數是在同一台 Windows 11 電腦上測的，Arke 0.14，防毒只開 Microsoft Defender。",
+    "how": "測試方法"
   },
   "search": {
     "title": "搜尋整台電腦",
@@ -61,16 +61,16 @@
     "matched": "符合 {{total}} 個",
     "greeting": "禾光",
     "examples": {
-      "name": { "query": "會議 2025", "meaning": "名稱裡兩個詞都有" },
+      "name": { "query": "會議 2025", "meaning": "檔名同時有這兩個詞" },
       "ending": { "query": "禾光*.pdf", "meaning": "禾光開頭的 PDF" },
-      "recent": { "query": "type:image dm:7d", "meaning": "最近七天的圖片" },
-      "big": { "query": "size:>100mb", "meaning": "超過 100 MB 的檔案" }
+      "recent": { "query": "type:image dm:7d", "meaning": "最近 7 天的圖片" },
+      "big": { "query": "size:>100mb", "meaning": "大於 100 MB 的檔案" }
     },
-    "note": "這是一台假電腦，十萬個檔案都是編的，搜尋在你的瀏覽器裡跑。在 Arke 裡先到設定開啟「搜尋整台電腦」，就能這樣找你自己的檔案。",
-    "syntax": "搜尋語法"
+    "note": "這裡的檔案是假的，隨便搜。在 Arke 裡，這個功能要先到設定打開。",
+    "syntax": "全部搜尋語法"
   },
   "desk": {
-    "title": "分頁、雙窗格、預覽",
+    "title": "兩個資料夾並排整理",
     "folders": { "photos": "照片", "picks": "精選", "wallpaper": "桌布" },
     "photos": {
       "lake": "秋天的湖",
@@ -93,14 +93,14 @@
     "next": "下一個",
     "tricks": {
       "split": { "how": "把分頁拖到右半邊", "what": "並排開啟" },
-      "move": { "how": "把照片拖到另一邊", "what": "搬過去" },
+      "move": { "how": "把照片拖到另一邊", "what": "移動檔案" },
       "look": { "how": "選一張按空白鍵", "what": "快速預覽" }
     },
-    "note": "六張照片是用程式算出來的，每一張裡都是同一道彩虹。"
+    "note": "風景照是用程式畫的，不是實拍。"
   },
   "download": {
     "free": "免費、開源",
-    "needs": "大多數電腦用這個就對了。需要 Windows 10 1809 或更新的版本。",
+    "needs": "x64 安裝版，支援 Windows 10 1809 以上和 Windows 11",
     "others": "其他下載",
     "files": {
       "portable": { "name": "免安裝版", "for": "只有一個執行檔" },
@@ -108,9 +108,9 @@
       "portableArm": { "name": "ARM64 免安裝版", "for": "只有一個執行檔" }
     },
     "copied": "已複製",
-    "signature": "執行檔還沒有程式碼簽章，第一次執行時 SmartScreen 可能會要你確認。",
-    "official": "官方檔案只在 GitHub 和 Scoop 發布，其他下載站都不是我經營的。",
-    "why": "有人放過帶木馬的假檔案"
+    "signature": "Arke 還沒有程式碼簽章，第一次開啟時 Windows 可能會跳出 SmartScreen 警告。",
+    "official": "我只在 GitHub 和 Scoop 發布 Arke，SourceForge 有鏡像。其他下載站都不是我放的，",
+    "why": "已經有假檔案帶木馬"
   },
   "site": {
     "folder": "首頁",

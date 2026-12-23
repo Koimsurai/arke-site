@@ -35,9 +35,8 @@ const DEGREE = Math.PI / 180;
 /** Where the circle of the photos begins and ends, clockwise from straight up. */
 const FIRST = -24 * DEGREE;
 const LAST = 74 * DEGREE;
-/** The band next to the button, in pixels, and how far its lines go on after it. */
+/** The band next to the button, in pixels. */
 const THIN = 24;
-const TAIL = 90;
 
 const smooth = (from: number, to: number, x: number): number => {
   const t = Math.min(1, Math.max(0, (x - from) / (to - from)));
@@ -60,8 +59,8 @@ export function riseOf(eye: Eye, along: number): number {
 
 /**
  * The way of the bow through the last two screens, in one piece: from the left edge along the circle that is in the
- * photos, down the right side to the next screen and into the button, where its lines part and close again. `edge` is
- * the width of the page, which the bend before the button keeps to.
+ * photos, down the right side to the next screen and into the button, where its lines part and close again, and on to
+ * the left edge. `edge` is the width of the page, which the bend before the button keeps to.
  */
 export function courseThrough(photo: Rect, eye: Eye, edge: number): Float32Array {
   const centre = { x: photo.x + PHOTO_BOW.x * photo.width, y: photo.y + PHOTO_BOW.y * photo.width };
@@ -112,7 +111,22 @@ export function courseThrough(photo: Rect, eye: Eye, edge: number): Float32Array
 
   const length = 2 * (eye.half + eye.tip);
   add(90, (t) => ({ x: right - length * t, y: eye.y, wide: THIN, gap: 2 * riseOf(eye, length * (0.5 - t)) }));
-  add(12, (t) => ({ x: right - length - TAIL * t, y: eye.y, wide: THIN * (1 - 0.7 * t), light: 1 - t }));
+
+  // It leaves as it came: up in the same round turn, wider and wider, past the visitor on the left.
+  const left = right - length;
+  const away = left - outside;
+  const rise = Math.min(away * 0.42, fall * 0.6);
+  add(80, (t) => {
+    const [x, y] = bezier(
+      [left, eye.y],
+      [left - away * 0.45, eye.y],
+      [left - away * 0.8, eye.y - rise * 0.45],
+      [outside, eye.y - rise],
+      t,
+    );
+    // A little fainter, as the button is what matters here.
+    return { x, y, wide: THIN + (wide * 1.35 - THIN) * smooth(0, 1, t), light: 1 - 0.3 * t };
+  });
 
   const points = new Float32Array(spots.length * POINT_SIZE);
   let along = 0;
@@ -137,6 +151,15 @@ export function courseThrough(photo: Rect, eye: Eye, edge: number): Float32Array
     );
   });
   return points;
+}
+
+/** How far along the way it comes down to this height on the page, before the button. */
+export function lengthDownTo(points: Float32Array, y: number): number {
+  let along = 0;
+  for (let i = 0; i < points.length && points[i + 5] === 0; i += POINT_SIZE) {
+    if (points[i + 1] <= y) along = points[i + 6];
+  }
+  return along;
 }
 
 /** How far along the way the button begins, in pixels. */

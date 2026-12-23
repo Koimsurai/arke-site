@@ -47,6 +47,10 @@ test('results can be walked through and scrolled', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('.found.selected')).toHaveAttribute('data-at', '1');
+  // While the rows still come in, Playwright would scroll the page to get at them.
+  await expect
+    .poll(() => page.locator('.finder-rows').evaluate((rows) => rows.getAnimations({ subtree: true }).length))
+    .toBe(0);
   await page.locator('.found').nth(4).click();
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('.found.selected')).toHaveAttribute('data-at', '5');

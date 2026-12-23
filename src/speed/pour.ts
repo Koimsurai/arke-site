@@ -1,3 +1,4 @@
+import { arrivalOf } from '@/home/arrival';
 import { find, listenUntil } from '@/home/dom';
 import { formatCount, formatSize } from '@/home/format';
 import { gapBelow, type Rect } from '@/home/geometry';
@@ -35,7 +36,19 @@ interface Side {
   selected: number | null;
   /** What the list shows now, so it is only written again when that changes. */
   shown: string;
+  /** When the first row came into an empty list; null while it is empty. */
+  filledAt: number | null;
 }
+
+/** Parts of the flight: where the head of the stream waits under the first screen, above the title, and at a window. */
+const HIDDEN = 0.16;
+const QUEUE = 0.24;
+const ABOVE_WINDOW = 0.8;
+
+const smooth = (x: number): number => {
+  const t = Math.min(1, Math.max(0, x));
+  return t * t * (3 - 2 * t);
+};
 
 /** Writing a text makes the browser lay it out again, even if it is the same one. */
 function write(element: Element, text: string) {
@@ -54,8 +67,14 @@ export class Pour {
   private inView = false;
   /** Set when lists and clocks may be out of date. */
   private changed = true;
-  /** How much shows of the files that wait above the title; it follows its goal softly. */
-  private waiting = 1;
+  /** How far the files get that are on their way to each window. It follows the scrolling until the task begins. */
+  private readonly heads = [HIDDEN, HIDDEN];
+  /** When a round of the waiting files began. A task begins together with one, so the stream goes on unchanged. */
+  private epoch = 0;
+  /** When the task was started, and how far each head was then: from there they go on to the windows without a stop. */
+  private setOff = { at: 0, heads: [HIDDEN, HIDDEN] };
+  /** Where this screen starts on the page. */
+  private top = 0;
   private autoStart = 0;
   private files: PouredFile[] = [];
   private dialogClosed = false;
@@ -87,7 +106,7 @@ export class Pour {
       const root = find(section, `[data-racer=${racer}]`);
       const [frame, list, rows] = ['.frame', '.list', '.rows'].map((selector) => find(root, selector));
       const [time, count, status] = ['.time', '.files', '.foot'].map((selector) => find(root, selector));
-      const side: Side = { root, frame, list, rows, time, count, status, selected: null, shown: '' };
+      const side: Side = { root, frame, list, rows, time, count, status, selected: null, shown: '', filledAt: null };
       listen(list, 'scroll', () => this.schedule());
       listen(rows, 'click', (e) => {
         const row = (e.target as Element).closest<HTMLElement>('.poured');
@@ -108,7 +127,7 @@ export class Pour {
         const filled = entry.intersectionRect.height / (entry.rootBounds?.height ?? window.innerHeight);
         this.visible = Math.max(entry.intersectionRatio, filled);
         // The first time it starts by itself, as if someone had pressed the keys.
-        if (this.visible >= 0.6 && !this.autoStart) this.autoStart = window.setTimeout(() => this.start(), 500);
+        if (this.visible >= 0.6 && !this.autoStart) this.autoStart = window.setTimeout(() => this.start(), 150);
       },
       { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
@@ -154,8 +173,16 @@ export class Pour {
   }
 
   reset() {
+    if (this.startedAt !== null) {
+      // What is in the air stays there and becomes the files that wait.
+      const elapsed = seconds() - this.startedAt;
+      RACERS.forEach((racer, i) => {
+        if (elapsed > 0 && elapsed < this.task[racer]) this.heads[i] = 1;
+      });
+    }
     this.startedAt = null;
     for (const side of this.sides) {
+      side.filledAt = null;
       side.selected = this.task.asFolder ? FOLDER : null;
       side.list.scrollTop = 0;
     }
@@ -169,14 +196,20 @@ export class Pour {
     this.autoStart = -1;
     if (this.startedAt !== null) return;
     this.dialogClosed = false;
-    // Files that come from above need a moment to get here; those that leave go at once.
-    this.startedAt = seconds() + (this.task.removes || this.reduced ? 0 : FLIGHT);
+    const now = seconds();
+    // Files that leave go at once. Those that come from above still have to get here from where they are now.
+    const missing = (1 - Math.min(...this.heads)) * FLIGHT;
+    this.startedAt =
+      this.task.removes || this.reduced ? now : this.epoch + Math.ceil((now - this.epoch + missing) / FLIGHT) * FLIGHT;
+    this.epoch = this.startedAt;
+    this.setOff = { at: now, heads: [...this.heads] };
     this.onPhase('running');
     this.schedule();
   }
 
   private layout() {
     this.places = null;
+    this.top = this.section.getBoundingClientRect().top + scrollY;
     const { tank } = this.measured().panes[0];
     const reach = gapBelow(this.section.clientWidth);
     this.section.style.setProperty('--reach', `${reach}px`);
@@ -228,17 +261,16 @@ export class Pour {
       this.changed = false;
       this.sides.forEach((side, i) => {
         const duration = task[RACERS[i]];
-        this.showSide(side, Math.max(0, Math.min(1, elapsed / duration)), duration);
+        this.showSide(side, Math.max(0, Math.min(1, elapsed / duration)), duration, now);
       });
       this.showDialog(elapsed);
     }
     if (this.inView && stream?.ready) {
       if (stream.sharpness.lower(now)) this.layout();
-      // They stay until the others have come down that far. Deleted files go up where these would come down.
-      const goal = !task.removes && (elapsed < 0.5 - FLIGHT || elapsed > last - FLIGHT) ? 1 : 0;
-      this.waiting += (goal - this.waiting) * (reduced ? 1 : 1 - Math.exp((this.drawnAt - now) * 5));
+      this.moveHeads(elapsed, reduced ? 1e4 : Math.min(0.1, now - this.drawnAt));
       this.drawnAt = now;
-      const moment = { elapsed, time: reduced ? 0 : now % 1000, waiting: this.waiting };
+      const clock = reduced ? 0 : now - this.epoch;
+      const moment = { elapsed, clock, time: reduced ? 0 : now % 1000, heads: this.heads };
       const { panes, texts } = this.measured();
       stream.sharpness.measure(() => stream.draw(task, panes, texts, moment));
     }
@@ -250,7 +282,29 @@ export class Pour {
     if (this.inView && (running || (stream && !(reduced && stream.ready)))) this.nextFrame();
   };
 
-  private showSide(side: Side, done: number, duration: number) {
+  private moveHeads(elapsed: number, passed: number) {
+    const { task, heads, startedAt } = this;
+    const scrolled = 1 - (this.top - scrollY) / window.innerHeight;
+    const waiting = HIDDEN + (ABOVE_WINDOW - HIDDEN) * smooth(scrolled / 0.8);
+    RACERS.forEach((racer, i) => {
+      const running = startedAt !== null && elapsed >= 0;
+      // Now they land, which is not a matter of the head any more. Deleted files go up where these would come down.
+      if (task.removes || (running && elapsed < task[racer])) {
+        heads[i] = 0;
+        return;
+      }
+      if (startedAt !== null && !running) {
+        const { at, heads: from } = this.setOff;
+        heads[i] = from[i] + (1 - from[i]) * Math.max(0, 1 + elapsed / (startedAt - at)) ** 1.3;
+        return;
+      }
+      const way = (running ? QUEUE : waiting) - heads[i];
+      // Never much faster than the files themselves.
+      heads[i] += Math.min(way * (1 - Math.exp(-passed * 4)), (passed / FLIGHT) * 1.4);
+    });
+  }
+
+  private showSide(side: Side, done: number, duration: number, now: number) {
     const { task, files } = this;
     const handled = Math.floor(task.files * done);
     let there = task.removes ? task.files - handled : handled;
@@ -275,10 +329,13 @@ export class Pour {
     const key = `${top}|${side.selected}|${shown.join()}`;
     if (key === side.shown) return;
     side.shown = key;
+    if (!there) side.filledAt = null;
+    else side.filledAt ??= now;
+    const age = this.reduced ? Infinity : (now - (side.filledAt ?? now)) * 1000;
     side.rows.innerHTML = shown
       .map((id, i) => {
         const selected = id === side.selected ? ' selected' : '';
-        const row = `<div class="poured${selected}" data-file="${id}" style="top:${(top + i) * ROW}px">`;
+        const row = `<div class="poured${selected}" data-file="${id}" style="top:${(top + i) * ROW}px${arrivalOf(i, age)}">`;
         if (id === FOLDER) return `${row}${folderIcon}<span>${this.texts.folder}</span><span></span></div>`;
         const { name, kind, size } = (task.asFolder ? NEIGHBOURS : files)[id];
         return `${row}${kindIcon(kind)}<span>${name}</span><span>${formatSize(size)}</span></div>`;

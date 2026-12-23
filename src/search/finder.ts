@@ -1,3 +1,4 @@
+import { arrivalOf } from '@/home/arrival';
 import { find, listenUntil } from '@/home/dom';
 import { escapeHtml, formatCount, formatSize, formatTime } from '@/home/format';
 import type { Rect } from '@/home/geometry';
@@ -14,11 +15,12 @@ import { parseQuery } from './query';
 import { courseFor, ribbonAlong } from './ribbon';
 
 const ROW = 30;
-/** Seconds a new result takes to light up from the near end of the bow to the far one. */
-const LIGHT_UP = 0.7;
-/** How many lanes the names come closer in a second, and how much faster right after a key. */
+/** Seconds the names on the bow take to change their light after a new result. */
+const LIGHT_UP = 1.1;
+/** How many lanes the names come closer in a second. A search changes their light but never this. */
 const FLOW = 1.5;
-const RUSH = 7;
+
+const smooth = (t: number) => t * t * (3 - 2 * t);
 
 export interface FinderTexts {
   /** Shown before anything was typed. */
@@ -55,6 +57,8 @@ export class Finder {
   private results: Uint32Array = new Uint32Array(0);
   private selected = -1;
   private changedAt = -Infinity;
+  /** When the first result came into an empty list; null while it is empty. */
+  private filledAt: number | null = null;
   private askedLight = 0;
   private drawnAt = 0;
   private travel = 0;
@@ -156,12 +160,14 @@ export class Finder {
     if (left()) return;
     const { fontFamily } = getComputedStyle(this.section);
     const canvas = find<HTMLCanvasElement>(this.section, 'canvas');
-    const field = await Field.create(canvas, computer, random, fontFamily, breathe);
+    // The names that the first search finds are on the bow from the start, so none has to change in full view.
+    const first = computer.find(parseQuery(this.greeting, computer.now));
+    const field = await Field.create(canvas, computer, first, random, fontFamily, breathe);
     if (left()) return;
     this.field = field;
     this.section.classList.toggle('flat', !field);
     this.layout();
-    field?.show(this.results, this.travel);
+    field?.show(this.results, this.travel, 1);
   }
 
   /** The first time, a word types itself. */
@@ -195,8 +201,12 @@ export class Finder {
     this.asked = !query.empty;
     this.results = this.computer.find(query);
     this.selected = -1;
-    this.changedAt = seconds();
-    this.field?.show(this.results, this.travel);
+    const now = seconds();
+    // The next key often comes before the light has changed, which then goes on from where it is.
+    this.field?.show(this.results, this.travel, this.changeAt(now));
+    this.changedAt = now;
+    if (!this.asked || !this.results.length) this.filledAt = null;
+    else this.filledAt ??= now;
     this.section.classList.toggle('asked', this.asked);
     this.section.classList.toggle('no-match', this.asked && !this.results.length);
     this.status.textContent = this.asked
@@ -227,9 +237,16 @@ export class Finder {
     this.renderRows();
   }
 
+  /** How far the light has changed since the last result, from 0 to 1. */
+  private changeAt(now: number): number {
+    return this.reduced ? 1 : smooth(Math.min(1, (now - this.changedAt) / LIGHT_UP));
+  }
+
   private renderRows() {
     const { computer } = this;
     if (!computer) return;
+    const now = seconds();
+    const age = this.reduced ? Infinity : (now - (this.filledAt ?? now)) * 1000;
     const { scrollTop } = this.list;
     // Never more rows than fit on a screen, whatever a broken style makes of the list.
     const height = Math.min(this.list.clientHeight, window.innerHeight);
@@ -237,7 +254,7 @@ export class Finder {
     const to = Math.min(this.results.length, Math.ceil((scrollTop + height) / ROW));
     this.rows.innerHTML = Array.from(this.results.subarray(from, to), (file, i) => {
       const at = from + i;
-      return `<div class="found${at === this.selected ? ' selected' : ''}" data-at="${at}" style="top:${at * ROW}px"><span class="name">${kindIcon(KINDS[computer.kinds[file]])}<span>${markWords(computer.names[file], this.words)}</span></span><span class="where">${escapeHtml(computer.folders[file])}</span><span>${formatTime(computer.times[file])}</span><span>${formatSize(computer.sizes[file])}</span></div>`;
+      return `<div class="found${at === this.selected ? ' selected' : ''}" data-at="${at}" style="top:${at * ROW}px${arrivalOf(i, age)}"><span class="name">${kindIcon(KINDS[computer.kinds[file]])}<span>${markWords(computer.names[file], this.words)}</span></span><span class="where">${escapeHtml(computer.folders[file])}</span><span>${formatTime(computer.times[file])}</span><span>${formatSize(computer.sizes[file])}</span></div>`;
     }).join('');
     this.schedule();
   }
@@ -267,8 +284,7 @@ export class Finder {
     const { field } = this;
     if (!field || !this.visible) return;
     const now = seconds();
-    // Right after a key the names rush.
-    if (!field.ready || !this.pacer.due(frame, this.reduced || now - this.changedAt < 1.5)) {
+    if (!field.ready || !this.pacer.due(frame, this.reduced)) {
       this.schedule();
       return;
     }
@@ -276,11 +292,10 @@ export class Finder {
     const elapsed = Math.min(0.1, now - this.drawnAt);
     this.drawnAt = now;
     const goal = this.asked ? 1 : 0;
-    this.askedLight = this.reduced ? goal : this.askedLight + (goal - this.askedLight) * (1 - Math.exp(-elapsed * 7));
-    const change = this.reduced ? 1 : Math.min(1, (now - this.changedAt) / LIGHT_UP);
+    this.askedLight = this.reduced ? goal : this.askedLight + (goal - this.askedLight) * (1 - Math.exp(-elapsed * 2.2));
     const time = this.reduced ? 0 : now;
-    if (!this.reduced) this.travel += elapsed * FLOW * (1 + RUSH * Math.exp((this.changedAt - now) * 3.2));
-    const moment = { time, travel: this.travel, asked: this.askedLight, change };
+    if (!this.reduced) this.travel += elapsed * FLOW;
+    const moment = { time, travel: this.travel, asked: this.askedLight, change: this.changeAt(now) };
     field.sharpness.measure(() => field.draw(this.window, moment));
     if (!this.reduced) this.schedule();
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { courseThrough, lengthToButton, PHOTO_BOW, POINT_SIZE, riseOf } from './course';
+import { courseThrough, lengthDownTo, lengthToButton, PHOTO_BOW, POINT_SIZE, riseOf } from './course';
 
 const photo = { x: 290, y: 4000, width: 860, height: 484 };
 const eye = { x: 720, y: 5300, half: 86, height: 31, tip: 92 };
@@ -30,10 +30,22 @@ describe('the way of the bow', () => {
     }
   });
 
-  it('ends at the button and opens around it', () => {
-    const [x, y] = at(count - 1);
-    expect(y).toBeCloseTo(eye.y, 3);
-    expect(x).toBeLessThan(eye.x - eye.half - eye.tip);
+  it('knows how far it has come down', () => {
+    const lengths = [4400, 4700, 5000, 6000].map((y) => lengthDownTo(points, y));
+    expect(lengths).toEqual(lengths.toSorted((a, b) => a - b));
+    expect(lengths[1] - lengths[0]).toBeGreaterThanOrEqual(260);
+    expect(lengths[3]).toBeLessThanOrEqual(lengthToButton(points));
+  });
+
+  it('opens around the button and leaves the page on the left', () => {
+    const [x, y, , , wide] = at(count - 1);
+    expect(x).toBeLessThan(-2.6 * wide);
+    expect(y).toBeLessThan(eye.y);
+    // Beside the button it is level with it, on both sides.
+    for (const side of [-1, 1]) {
+      const end = eye.x + side * (eye.half + eye.tip);
+      expect(Math.min(...all.map((point) => Math.hypot(point[0] - end, point[1] - eye.y)))).toBeLessThan(0.01);
+    }
     expect(Math.max(...all.map((point) => point[5]))).toBeCloseTo(2 * eye.height, 3);
     expect(riseOf(eye, eye.half + eye.tip)).toBe(0);
     expect(lengthToButton(points)).toBeLessThan(at(count - 1)[6]);

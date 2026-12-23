@@ -8,8 +8,8 @@ import type { Task } from './tasks';
 
 /** Seconds from the top of the screen to a file's place in the window. It lands on time; it only starts earlier. */
 export const FLIGHT = 1.7;
-/** Files that drift down from the first screen while nothing runs. */
-const WAITING = 1300;
+/** How far the turn of a file can be from its place in the order: see `heap` below. */
+const UNEVEN = 0.075;
 
 export interface Pane {
   window: Rect;
@@ -89,13 +89,14 @@ export class Stream {
 
   /**
    * Draws the picture `elapsed` seconds into the task. Files are on their way from `-FLIGHT` on, so that the first one
-   * lands at 0. `waiting` is how much shows of those that wait above the title.
+   * lands at 0. `heads` is how far the files get that are still on their way to each window, or that queue up for the
+   * next time, as a part of their flight.
    */
   draw(
     task: Task,
     panes: readonly Pane[],
     texts: readonly Rect[],
-    { elapsed, time, waiting }: { elapsed: number; time: number; waiting: number },
+    { elapsed, clock, time, heads }: { elapsed: number; clock: number; time: number; heads: readonly number[] },
   ) {
     const { gl, canvas, reach } = this;
     const { ratio } = this.sharpness;
@@ -133,7 +134,6 @@ export class Stream {
     gl.uniform2f(at.uSize, width, height);
     gl.uniform1f(at.uRatio, ratio);
     gl.uniform2f(at.uStroke, ...this.stroke);
-    gl.uniform1f(at.uElapsed, elapsed);
     gl.uniform1f(at.uRemoves, task.removes ? 1 : 0);
     gl.uniform1f(at.uFlight, FLIGHT);
     gl.uniform1f(at.uTime, time);
@@ -142,17 +142,7 @@ export class Stream {
       texts.flatMap((r) => [r.x, r.y, r.width, r.height]),
     );
     gl.uniform1f(at.uReach, reach);
-    if (waiting > 0.01) {
-      gl.uniform1f(at.uWaiting, waiting);
-      // On a narrow screen they are closer together.
-      gl.uniform1f(at.uLight, Math.min(1, (width / 1440) ** 0.7));
-      const { tank } = panes[0];
-      gl.uniform4f(at.uTank, tank.x, tank.y, tank.width, tank.height);
-      this.drawFiles(Math.min(WAITING, this.count));
-    }
-    gl.uniform1f(at.uWaiting, 0);
     panes.forEach(({ window: w, tank }, i) => {
-      if (!task.removes && elapsed <= -FLIGHT) return;
       // The more files are in the air at once, the fainter each is, or their light would add up to white.
       const inAir = task.files * Math.min(1, FLIGHT / durations[i]);
       const spread = Math.min(1, durations[i] / FLIGHT);
@@ -162,6 +152,15 @@ export class Stream {
       gl.uniform1f(at.uSide, i ? 1 : -1);
       gl.uniform1f(at.uDuration, durations[i]);
       gl.uniform1f(at.uSpread, w.width * Math.min(0.62, 0.62 * Math.sqrt(rates[i] / 3000)));
+      if (!task.removes && heads[i] > 0.01) {
+        gl.uniform1f(at.uLoop, 1);
+        gl.uniform1f(at.uHead, heads[i]);
+        gl.uniform1f(at.uElapsed, clock % FLIGHT);
+        this.drawFiles(Math.min(this.count, Math.ceil(this.count * (FLIGHT / durations[i] + UNEVEN))));
+        gl.uniform1f(at.uLoop, 0);
+      }
+      if (!task.removes && elapsed < 0) return;
+      gl.uniform1f(at.uElapsed, elapsed);
       this.drawFiles(this.count);
     });
     gl.disable(gl.BLEND);

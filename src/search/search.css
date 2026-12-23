@@ -182,15 +182,21 @@
 .finder-list p {
   position: absolute;
   inset: 0;
-  display: none;
+  display: grid;
   place-items: center;
+  visibility: hidden;
+  opacity: 0;
   color: rgba(var(--grey), 0.5);
   font-size: 13px;
+  transition:
+    opacity 0.35s,
+    visibility 0.35s;
 }
 
 .finder:not(.asked) .prompt,
 .no-match .nothing-found {
-  display: grid;
+  visibility: visible;
+  opacity: 1;
 }
 
 .finder-rows {
