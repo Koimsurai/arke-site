@@ -1,0 +1,205 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+
+const row = (page: Page, index: number) => page.locator('.row').nth(index);
+const status = (page: Page) => page.locator('#status');
+const title = (page: Page) => page.locator('#title');
+
+/** Presses `target` in the middle and moves the pointer by (x, y) without letting go. */
+async function dragBy(page: Page, target: Locator, x: number, y: number) {
+  const box = await target.boundingBox();
+  if (!box) throw new Error('nothing to drag');
+  const from = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x + x, from.y + y, { steps: 10 });
+}
+
+let problems: string[];
+
+test.beforeEach(async ({ page }) => {
+  problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') problems.push(message.text());
+  });
+  await page.goto('/');
+  await expect(status(page)).toHaveText(/^7 /);
+});
+
+test.afterEach(() => {
+  expect(problems).toEqual([]);
+});
+
+test('files and the things on the page point at each other', async ({ page }) => {
+  await row(page, 0).hover();
+  await expect(page.locator('#marker')).toHaveClass(/on/);
+  await page.locator('#download .fill').hover();
+  await expect(page.locator('.row.hover')).toHaveText(/^下載 Arke\.exe/);
+});
+
+test('deleting a file removes that part of the page, and undo brings it back', async ({ page }) => {
+  await expect(page.locator('#undo')).toBeHidden();
+  await row(page, 0).click();
+  await page.click('#delete');
+  await expect(title(page)).toBeHidden();
+  await expect(page.locator('.row.selected')).toHaveText(/^永遠不卡/);
+  await page.locator('#undo .fill').click();
+  await expect(title(page)).toBeVisible();
+  await expect(page.locator('#undo')).toBeHidden();
+});
+
+test('the right-click menu works like the one in Arke', async ({ page }) => {
+  const menu = page.locator('#menu');
+  await row(page, 1).click({ button: 'right' });
+  await menu.getByText('刪除').click();
+  await expect(page.locator('#tagline')).toBeHidden();
+  await expect(menu).toBeHidden();
+  await page.locator('#list').click({ button: 'right', position: { x: 300, y: 260 } });
+  await menu.getByText('復原').click();
+  await expect(page.locator('#tagline')).toBeVisible();
+  await row(page, 1).click({ button: 'right' });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+});
+
+test('folders open and close', async ({ page }) => {
+  await page.click('#preview-toggle');
+  await expect(page.locator('.preview')).toBeHidden();
+  await page.click('#preview-toggle');
+  await expect(page.locator('.preview')).toBeVisible();
+  await row(page, 4).click();
+  await page.keyboard.press('Enter');
+  await expect(status(page)).toHaveText(/^100,000 /);
+  await page.click('#up');
+  await expect(status(page)).toHaveText(/^7 /);
+  await page.click('#back');
+  await expect(status(page)).toHaveText(/^100,000 /);
+  await page.click('[data-place="documents"]');
+  await expect(status(page)).toHaveText(/^4 /);
+  await row(page, 0).click();
+  await expect(page.locator('#delete')).toBeDisabled();
+});
+
+test('renaming a file changes the page while typing', async ({ page }) => {
+  await page.click('#rename');
+  await page.keyboard.type('Hello, 世界');
+  await expect(title(page)).toHaveText('Hello, 世界');
+  await page.keyboard.press('Enter');
+  await page.keyboard.press('Control+z');
+  await expect(title(page)).toHaveText('Arke');
+
+  await row(page, 2).click();
+  await page.keyboard.press('F2');
+  await page.keyboard.type('Download');
+  await expect(page.locator('#download tspan')).toHaveText('Download');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#download tspan')).toHaveText('下載 Arke');
+});
+
+test('a name may contain markup without it running', async ({ page }) => {
+  await page.click('#rename');
+  await page.keyboard.type('<img src=x>"');
+  await page.keyboard.press('Enter');
+  await expect(title(page)).toHaveText('<img src=x>"');
+  await expect(row(page, 0).locator('.name')).toHaveText('<img src=x>".txt');
+});
+
+test('things can be dragged into the planet', async ({ page }) => {
+  await dragBy(page, title(page), 60, -20);
+  await page.mouse.up();
+  await expect(title(page)).toHaveCSS('translate', 'none');
+  await expect(title(page)).toBeVisible();
+  await dragBy(page, title(page), 0, 170);
+  await page.mouse.up();
+  await expect(title(page)).toBeHidden();
+
+  const address = page.url();
+  await dragBy(page, page.locator('#download .fill'), -30, 120);
+  await page.mouse.up();
+  await expect(page.locator('#download')).toBeHidden();
+  expect(page.url()).toBe(address);
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+  await expect(title(page)).toBeVisible();
+  await expect(page.locator('#download')).toBeVisible();
+});
+
+test('the whole page can be deleted and brought back', async ({ page }) => {
+  await row(page, 0).click();
+  for (let left = 7; left > 0; left--) {
+    await expect(status(page)).toHaveText(new RegExp(`^${left} `));
+    await page.click('#delete');
+  }
+  await expect(page.locator('#window')).toBeHidden();
+  await expect(async () => {
+    const box = await page.locator('#undo .rim').boundingBox();
+    expect(Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - 720)).toBeLessThan(1);
+  }).toPass();
+  for (let i = 0; i < 7; i++) await page.keyboard.press('Control+z');
+  await expect(page.locator('#window')).toBeVisible();
+  await expect(title(page)).toBeVisible();
+  await expect(status(page)).toHaveText(/^7 /);
+});
+
+test('100,000 files can be searched, deleted and restored', async ({ page }) => {
+  await row(page, 4).dblclick();
+  await expect(status(page)).toHaveText(/^100,000 /);
+  await page.fill('#search', '發票');
+  await expect(status(page)).not.toHaveText(/^100,000 /);
+  const found = Number(((await status(page).textContent()) ?? '').split(' ')[0].replace(',', ''));
+  expect(found).toBeGreaterThan(1000);
+  await page.focus('#list');
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Delete');
+  await expect(status(page)).toHaveText(/^0 /);
+  await page.fill('#search', '');
+  await expect(status(page)).toHaveText(new RegExp(`^${(100_000 - found).toLocaleString('en-US')} `));
+  await page.focus('#list');
+  await page.keyboard.press('Control+a');
+  await page.keyboard.press('Delete');
+  await expect(status(page)).toHaveText(/^0 /);
+  await page.keyboard.press('Control+z');
+  await page.keyboard.press('Control+z');
+  await expect(status(page)).toHaveText(/^100,000 /);
+});
+
+test('the layout fits a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator('.side')).toBeHidden();
+  await expect(page.locator('.preview')).toBeHidden();
+  expect((await row(page, 0).locator('.name').boundingBox())?.width).toBeGreaterThan(150);
+  expect((await status(page).boundingBox())?.height).toBeLessThan(34);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.click('#delete');
+  await expect(async () => {
+    // Not boundingBox(), which adds room for the stroke: the tips of the two buttons touch.
+    const [download, undo] = await page
+      .locator('.eye .rim')
+      .evaluateAll((rims) =>
+        rims.map((rim) => rim.getBoundingClientRect()).map(({ left, right }) => ({ left, right })),
+      );
+    expect(download.left).toBeGreaterThanOrEqual(0);
+    expect(download.right).toBeLessThanOrEqual(undo.left + 1);
+    expect(undo.right).toBeLessThanOrEqual(390);
+  }).toPass({ timeout: 10_000 });
+});
+
+test('the page works without WebGL', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.addInitScript(() => {
+    // oxlint-disable-next-line typescript/unbound-method -- the proxy passes `this` on
+    HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
+      apply: (target, canvas, args: unknown[]) =>
+        args[0] === 'webgl2' ? null : (Reflect.apply(target, canvas, args) as unknown),
+    });
+  });
+  await page.goto(baseURL ?? '/');
+  await expect(status(page)).toHaveText(/^7 /);
+  await row(page, 0).click();
+  await page.click('#delete');
+  await expect(title(page)).toBeHidden();
+  await page.locator('#undo .fill').click();
+  await expect(title(page)).toBeVisible();
+  await page.close();
+});

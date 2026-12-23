@@ -1,0 +1,75 @@
+{
+  "meta": {
+    "title": "Arke — 永遠不卡的 Windows 檔案總管",
+    "description": "Arke 是免費開源的 Windows 檔案總管：十萬個檔案捲起來一樣順，整台電腦的檔案打字就找得到。"
+  },
+  "nav": {
+    "docs": "說明",
+    "changelog": "更新紀錄",
+    "language": "繁體中文"
+  },
+  "hero": {
+    "title": "Arke",
+    "tagline": "永遠不卡的 Windows 檔案總管",
+    "download": "下載 Arke",
+    "hint": "刪掉 Arke.txt 試試",
+    "undo": "復原"
+  },
+  "site": {
+    "folder": "首頁",
+    "nav": "選單",
+    "rainbow": "彩虹",
+    "night": "夜晚"
+  },
+  "window": {
+    "label": "Arke 試用",
+    "back": "上一頁",
+    "forward": "下一頁",
+    "up": "上一層",
+    "search": "搜尋",
+    "searchIn": "搜尋「{{folder}}」",
+    "favorites": "最愛",
+    "workspace": "工作",
+    "rename": "重新命名",
+    "renameTip": "重新命名（F2）",
+    "delete": "刪除",
+    "deleteTip": "刪除（Delete）",
+    "previewPane": "預覽窗格",
+    "newName": "新名字",
+    "columns": { "name": "名稱", "time": "修改日期", "kind": "類型", "size": "大小" },
+    "items": "{{total}} 個項目",
+    "selected": "已選取 {{total}} 個",
+    "selectedItems": "已選取 {{total}} 個項目",
+    "folderSize": "{{total}} 個",
+    "noMatch": "沒有符合的項目",
+    "empty": "這個資料夾是空的",
+    "info": "資訊",
+    "contents": "內容",
+    "folderKind": "資料夾"
+  },
+  "menu": {
+    "cut": "剪下",
+    "copy": "複製",
+    "rename": "重新命名",
+    "delete": "刪除",
+    "open": "開啟",
+    "selectAll": "全選",
+    "undo": "復原"
+  },
+  "kinds": {
+    "pdf": "PDF 文件",
+    "archive": "壓縮檔",
+    "code": "程式碼",
+    "sheet": "試算表",
+    "audio": "音訊",
+    "doc": "Word 文件",
+    "photo": "圖片",
+    "text": "文字文件",
+    "installer": "應用程式",
+    "app": "應用程式",
+    "link": "網址",
+    "vector": "向量圖",
+    "config": "佈景主題",
+    "folder": "資料夾"
+  }
+}

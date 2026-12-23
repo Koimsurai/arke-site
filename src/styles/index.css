@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night: #030304;
+  --color-ink: #cdd0d5;
+  --color-paper: #f1efe9;
+  --color-signal: #fb923c;
+
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Noto Sans TC", "Microsoft JhengHei UI", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Noto Serif TC", "Songti TC", serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-night);
+    color: var(--color-ink);
+    font: 14px / 1.5 var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--color-signal);
+    outline-offset: 2px;
+  }
+
+  svg {
+    flex: none;
+  }
+
+  [hidden] {
+    display: none !important;
+  }
+}

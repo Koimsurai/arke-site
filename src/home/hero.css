@@ -1,0 +1,906 @@
+.hero {
+  /* The greys of the window, all one colour at different strengths. */
+  --grey: 205, 208, 213;
+  --bright: #e6e8eb;
+  --muted: rgba(var(--grey), 0.77);
+  --subtle: rgba(var(--grey), 0.56);
+  --faint: rgba(var(--grey), 0.34);
+  --rule: rgba(var(--grey), 0.085);
+  --wash: rgba(var(--grey), 0.05);
+  --wash-strong: rgba(var(--grey), 0.09);
+  --panel: rgba(20, 21, 23, 0.66);
+  --panel-edge: rgba(255, 255, 255, 0.07);
+  /* The writing on the sky. */
+  --chalk: 236, 234, 226;
+  --stone: 18, 18, 20;
+
+  position: relative;
+  height: 100vh;
+  min-height: 760px;
+  overflow: hidden;
+}
+
+#sky,
+#orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- On the sky ---- */
+
+.hero nav {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 64px;
+  padding: 0 40px;
+  color: rgba(var(--chalk), 0.8);
+  font: 500 15px / 1.5 var(--font-serif);
+  letter-spacing: 0.03em;
+}
+
+.hero nav .mark {
+  width: 34px;
+  height: 34px;
+  margin-right: auto;
+  color: #ece8dc;
+}
+
+.mark-gap {
+  fill: #09090b;
+  stroke: #09090b;
+}
+
+.hero nav a {
+  padding: 4px 0;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size 0.25s,
+    color 0.15s;
+}
+
+.hero nav a:hover {
+  color: #fff;
+  background-size: 100% 1px;
+}
+
+#title {
+  position: absolute;
+  left: 50%;
+  z-index: 2;
+  transform: translate(-50%, -52%);
+  color: var(--color-paper);
+  font: 400 72px / 1 var(--font-serif);
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+  touch-action: none;
+  user-select: none;
+}
+
+#title,
+#tagline {
+  cursor: grab;
+}
+
+#orbit {
+  z-index: 2;
+  pointer-events: none;
+}
+
+#orbit text {
+  font: 500 calc(14px * var(--unit, 1)) / 1.5 var(--font-serif);
+  letter-spacing: 0.05em;
+  text-anchor: middle;
+  text-rendering: geometricPrecision;
+  user-select: none;
+}
+
+#line {
+  fill: none;
+  stroke: rgba(var(--grey), 0.2);
+  stroke-width: 1;
+  transition: opacity 1s;
+}
+
+.bare #line {
+  opacity: 0;
+  transition-duration: 0.6s;
+}
+
+#orbit #tagline {
+  fill: rgba(var(--chalk), 0.82);
+  font-size: calc(19px * var(--unit, 1));
+  pointer-events: all;
+}
+
+#orbit #version {
+  fill: rgba(var(--chalk), 0.6);
+  text-anchor: start;
+}
+
+#orbit #hint {
+  fill: rgba(var(--chalk), 0.72);
+  letter-spacing: 0.06em;
+  animation: show 1s 3.4s both;
+  transition: opacity 0.3s;
+}
+
+/* The hint has done its job once something was deleted or is being renamed. */
+.can-undo #orbit #hint,
+.hero:has(#rows input) #orbit #hint {
+  opacity: 0;
+  animation: none;
+}
+
+@keyframes show {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Buttons: the line opens around the text. Download is filled in, undo only when pointed at. */
+.eye {
+  cursor: pointer;
+  outline: 0;
+  pointer-events: all;
+}
+
+#orbit .eye text {
+  fill: rgb(var(--stone));
+  font-size: calc(17px * var(--unit, 1));
+  letter-spacing: 0.06em;
+  transition: fill 0.2s;
+}
+
+.eye .rim {
+  fill: transparent;
+  stroke: rgba(var(--chalk), 0.42);
+  stroke-width: 1;
+  transition: stroke 0.2s;
+}
+
+.eye .fill {
+  fill: var(--color-paper);
+  transition: fill 0.2s;
+}
+
+.eye .engraved {
+  fill: none;
+  stroke: rgba(var(--stone), 0.62);
+  stroke-width: 0.9;
+  transition: stroke 0.2s;
+}
+
+.eye .engraved:nth-of-type(4) {
+  stroke: rgba(var(--stone), 0.38);
+}
+
+.eye .engraved:nth-of-type(5) {
+  stroke: rgba(var(--stone), 0.18);
+}
+
+.eye:hover .rim {
+  stroke: #f6f4ee;
+}
+
+.eye:hover .fill {
+  fill: #fff;
+}
+
+.eye:active .fill {
+  fill: #cfccc3;
+}
+
+.eye:focus-visible .rim {
+  stroke: var(--color-signal);
+  stroke-width: 2;
+}
+
+#undo {
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    visibility 0s 0.25s;
+}
+
+.can-undo #undo {
+  visibility: visible;
+  opacity: 1;
+  transition:
+    opacity 0.5s 0.5s,
+    visibility 0s 0.5s;
+}
+
+#undo:not(:hover) .rim {
+  stroke: rgba(var(--chalk), 0.72);
+}
+
+#undo:not(:hover) .fill {
+  fill: rgba(241, 239, 233, 0);
+}
+
+#undo:not(:hover) .engraved {
+  stroke: transparent;
+}
+
+#undo:hover:not(:active) .fill {
+  fill: var(--color-paper);
+}
+
+#orbit #undo text {
+  font-size: calc(16px * var(--unit, 1));
+}
+
+#orbit #undo:not(:hover) text {
+  fill: var(--color-paper);
+}
+
+#undo .keys {
+  font-size: calc(13.5px * var(--unit, 1));
+  letter-spacing: 0.02em;
+  fill-opacity: 0.7;
+}
+
+/* Being dragged, and springing back when let go. */
+.dragging,
+.dragging * {
+  cursor: grabbing !important;
+}
+
+.hero .lifted {
+  z-index: 9;
+}
+
+.springing {
+  transition: translate 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+#bow-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--color-signal);
+  box-shadow:
+    0 0 0 3px rgba(11, 12, 14, 0.85),
+    0 0 18px 3px rgba(251, 146, 60, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.6s;
+}
+
+#bow-dot.on {
+  opacity: 1;
+}
+
+/* What a file is on the page: four corners around it. */
+#marker {
+  --corner: linear-gradient(var(--color-signal), var(--color-signal));
+
+  position: absolute;
+  z-index: 5;
+  transform: scale(1.03);
+  background:
+    var(--corner) 0 0 / 9px 1px,
+    var(--corner) 0 0 / 1px 9px,
+    var(--corner) 100% 0 / 9px 1px,
+    var(--corner) 100% 0 / 1px 9px,
+    var(--corner) 0 100% / 9px 1px,
+    var(--corner) 0 100% / 1px 9px,
+    var(--corner) 100% 100% / 9px 1px,
+    var(--corner) 100% 100% / 1px 9px;
+  background-repeat: no-repeat;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.14s,
+    transform 0.2s;
+}
+
+#marker.on {
+  transform: none;
+  opacity: 1;
+}
+
+/* ---- The window. Its glass and its lit edge are drawn in shaders.ts; this is what is inside. ---- */
+
+.window {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  grid-template-rows: 46px 1fr;
+  grid-template-columns: 232px minmax(0, 1fr) 262px;
+  overflow: hidden;
+  border-radius: 10px;
+  user-select: none;
+}
+
+/* Without WebGL there is no glass, so the window needs a background of its own. */
+.flat .window {
+  background: #101113;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+}
+
+.window.slim,
+.window.no-preview {
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+
+.slim .preview,
+.no-preview .preview,
+.slim #preview-toggle {
+  display: none;
+}
+
+.title-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 16px;
+}
+
+.title-bar .logo {
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+}
+
+.tool {
+  display: grid;
+  width: 32px;
+  height: 30px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.tool.on {
+  background: rgba(var(--grey), 0.11);
+  color: var(--bright);
+}
+
+.tool:hover:not(:disabled) {
+  background: var(--wash-strong);
+  color: var(--bright);
+}
+
+.tool:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.search {
+  display: flex;
+  flex: 0 1 420px;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  margin: 0 auto;
+  padding: 0 11px;
+  border-radius: 7px;
+  background: rgba(var(--grey), 0.065);
+  color: var(--subtle);
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.search:focus-within {
+  background: rgba(var(--grey), 0.09);
+  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.65);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  outline: 0;
+  color: var(--bright);
+}
+
+.search input::placeholder {
+  color: var(--subtle);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 2px 9px 9px;
+}
+
+.nav-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 7px;
+  color: var(--muted);
+  text-align: left;
+}
+
+.nav-row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-row.heading {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.nav-row:hover:not(.heading) {
+  background: var(--wash);
+}
+
+.nav-row.on {
+  background: rgba(var(--grey), 0.085);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.09);
+  color: var(--bright);
+}
+
+.nav-row .workspace {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 5px;
+  background: #c39bf0;
+  color: #17181a;
+}
+
+.separator {
+  height: 1px;
+  margin: 7px 9px;
+  background: var(--rule);
+}
+
+.favorites {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.favorites button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 52px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.favorites button:hover {
+  background: var(--wash);
+}
+
+.favorites button.on {
+  background: rgba(var(--grey), 0.085);
+  color: var(--bright);
+}
+
+.side-foot {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: auto;
+  color: var(--muted);
+}
+
+.side-foot i {
+  flex: 1;
+}
+
+.main,
+.preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 8px 8px 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 0 0 0.5px var(--panel-edge);
+}
+
+.path-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  height: 46px;
+  padding: 0 10px;
+}
+
+.path-bar hr {
+  width: 1px;
+  height: 18px;
+  margin: 0 5px;
+  border: 0;
+  background: var(--rule);
+}
+
+.path {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  height: 32px;
+  margin-right: 6px;
+  padding: 0 12px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: rgba(var(--grey), 0.05);
+  color: var(--subtle);
+  white-space: nowrap;
+}
+
+.path b {
+  color: var(--bright);
+  font-weight: 600;
+}
+
+.columns,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 124px 84px 78px;
+  align-items: center;
+  column-gap: 14px;
+  padding: 0 14px;
+}
+
+.columns {
+  flex: none;
+  height: 32px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--subtle);
+  font-size: 12.5px;
+}
+
+.columns button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.columns button:first-child {
+  padding-left: 27px;
+}
+
+.columns button:last-child {
+  flex-direction: row-reverse;
+}
+
+.columns svg {
+  opacity: 0;
+  transition: transform 0.15s;
+}
+
+.columns .descending svg {
+  transform: rotate(180deg);
+}
+
+.columns .on svg {
+  opacity: 1;
+}
+
+.columns button.on {
+  color: var(--bright);
+  font-weight: 600;
+}
+
+.columns button:hover {
+  color: var(--bright);
+}
+
+.list {
+  position: relative;
+  flex: 1;
+  margin-top: 4px;
+  overflow-y: auto;
+  outline: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--grey), 0.24) transparent;
+}
+
+.row {
+  position: absolute;
+  right: 6px;
+  left: 6px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  font-size: 13px;
+}
+
+.row:hover,
+.row.hover {
+  background: var(--wash);
+}
+
+.row.selected {
+  background: rgba(251, 146, 60, 0.17);
+}
+
+.row .name {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  color: var(--bright);
+}
+
+.row .name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row mark {
+  background: none;
+  color: var(--color-signal);
+}
+
+.row .cell {
+  color: var(--subtle);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row .cell:last-child {
+  color: var(--muted);
+  text-align: right;
+}
+
+.row input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin-left: -7px;
+  padding: 0 6px;
+  border-radius: 4px;
+  outline: 1px solid var(--color-signal);
+  background: rgba(var(--grey), 0.1);
+  color: var(--bright);
+}
+
+.nothing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--subtle);
+}
+
+.status {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 30px;
+  padding: 0 20px;
+  color: var(--subtle);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+.preview {
+  padding: 12px;
+}
+
+.preview .picture {
+  display: grid;
+  flex: none;
+  height: 150px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(4, 4, 5, 0.72);
+  box-shadow: inset 0 0 0 0.5px var(--panel-edge);
+}
+
+#picture {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+}
+
+#large-icon svg {
+  width: 88px;
+  height: 88px;
+}
+
+.preview-name {
+  display: flex;
+  gap: 10px;
+  margin: 14px 4px 16px;
+  line-height: 1.4;
+}
+
+.preview-name b {
+  color: var(--bright);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.preview-name svg {
+  margin-top: 2px;
+}
+
+.preview h4 {
+  margin: 0 4px 9px;
+  color: var(--subtle);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+.preview dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 9px 14px;
+  margin: 0 4px;
+  font-size: 12.5px;
+}
+
+.preview dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--subtle);
+}
+
+.preview dt svg {
+  width: 14px;
+  height: 14px;
+}
+
+.preview dd {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#menu {
+  position: absolute;
+  z-index: 9;
+  min-width: 268px;
+  padding: 6px;
+  border-radius: 10px;
+  background: #1f2023;
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    0 18px 50px rgba(0, 0, 0, 0.6);
+  font-size: 13px;
+  user-select: none;
+}
+
+#menu button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 33px;
+  padding: 0 10px;
+  border-radius: 6px;
+  outline: 0;
+  color: var(--color-ink);
+}
+
+#menu button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+#menu button:focus-visible,
+#menu button:hover:not(:disabled) {
+  background: rgba(var(--grey), 0.1);
+  color: var(--bright);
+}
+
+#menu i {
+  width: 16px;
+}
+
+#menu em {
+  margin-left: auto;
+  color: var(--subtle);
+  font-size: 12px;
+  font-style: normal;
+}
+
+#menu .icons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+#menu .icons button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  height: 52px;
+  padding: 0;
+  font-size: 12px;
+}
+
+#menu hr {
+  height: 1px;
+  margin: 5px 4px;
+  border: 0;
+  background: var(--rule);
+}
+
+@media (max-width: 899.98px) {
+  .hero nav {
+    gap: 18px;
+    padding: 0 18px;
+  }
+
+  .hero nav .optional,
+  .window .preview,
+  .window .side,
+  .window .tool,
+  .path-bar hr,
+  #bow-dot {
+    display: none;
+  }
+
+  .path-bar .tool:not(#preview-toggle) {
+    display: grid;
+  }
+
+  .window,
+  .window.slim,
+  .window.no-preview {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .main {
+    margin: 0 6px 6px;
+  }
+
+  .columns,
+  .row {
+    grid-template-columns: minmax(0, 1fr) 74px;
+  }
+
+  .columns > :nth-child(2),
+  .columns > :nth-child(3),
+  .row > :nth-child(2),
+  .row > :nth-child(3) {
+    display: none;
+  }
+
+  #orbit #tagline {
+    font-size: 15px;
+    letter-spacing: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero *,
+  .hero *::before {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
