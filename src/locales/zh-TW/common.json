@@ -51,6 +51,24 @@
     "note": "照實測的秒數播放，一點光是一個檔案。Windows 11、Arke 0.14，只開 Microsoft Defender。",
     "how": "怎麼量的"
   },
+  "search": {
+    "title": "搜尋整台電腦",
+    "scope": "整台電腦",
+    "clear": "清除搜尋",
+    "location": "位置",
+    "prompt": "輸入名稱搜尋整台電腦",
+    "ready": "整台電腦 {{total}} 項 · 即時更新",
+    "matched": "符合 {{total}} 個",
+    "greeting": "禾光",
+    "examples": {
+      "name": { "query": "會議 2026", "meaning": "名稱裡兩個詞都有" },
+      "ending": { "query": "禾光*.pdf", "meaning": "禾光開頭的 PDF" },
+      "recent": { "query": "type:image dm:7d", "meaning": "最近七天的圖片" },
+      "big": { "query": "size:>100mb", "meaning": "超過 100 MB 的檔案" }
+    },
+    "note": "這是一台假電腦，十萬個檔案都是編的，搜尋在你的瀏覽器裡跑。在 Arke 裡先到設定開啟「搜尋整台電腦」，就能這樣找你自己的檔案。",
+    "syntax": "搜尋語法"
+  },
   "site": {
     "folder": "首頁",
     "nav": "選單",

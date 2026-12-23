@@ -1,0 +1,406 @@
+.finder {
+  --grey: 205, 208, 213;
+  --chalk: 236, 234, 226;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: max(100vh, 820px);
+  padding: clamp(72px, 10vh, 130px) 24px 18px;
+  overflow: hidden;
+  color: rgb(var(--chalk));
+}
+
+.finder canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.finder > :not(canvas, .places) {
+  position: relative;
+}
+
+.finder h2 {
+  color: var(--color-paper);
+  font: 500 30px / 1.3 var(--font-serif);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+/* The name of each disc, and how many files were found there. */
+.places {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.places li {
+  position: absolute;
+  padding: 10px 26px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(3, 3, 4, 0.86) 45%, transparent);
+  color: rgba(var(--chalk), 0.62);
+  font: 500 15px / 1.25 var(--font-serif);
+  letter-spacing: 0.05em;
+  text-align: center;
+  text-shadow:
+    0 0 4px #000,
+    0 0 10px #000;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+
+.places b {
+  display: none;
+  font: 400 12.5px / 1.3 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+
+.asked .places li {
+  color: rgba(var(--chalk), 0.36);
+}
+
+.asked .places .lit {
+  color: var(--color-paper);
+}
+
+.asked .places .lit b {
+  display: block;
+}
+
+.flat .places {
+  display: none;
+}
+
+.finder-window {
+  width: min(780px, 100%);
+  margin-top: 30px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(11, 12, 14, 0.9);
+}
+
+.flat .finder-window {
+  background: #101113;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+}
+
+.finder-bar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  height: 52px;
+  padding: 0 16px;
+  color: rgba(var(--grey), 0.6);
+}
+
+.finder-bar img {
+  width: 18px;
+  height: 18px;
+}
+
+.finder-bar svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.finder-bar label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  max-width: 500px;
+  height: 34px;
+  margin: 0 auto;
+  padding: 0 5px 0 11px;
+  border-radius: 7px;
+  background: rgba(var(--grey), 0.075);
+  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.4);
+  cursor: text;
+}
+
+.finder-bar label:focus-within {
+  background: rgba(var(--grey), 0.1);
+  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.85);
+}
+
+.finder-bar input {
+  flex: 1;
+  min-width: 0;
+  outline: 0;
+  color: #f2f3f5;
+  font-size: 14px;
+}
+
+.finder-bar button {
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 5px;
+  visibility: hidden;
+}
+
+.finder-bar button svg {
+  width: 12px;
+  height: 12px;
+}
+
+.asked .finder-bar button {
+  visibility: visible;
+}
+
+.finder-bar button:hover {
+  background: rgba(var(--grey), 0.12);
+  color: #f2f3f5;
+}
+
+.finder-bar .scope {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: rgba(251, 146, 60, 0.15);
+  color: #fbb274;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.finder-bar .scope svg {
+  width: 14px;
+  height: 14px;
+}
+
+.finder-bar .controls {
+  display: flex;
+  gap: 18px;
+}
+
+.finder-bar .controls svg {
+  width: 14px;
+  height: 14px;
+}
+
+.finder-heads,
+.found {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 122px 68px;
+  align-items: center;
+  column-gap: 14px;
+}
+
+.finder-heads {
+  height: 30px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgba(var(--grey), 0.09);
+  color: rgba(var(--grey), 0.56);
+  font-size: 12.5px;
+}
+
+.finder-heads :first-child {
+  padding-left: 27px;
+}
+
+.finder-heads :last-child,
+.found > :last-child {
+  text-align: right;
+}
+
+.finder-list {
+  position: relative;
+  height: round(down, clamp(270px, 39vh, 480px), 30px);
+  margin-top: 4px;
+  outline: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--grey), 0.24) transparent;
+}
+
+.finder-list p {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  color: rgba(var(--grey), 0.5);
+  font-size: 13px;
+}
+
+.finder:not(.asked) .prompt,
+.no-match .nothing-found {
+  display: grid;
+}
+
+.finder-rows {
+  position: relative;
+}
+
+.found {
+  position: absolute;
+  right: 6px;
+  left: 6px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: rgba(var(--grey), 0.6);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.found:hover {
+  background: rgba(var(--grey), 0.05);
+}
+
+.found.selected {
+  background: rgba(251, 146, 60, 0.17);
+}
+
+.found .name {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  color: #e6e8eb;
+  font-size: 13px;
+}
+
+.found .name span,
+.found .where {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.found svg {
+  flex: none;
+}
+
+/* Arke marks what was typed the same way. */
+.found mark {
+  border-radius: 2px;
+  background: rgba(251, 146, 60, 0.3);
+  color: inherit;
+}
+
+.finder-status {
+  display: block;
+  height: 32px;
+  padding: 0 18px;
+  color: rgba(var(--grey), 0.56);
+  font-size: 12px;
+  line-height: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.examples {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 20px;
+  width: min(720px, 100%);
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.examples button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  color: rgba(var(--grey), 0.66);
+  font-size: 13px;
+  text-align: left;
+}
+
+.examples button:hover {
+  background: rgba(var(--grey), 0.07);
+}
+
+.examples code {
+  color: #e6e8eb;
+  font: inherit;
+}
+
+.finder-note {
+  max-width: 720px;
+  margin-top: 12px;
+  color: rgba(var(--grey), 0.5);
+  font-size: 12.5px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.finder-note a {
+  color: rgba(var(--grey), 0.77);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--grey), 0.3);
+  text-underline-offset: 3px;
+}
+
+.finder-note a:hover {
+  color: #fff;
+}
+
+.finder :is(.examples button, .finder-bar button):focus-visible {
+  outline: 2px solid var(--color-signal);
+}
+
+@media (max-width: 899.98px) {
+  .finder {
+    padding: 190px 12px 18px;
+  }
+
+  .finder h2 {
+    font-size: 24px;
+  }
+
+  .finder-window {
+    margin-top: 20px;
+  }
+
+  .finder-bar {
+    padding: 0 9px;
+  }
+
+  /* Phones zoom into boxes with smaller text. */
+  .finder-bar input {
+    font-size: 16px;
+  }
+
+  .finder-bar img,
+  .finder-bar .controls {
+    display: none;
+  }
+
+  .finder-heads,
+  .found {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+
+  .finder-heads > :nth-child(n + 3),
+  .found > :nth-child(n + 3) {
+    display: none;
+  }
+
+  .examples {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 250px;
+  }
+
+  .examples button {
+    height: 40px;
+  }
+
+  .places li {
+    font-size: 13px;
+  }
+}

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 // The other tests run on whatever the machine has; on CI, without a graphics card, that is the plain version.
 // This one draws in software if it must, to find out whether the shaders compile and something shows.
-test('both screens are drawn', async ({ page }) => {
+test('all screens are drawn', async ({ page }) => {
   test.slow();
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
@@ -39,9 +39,12 @@ test('both screens are drawn', async ({ page }) => {
   await expect(async () => {
     expect(await page.locator('#sky').evaluate(brightest)).toBeGreaterThan(60);
   }).toPass({ timeout: 60_000 });
-  await page.locator('.speed').evaluate((section) => section.scrollIntoView());
-  await expect(async () => {
-    expect(await page.locator('.speed canvas').evaluate(brightest)).toBeGreaterThan(60);
-  }).toPass({ timeout: 60_000 });
+  for (const screen of ['.speed', '.finder']) {
+    await page.locator(screen).evaluate((section) => section.scrollIntoView());
+    await expect(async () => {
+      expect(await page.locator(`${screen} canvas`).evaluate(brightest)).toBeGreaterThan(60);
+    }).toPass({ timeout: 60_000 });
+  }
+  await expect(page.locator('.finder')).not.toHaveClass(/flat/);
   expect(problems).toEqual([]);
 });

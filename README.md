@@ -32,6 +32,9 @@ pnpm dev                              # http://localhost:13998
 - `src/speed`: the second screen. The same files go into Arke and into File Explorer, side by side at the speed that was
   measured: `pour.ts` runs the windows and `stream.ts` draws the files on their way. The numbers are in `tasks.ts`; they
   come from Arke's `docs/benchmarks.md`.
+- `src/search`: the third screen, a made-up computer (`computer.ts`) that is searched on every key. `query.ts` reads the
+  search syntax, `finder.ts` keeps the list and the picture together, and `field.ts` draws a disc for each place with a
+  stroke for each file.
 - `src/locales`: every text on the page.
 - `src/assets/arke`: icons that belong to Arke.
 
