@@ -97,6 +97,18 @@ test('renaming a file changes the page while typing', async ({ page }) => {
   await expect(page.locator('#download tspan')).toHaveText('下載 Arke');
 });
 
+test('renaming goes on when the window changes its size', async ({ page }) => {
+  await row(page, 1).click();
+  await page.keyboard.press('F2');
+  await page.keyboard.type('Hello');
+  await page.setViewportSize({ width: 390, height: 500 });
+  await expect(page.locator('.side')).toBeHidden();
+  await page.keyboard.type(' World');
+  await page.keyboard.press('Enter');
+  await expect(row(page, 1)).toContainText(/^Hello World\./);
+  await expect(page.locator('.row')).toHaveCount(7);
+});
+
 test('a name may contain markup without it running', async ({ page }) => {
   await page.click('#rename');
   await page.keyboard.type('<img src=x>"');
@@ -168,7 +180,9 @@ test('the layout fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator('.side')).toBeHidden();
   await expect(page.locator('.preview')).toBeHidden();
-  expect((await row(page, 0).locator('.name').boundingBox())?.width).toBeGreaterThan(150);
+  // In one step: the list is written anew after a resize, and boundingBox() may look at a row that is just gone.
+  const nameWidth = await page.evaluate(() => document.querySelector('.row .name')?.getBoundingClientRect().width);
+  expect(nameWidth).toBeGreaterThan(150);
   expect((await status(page).boundingBox())?.height).toBeLessThan(34);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.click('#delete');

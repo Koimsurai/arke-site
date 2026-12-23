@@ -15,6 +15,42 @@
     "hint": "刪掉 Arke.txt 試試",
     "undo": "復原"
   },
+  "speed": {
+    "arke": "Arke",
+    "explorer": "檔案總管",
+    "seconds": "秒",
+    "took": "{{time}} 秒",
+    "task": "動作",
+    "tasks": {
+      "copy": "複製 {{total}} 個檔案",
+      "move": "搬移 {{total}} 個檔案",
+      "extract": "解壓縮 {{total}} 個檔案",
+      "erase": "永久刪除裝了 {{total}} 個檔案的資料夾",
+      "recycleFolder": "把裝了 {{total}} 個檔案的資料夾丟進資源回收筒",
+      "recycleFiles": "把 {{total}} 個檔案一個個丟進資源回收筒"
+    },
+    "parent": "專案",
+    "source": "原始碼",
+    "target": "新增資料夾",
+    "paste": "貼上",
+    "delete": "刪除",
+    "erase": "永久刪除",
+    "again": "重來",
+    "keys": { "paste": "Ctrl+V", "delete": "Delete", "erase": "Shift+Delete" },
+    "percent": "% 已完成",
+    "more": "更多詳細資料",
+    "close": "關閉",
+    "doing": {
+      "copy": "正在將 {{total}} 個項目從 {{from}} 複製到 {{to}}",
+      "move": "正在將 {{total}} 個項目從 {{from}} 移動到 {{to}}",
+      "extract": "正在將 {{total}} 個項目從 {{from}}.zip 複製到 {{to}}",
+      "erase": "正在從 {{from}} 刪除 {{total}} 個項目",
+      "recycleFolder": "正在從 {{from}} 回收 {{total}} 個項目",
+      "recycleFiles": "正在從 {{from}} 回收 {{total}} 個項目"
+    },
+    "note": "照實測的秒數播放，一點光是一個檔案。Windows 11、Arke 0.14，只開 Microsoft Defender。",
+    "how": "怎麼量的"
+  },
   "site": {
     "folder": "首頁",
     "nav": "選單",

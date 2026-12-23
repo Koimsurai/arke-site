@@ -3,7 +3,7 @@ import { BOW_INNER, BOW_WIDTH, PLANET_RIM } from './geometry';
 const float = (n: number) => n.toFixed(4);
 
 /** Shared by every shader: noise, the colours of the bow, where the sun is, and the way things fall. */
-const COMMON = `
+export const COMMON = `
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
 vec3 spec(float t){const vec3 c[7]=vec3[7](vec3(.80,.060,.034),vec3(.88,.215,.030),vec3(.76,.47,.075),vec3(.16,.44,.15),vec3(.045,.37,.43),vec3(.070,.165,.74),vec3(.27,.095,.56));
