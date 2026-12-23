@@ -48,6 +48,8 @@ class HeroScene {
   /** Right after a delete the row under the pointer changes; don't mark that one. */
   private quietUntil = 0;
   private frame = 0;
+  /** Keys belong to the first screen only while some of it can be seen. */
+  private onScreen = true;
 
   constructor(
     private readonly hero: HTMLElement,
@@ -117,10 +119,15 @@ class HeroScene {
     const icons = window.setInterval(() => this.icons.prepare(hero), 1200);
     const dot = window.setTimeout(() => this.placeDot(), 3500);
     // Nothing is drawn while the first screen is scrolled out of sight.
-    const visible = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(this.frame);
-      if (entry.isIntersecting) this.frame = requestAnimationFrame(this.draw);
-    });
+    // Sections that only touch count as intersecting too, hence the second threshold: it reports that last pixel.
+    const visible = new IntersectionObserver(
+      ([entry]) => {
+        cancelAnimationFrame(this.frame);
+        this.onScreen = entry.intersectionRatio > 0;
+        if (this.onScreen) this.frame = requestAnimationFrame(this.draw);
+      },
+      { threshold: [0, 0.0001] },
+    );
     visible.observe(hero);
     signal.addEventListener('abort', () => {
       clearInterval(icons);
@@ -460,7 +467,7 @@ class HeroScene {
   private wireKeyboard() {
     this.listen<KeyboardEvent>(window, 'keydown', (e) => {
       const target = e.target as Element;
-      if (target.tagName === 'INPUT') return;
+      if (target.tagName === 'INPUT' || !this.onScreen) return;
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
         e.preventDefault();
         this.undo();

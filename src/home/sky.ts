@@ -1,5 +1,5 @@
 import type { Geometry } from './geometry';
-import { Program, Target, attribute, type GL } from './gl';
+import { Program, Target, attribute, glOf, type GL } from './gl';
 import { FILE_COUNT, type Library } from './library';
 import { nudge, type Random } from './random';
 import {
@@ -82,7 +82,7 @@ export class Sky {
   private slowFrames = 0;
 
   static create(canvas: HTMLCanvasElement, library: Library, random: Random, reduced: boolean): Sky | null {
-    const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, premultipliedAlpha: false });
+    const gl = glOf(canvas);
     if (!gl?.getExtension('EXT_color_buffer_float') && !gl?.getExtension('EXT_color_buffer_half_float')) return null;
     gl.getExtension('EXT_float_blend');
     gl.getExtension('OES_texture_float_linear');
