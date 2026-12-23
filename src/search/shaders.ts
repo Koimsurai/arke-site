@@ -68,7 +68,7 @@ void main(){
   float ink=textureGrad(uNames,vec2(u,(line+1.-f)/uAcross),dx,dy).r;
   // Where many names share a pixel, their lane shines as much as there are names found in it.
   float crowd=max(abs(dx.x),abs(dy.x))*uPeriod;
-  vec2 state=mix(textureLod(uState,vec2(u,(line+.5)/uAcross),0.).rg,uShare[int(line)],smoothstep(.6,3.,crowd));
+  vec2 state=mix(textureGrad(uState,vec2(u,(line+.5)/uAcross),vec2(0.),vec2(0.)).rg,uShare[int(line)],smoothstep(.6,3.,crowd));
   float tall=1./max(1e-5,length(vec2(dFdx(vAt.y),dFdy(vAt.y)))*uLanes)/uRatio;
   // Too small to read, a lane is drawn as an engraved line instead, as thick as it is bright.
   float place=fract(u)*uPeriod,grain=vn(vec2(place*.09,line*3.1))*.55+vn(vec2(place*.32+line*7.,line*9.))*.45;
