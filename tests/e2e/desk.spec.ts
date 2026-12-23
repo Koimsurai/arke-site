@@ -71,14 +71,16 @@ test('files move between the panes, and onto a tab', async ({ page }) => {
 
 test('Quick Look opens with the space bar and follows the arrows', async ({ page }) => {
   await open(page);
-  const scrolled = await page.evaluate(() => scrollY);
   await files(page, 0).first().click();
+  // Only around the keys: Playwright scrolls by itself when something still covers what it clicks.
+  const scrolled = await page.evaluate(() => scrollY);
   await page.keyboard.press('Space');
   await expect(look(page)).toBeVisible();
   await expect(look(page)).toContainText('秋天的湖.webp');
   await expect(look(page)).toContainText('1 / 6');
   await page.keyboard.press('ArrowRight');
   await expect(look(page)).toContainText('草原.webp');
+  expect(await page.evaluate(() => scrollY)).toBe(scrolled);
   await look(page).getByRole('button', { name: '下一個' }).click();
   await expect(look(page).getByRole('img', { name: '雪山' })).toBeVisible();
   await page.keyboard.press('Space');
@@ -87,7 +89,6 @@ test('Quick Look opens with the space bar and follows the arrows', async ({ page
   await expect(files(page, 0).nth(3)).toHaveAttribute('aria-selected', 'true');
   await files(page, 0).nth(4).dblclick();
   await expect(look(page)).toContainText('外海.webp');
-  expect(await page.evaluate(() => scrollY)).toBe(scrolled);
 });
 
 test('the lines below do it by themselves', async ({ page }) => {
