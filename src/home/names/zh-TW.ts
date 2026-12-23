@@ -13,7 +13,6 @@ export interface NameBook {
   folders: Record<'desktop' | 'downloads' | 'documents' | 'design', { title: string; files: string[] }>;
   /** Where the files of the made-up computer on the search screen are, the biggest place first. */
   places: {
-    label: string;
     share: number;
     /** A kind that is listed twice is twice as common there. */
     kinds: Kind[];
@@ -73,9 +72,8 @@ export const names: NameBook = {
     design: { title: '設計稿', files: ['首頁 v3.png', '首頁 v2.png', '字體說明.pdf', '素材.zip'] },
   },
   places: [
-    { label: '照片', share: 24, kinds: ['photo'], folder: (_, { year, month }) => `D:\\照片\\${year}\\${month}` },
+    { share: 24, kinds: ['photo'], folder: (_, { year, month }) => `D:\\照片\\${year}\\${month}` },
     {
-      label: '文件',
       share: 18,
       kinds: ['pdf', 'pdf', 'doc', 'doc', 'sheet'],
       folder: (_, { year }, name) => {
@@ -84,31 +82,27 @@ export const names: NameBook = {
       },
     },
     {
-      label: '專案',
       share: 16,
       kinds: ['doc', 'sheet', 'photo', 'pdf'],
       folder: (r, { year }) => `D:\\專案\\${year}\\${pick(r, CLIENTS)}${pick(r, WORK)}`,
     },
     {
-      label: '程式碼',
       share: 15,
       kinds: ['code'],
       folder: (r) => `D:\\程式碼\\${pick(r, ['blog', 'shop', 'tools', 'player'])}\\${pick(r, ['src', 'src', 'tests'])}`,
     },
     {
-      label: '下載',
       share: 9,
       kinds: ['archive', 'pdf', 'photo', 'audio', 'sheet'],
       folder: () => 'C:\\Users\\iris\\Downloads',
     },
-    { label: '音樂', share: 7, kinds: ['audio'], folder: (r) => `D:\\音樂\\${pick(r, CLIENTS)}` },
-    { label: '備份', share: 6, kinds: ['archive'], folder: (_, { year }) => `E:\\備份\\${year}` },
+    { share: 7, kinds: ['audio'], folder: (r) => `D:\\音樂\\${pick(r, CLIENTS)}` },
+    { share: 6, kinds: ['archive'], folder: (_, { year }) => `E:\\備份\\${year}` },
     {
-      label: 'NAS',
       share: 4,
       kinds: ['doc', 'sheet', 'pdf'],
       folder: (r) => `\\\\NAS\\共用\\${pick(r, ['行政', '業務', '設計'])}`,
     },
-    { label: '桌面', share: 1, kinds: ['photo', 'doc', 'pdf'], folder: () => 'C:\\Users\\iris\\Desktop' },
+    { share: 1, kinds: ['photo', 'doc', 'pdf'], folder: () => 'C:\\Users\\iris\\Desktop' },
   ],
 };

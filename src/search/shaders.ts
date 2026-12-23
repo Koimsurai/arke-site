@@ -1,85 +1,62 @@
 import { COMMON } from '@/home/shaders';
 
-export const DISCS = 9;
-/** All discs lie in the same plane: seen from a little above, and leaning. */
-export const FLATTEN = 0.4;
-export const LEAN = -0.3;
-/** How far a found file rises from its disc, in pixels: at least, and at most on top of that. */
-export const RISE: [number, number] = [10, 34];
-/** Turns of the inner and the outer files, in radians per second. */
-export const TURN: [number, number] = [0.034, 0.02];
+export const BACK_UNIFORMS = ['uSize', 'uRatio', 'uTime', 'uWindow', 'uLit'] as const;
 
-const PLANE = `
-const float FLATTEN=${FLATTEN.toFixed(3)},LEAN=${LEAN.toFixed(3)};
-vec2 onto(vec2 v){v.y*=FLATTEN;float c=cos(LEAN),s=sin(LEAN);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
-vec2 from(vec2 v){float c=cos(LEAN),s=sin(LEAN);v=vec2(c*v.x+s*v.y,-s*v.x+c*v.y);v.y/=FLATTEN;return v;}
-// Light on a grooved disc: two bright wedges that stay in place while the files turn through them.
-float wedge(float a){return pow(abs(cos(a-.85)),16.)+.45*pow(abs(cos(a-2.25)),26.);}
-vec3 pure(float t){vec3 c=spec(t);return pow(c/max(c.r,max(c.g,c.b)),vec3(.62));}`;
-
-export const BACK_UNIFORMS = ['uSize', 'uRatio', 'uTime', 'uDiscs', 'uWindow', 'uAsked'] as const;
-
-/** Black space, a few stars, the thin circles between the years and the glass edge of the window. */
+/** Black space, a few stars, and the glass edge of the window with the light of the bow on it. */
 export const BACK = `#version 300 es
-precision highp float;uniform vec2 uSize;uniform float uRatio,uTime,uAsked;uniform vec4 uWindow,uDiscs[${DISCS}];out vec4 o;${COMMON}${PLANE}
-float star(vec2 p){vec2 g=p/44.,i=floor(g),f=fract(g);vec2 o=.2+.6*vec2(h1(i+3.1),h1(i+7.7))-f;return step(.76,h1(i))*exp(-dot(o,o)*2100.)*(.05+.9*pow(h1(i+1.3),5.));}
+precision highp float;uniform vec2 uSize;uniform float uRatio,uTime,uLit;uniform vec4 uWindow;out vec4 o;${COMMON}
+float star(vec2 p){vec2 g=p/40.,i=floor(g),f=fract(g);vec2 o=.2+.6*vec2(h1(i+3.1),h1(i+7.7))-f;return step(.72,h1(i))*exp(-dot(o,o)*1900.)*(.06+.94*pow(h1(i+1.3),5.));}
 void main(){vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio;
-  vec3 c=vec3(.00018,.00018,.00022)+vec3(.62,.61,.58)*star(p);
-  for(int i=0;i<${DISCS};i++){vec4 d=uDiscs[i];vec2 v=from(p-d.xy)/d.z;float r=length(v);if(r>1.3)continue;
-    float px=1./(d.z*FLATTEN),a=atan(v.y,v.x),light=.16+.84*wedge(a);
-    c+=vec3(.92,.90,.86)*light*.010*exp(-r*r*2.2);
-    for(int y=0;y<=5;y++){float at=.2+.8*float(y)/5.2;float w=abs(r-at);c+=vec3(.92,.90,.86)*(.012+.10*light)*smoothstep(px*1.1,0.,w)*(y==0?1.5:1.);}
-  }
+  vec3 c=vec3(.00018,.00018,.00022);
   vec2 h=uWindow.zw*.5,q=abs(p-uWindow.xy-h)-h+12.;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-12.;
-  if(d>0.)c*=mix(1.,smoothstep(0.,70.,d),.55);
-  c+=(vec3(.020)+vec3(.05,.022,.006)*uAsked)*smoothstep(1.1,0.,abs(d));
+  float top=smoothstep(uWindow.y+uWindow.w*.6,uWindow.y-20.,p.y);
+  c+=(vec3(.018)+vec3(.05,.048,.044)*top*(.35+.65*uLit))*smoothstep(1.1,0.,abs(d));
+  c+=vec3(.62,.61,.58)*star(p+vec2(29.,0.))*smoothstep(0.,2.,d)*smoothstep(0.,uSize.y*.1,p.y)*smoothstep(uSize.y*.72,uSize.y*.45,p.y);
   c=pow(c/(1.+c*.35),vec3(1./2.2));o=vec4(c+(h1(gl_FragCoord.xy+fract(uTime)*61.)-.5)/255.,1);}`;
 
-export const FILE_UNIFORMS = ['uSize', 'uRatio', 'uTime', 'uDiscs', 'uAsked', 'uMix', 'uLight'] as const;
+export const FILE_UNIFORMS = [
+  'uSize',
+  'uRatio',
+  'uTime',
+  'uBow',
+  'uSpan',
+  'uAsked',
+  'uMix',
+  'uRoom',
+  'uLight',
+  'uBloom',
+] as const;
 
-/** One short stroke for each file, on the circle of its date. Found files light up in their colour and rise. */
+/**
+ * The bow of the first screen, engraved but without its colours: one stroke for each file, along the bow by date and
+ * across it by kind. Only what was found gets its colour, in a wave that runs through the years.
+ */
 export const FILE_VERTEX = `#version 300 es
 precision highp float;layout(location=0) in vec4 aFile;layout(location=1) in vec2 aFound;
-uniform vec4 uDiscs[${DISCS}];uniform vec2 uSize;uniform float uRatio,uTime,uAsked,uMix,uLight;
-out vec3 vColor;out vec2 vAt;flat out vec2 vHalf;flat out float vGlow;${COMMON}${PLANE}
-void main(){vec4 disc=uDiscs[int(floor(aFile.w/16.))];float kind=mod(aFile.w,16.),k=aFile.z,r=aFile.y;
-  float a=aFile.x+uTime*mix(${TURN[0]},${TURN[1]},r);
-  float found=mix(aFound.x,aFound.y,smoothstep(0.,1.,clamp(uMix*1.6-.6*k,0.,1.)));
-  vec2 at=disc.xy+onto(vec2(cos(a),sin(a))*r*disc.z),along=normalize(onto(vec2(-sin(a),cos(a))));
-  float near=min(1.,disc.z/170.);
-  at.y-=found*near*(${RISE[0].toFixed(1)}+${RISE[1].toFixed(1)}*k);
-  vec3 hue=pure(kind/6.);
-  float light=.045+.62*wedge(a);
-  vec3 rest=mix(vec3(.92,.90,.86),hue,.16)*light*(.25+.75*k)*mix(1.,.42,uAsked)*(.45+.55*near);
-  vec3 lit=mix(hue,vec3(1.),.14)*(.55+.45*k)*uLight*(.25+.75*near);
+uniform vec4 uBow;uniform vec2 uSize;uniform float uRatio,uTime,uSpan,uAsked,uMix,uRoom,uLight,uBloom;
+out vec3 vColor;out vec2 vAt;${COMMON}
+const float LINES=36.;
+void main(){float a=(aFile.x-.5)*2.*uSpan,k=aFile.z,band=(floor(min(aFile.y,.9999)*LINES)+.5)/LINES;
+  // The same grain at the same scale as on the first screen, where the bow has a radius of 1100 pixels.
+  float w=a*uBow.z/1100.,sn=min(1.,sun(w)+.10);
+  float st=vn(vec2(w*6.+uTime*.022,band*3.1))*.50+vn(vec2(w*15.+band*61.+uTime*.035,band*30.))*.32+vn(vec2(w*60.+band*31.,band*60.))*.18;
+  float prof=smoothstep(-.10,.14,band)*smoothstep(1.10,.84,band);
+  float L=prof*(.14+1.05*smoothstep(.28,.74,st))*(.30+.70*sn);
+  float found=mix(aFound.x,aFound.y,smoothstep(0.,1.,clamp(uMix*1.8-.8*(aFile.x*.8+k*.2),0.,1.)));
+  vec3 hue=spec(band),pure=pow(hue/max(hue.r,max(hue.g,hue.b)),vec3(.70));
+  vec3 rest=mix(vec3(.86,.84,.79),hue,.10)*L*.105*uRoom*(.6+.8*k)*mix(1.,.34,uAsked);
+  // The grain of the bow stays in the light of what was found, and a few strokes stand out.
+  vec3 lit=mix(pure,vec3(.92,.90,.86),.08+.25*step(.96,k))*(.22+.55*k*k+.5*step(.96,k))*(.35+.75*smoothstep(.25,.75,st))*(.55+.45*prof)*uLight*1.25;
+  float r=uBow.z+(band+(aFile.w-.5)/LINES*(.10+.85*min(1.,mix(L,1.,found))))*uBow.w;
+  vec2 size=mix(vec2(4.6,.46+.10*aFile.w),vec2(5.+13.*k*k,mix(.40,.72,uLight*uLight)),found);
   vColor=mix(rest,lit,found);
-  vec2 size=mix(vec2(1.1+2.6*near*(.4+k),.42),vec2(1.7+3.4*k,mix(.42,.95,uLight*uLight))*(.55+.45*near),found);
-  float px=1./uRatio;vColor*=min(1.,size.y/px*1.2);size.y=max(size.y,px*.8);
-  vGlow=found;vHalf=size;vec2 room=size+px+found*7.;
-  vec2 corner=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vAt=corner*room;
-  vec2 p=at+along*vAt.x+vec2(-along.y,along.x)*vAt.y;
-  gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,0.,1.);}`;
+  if(uBloom>.5){size=size*vec2(1.4,1.)+vec2(7.);vColor=lit*found*.040;}
+  float px=1./uRatio;vColor*=min(1.,size.y/px);size.y=max(size.y,px);
+  vec2 corner=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vAt=corner*(size+px)/size;
+  vec2 along=vec2(cos(a),sin(a)),p=uBow.xy+vec2(sin(a),-cos(a))*r+along*corner.x*(size.x+px)+vec2(-along.y,along.x)*corner.y*(size.y+px);
+  gl_Position=uBloom>.5&&found<.01?vec4(2.,2.,0.,1.):vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,0.,1.);}`;
 
 export const FILE_FRAGMENT = `#version 300 es
-precision highp float;uniform float uRatio;in vec3 vColor;in vec2 vAt;flat in vec2 vHalf;flat in float vGlow;out vec4 o;
-void main(){vec2 e=vec2(.6/uRatio),a=smoothstep(vHalf+e,vHalf-e,abs(vAt));
-  o=vec4(vColor*(a.x*a.y+vGlow*.13*exp(-dot(vAt,vAt)*.11)),1);}`;
-
-export const LINE_UNIFORMS = ['uSize', 'uRatio', 'uTime', 'uPath', 'uPathEnd', 'uKind', 'uGrown', 'uPower'] as const;
-export const LINE_STEPS = 72;
-
-/** The light from a found file to its row in the list. */
-export const LINE_VERTEX = `#version 300 es
-precision highp float;uniform vec4 uPath,uPathEnd;uniform vec2 uSize;out float vAlong;out float vAcross;
-vec2 at(float t){float r=1.-t;return r*r*r*uPath.xy+3.*r*r*t*uPath.zw+3.*r*t*t*uPathEnd.xy+t*t*t*uPathEnd.zw;}
-void main(){float t=float(gl_VertexID>>1)/${LINE_STEPS.toFixed(1)},side=float(gl_VertexID&1)*2.-1.;
-  vec2 v=normalize(at(min(1.,t+.005))-at(max(0.,t-.005))+1e-5);vec2 p=at(t)+vec2(-v.y,v.x)*side*5.;vAlong=t;vAcross=side*5.;
-  gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,0.,1.);}`;
-
-export const LINE_FRAGMENT = `#version 300 es
-precision highp float;uniform float uTime,uKind,uGrown,uPower,uRatio;in float vAlong,vAcross;out vec4 o;${COMMON}${PLANE}
-void main(){float w=abs(vAcross),core=smoothstep(.55+.7/uRatio,.55-.5/uRatio,w),glow=exp(-w*w*.32);
-  float head=exp(-pow((vAlong-uGrown)*16.,2.))*(1.-smoothstep(.96,1.,uGrown));
-  float run=pow(.5+.5*cos((vAlong-uTime*.35-uKind*.17)*6.2832),10.);
-  float there=smoothstep(uGrown+.002,uGrown-.004,vAlong);
-  o=vec4(mix(pure(uKind/6.),vec3(1.),.10+.5*head)*uPower*there*(core*(.24+.42*run+.9*head)+glow*(.045+.06*run+.3*head)),1);}`;
+precision highp float;uniform float uBloom;in vec3 vColor;in vec2 vAt;out vec4 o;
+void main(){if(uBloom>.5){float r=length(vAt);o=vec4(vColor*exp(-r*r*3.)*smoothstep(1.,.7,r),1);return;}
+  vec2 e=fwidth(vAt),a=smoothstep(1.+e*.7,1.-e*.7,abs(vAt));o=vec4(vColor*a.x*a.y,1);}`;

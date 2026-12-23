@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vite-plus/test';
 import { names } from '@/home/names/zh-TW';
 import { seededRandom } from '@/home/random';
 import { Computer, COMPUTER_FILES } from './computer';
-import { discsFor } from './field';
+import { alongBow, bowFor, pointOn } from './field';
 import { markWords } from './finder';
 import { parseQuery, type Subject } from './query';
 
@@ -92,8 +92,8 @@ describe('the made-up computer', () => {
   const computer = new Computer(seededRandom(20261224), names, NOW);
   const found = (query: string) => computer.find(parseQuery(query, NOW));
 
-  it('has files in every place, none from the future', () => {
-    expect(new Set(computer.places).size).toBe(names.places.length);
+  it('has files of every colour of the bow, none from the future', () => {
+    expect(new Set(computer.kinds)).toEqual(new Set([0, 1, 2, 3, 4, 5, 6]));
     expect(Math.max(...computer.times.subarray(0, 50_000))).toBeLessThanOrEqual(NOW);
     expect(found('*.*')).toHaveLength(COMPUTER_FILES);
     expect(found('')).toHaveLength(0);
@@ -109,14 +109,26 @@ describe('the made-up computer', () => {
     expect(times).toEqual(times.toSorted((a, b) => b - a));
   });
 
-  it('has a disc for each place, on wide and on narrow screens', () => {
-    for (const [width, height] of [
-      [1440, 900],
-      [390, 1400],
-    ]) {
-      const window = { x: 100, y: 200, width: width - 200, height: 400 };
-      const discs = discsFor(width, height, window, { above: 160, below: [620, 760] });
-      expect(discs).toHaveLength(names.places.length);
+  it('is lined up by date, year after year', () => {
+    expect(computer.years.map(({ year }) => year)).toEqual([2026, 2025, 2024, 2023, 2022, 2021]);
+    expect(computer.years[0].from).toBe(0);
+    expect(computer.years.at(-1)?.to).toBe(1);
+    const [, { from, to }] = computer.years;
+    for (const file of found('dm:2025')) {
+      expect(computer.placeOf[file]).toBeGreaterThan(from);
+      expect(computer.placeOf[file]).toBeLessThan(to);
+    }
+  });
+
+  it('puts the bow above the title and the newest files inside the screen', () => {
+    for (const width of [360, 1440, 2560]) {
+      const bow = bowFor(width, 230);
+      expect(pointOn(bow, 0.5, 0).y).toBeCloseTo(204);
+      expect(pointOn(bow, 0.5, 1).y).toBeGreaterThan(40);
+      expect(pointOn(bow, 1, 0).x).toBeGreaterThan(width);
+      const newest = pointOn(bow, alongBow(0), 0.5);
+      expect(newest.x).toBeGreaterThan(0);
+      expect(newest.x).toBeLessThan(width * 0.1);
     }
   });
 });

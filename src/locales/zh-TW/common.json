@@ -61,7 +61,7 @@
     "matched": "符合 {{total}} 個",
     "greeting": "禾光",
     "examples": {
-      "name": { "query": "會議 2026", "meaning": "名稱裡兩個詞都有" },
+      "name": { "query": "會議 2025", "meaning": "名稱裡兩個詞都有" },
       "ending": { "query": "禾光*.pdf", "meaning": "禾光開頭的 PDF" },
       "recent": { "query": "type:image dm:7d", "meaning": "最近七天的圖片" },
       "big": { "query": "size:>100mb", "meaning": "超過 100 MB 的檔案" }

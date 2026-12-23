@@ -7,7 +7,8 @@
   flex-direction: column;
   align-items: center;
   min-height: max(100vh, 820px);
-  padding: clamp(72px, 10vh, 130px) 24px 18px;
+  /* Room for the bow: as thick as in bowFor() in field.ts, with the years above it. */
+  padding: calc(clamp(70px, 9vw, 150px) + 74px) 24px 18px;
   overflow: hidden;
   color: rgb(var(--chalk));
 }
@@ -19,7 +20,7 @@
   height: 100%;
 }
 
-.finder > :not(canvas, .places) {
+.finder > :not(canvas, .years, .finder-dot) {
   position: relative;
 }
 
@@ -30,62 +31,50 @@
   text-align: center;
 }
 
-/* The name of each disc, and how many files were found there. */
-.places {
+/* The years stand on the bow. */
+.years li {
   position: absolute;
-  inset: 0;
+  margin: -9px 0 0 -30px;
+  width: 60px;
+  color: rgba(var(--chalk), 0.5);
+  font: 500 13px / 18px var(--font-serif);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.finder-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  margin: -4.5px 0 0 -4.5px;
+  border-radius: 50%;
+  background: var(--color-signal);
+  box-shadow:
+    0 0 0 3px rgba(11, 12, 14, 0.85),
+    0 0 18px 3px rgba(251, 146, 60, 0.55);
+  opacity: 0;
   pointer-events: none;
 }
 
-.places li {
-  position: absolute;
-  padding: 10px 26px;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(3, 3, 4, 0.86) 45%, transparent);
-  color: rgba(var(--chalk), 0.62);
-  font: 500 15px / 1.25 var(--font-serif);
-  letter-spacing: 0.05em;
-  text-align: center;
-  text-shadow:
-    0 0 4px #000,
-    0 0 10px #000;
-  white-space: nowrap;
-  transition: color 0.3s;
+.finder-dot.on {
+  opacity: 1;
 }
 
-.places b {
-  display: none;
-  font: 400 12.5px / 1.3 var(--font-sans);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0;
-}
-
-.asked .places li {
-  color: rgba(var(--chalk), 0.36);
-}
-
-.asked .places .lit {
-  color: var(--color-paper);
-}
-
-.asked .places .lit b {
-  display: block;
-}
-
-.flat .places {
+.flat :is(.years, .finder-dot) {
   display: none;
 }
 
 .finder-window {
   width: min(780px, 100%);
-  margin-top: 30px;
+  margin-top: 24px;
   overflow: hidden;
   border-radius: 12px;
-  background: rgba(11, 12, 14, 0.9);
+  background: #101113;
 }
 
 .flat .finder-window {
-  background: #101113;
   box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
 }
 
@@ -356,7 +345,8 @@
 
 @media (max-width: 899.98px) {
   .finder {
-    padding: 190px 12px 18px;
+    padding-right: 12px;
+    padding-left: 12px;
   }
 
   .finder h2 {
@@ -393,14 +383,9 @@
 
   .examples {
     grid-template-columns: minmax(0, 1fr);
-    padding-top: 250px;
   }
 
   .examples button {
     height: 40px;
-  }
-
-  .places li {
-    font-size: 13px;
   }
 }
