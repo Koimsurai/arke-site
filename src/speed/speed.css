@@ -10,15 +10,18 @@
   align-items: center;
   min-height: max(100vh, 820px);
   padding: clamp(112px, 15vh, 190px) 24px 18px;
-  overflow: hidden;
+  overflow-x: clip;
   color: rgb(var(--chalk));
 }
 
+/* The files come from under the window of the first screen, so the canvas starts there. */
 .speed canvas {
   position: absolute;
-  inset: 0;
+  top: calc(-1 * var(--reach, 0px));
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: calc(100% + var(--reach, 0px));
+  pointer-events: none;
 }
 
 .speed > :not(canvas) {
@@ -311,6 +314,12 @@ button.task[aria-pressed="true"] {
 
 .rows {
   position: relative;
+  transition: opacity 0.35s;
+}
+
+.empty .rows {
+  opacity: 0;
+  transition: none;
 }
 
 .poured {
@@ -419,16 +428,6 @@ button.task[aria-pressed="true"] {
   font-size: 12px;
 }
 
-.dialog.following {
-  position: fixed;
-  right: 20px;
-  bottom: 20px;
-  left: auto;
-  z-index: 50;
-  transform: none;
-  width: min(340px, calc(100vw - 24px));
-}
-
 @media (max-width: 899.98px) {
   .speed {
     --pane: calc(50vw - 16px);
@@ -464,19 +463,19 @@ button.task[aria-pressed="true"] {
     display: none;
   }
 
-  .dialog:not(.following) {
+  .dialog {
     font-size: 11px;
   }
 
-  .dialog:not(.following) p {
+  .dialog p {
     padding: 0 12px;
   }
 
-  .dialog:not(.following) .more {
+  .dialog .more {
     display: none;
   }
 
-  .dialog:not(.following) .progress {
+  .dialog .progress {
     height: 14px;
     margin: 8px 12px 12px;
   }

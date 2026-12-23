@@ -1,17 +1,10 @@
+import { Blur } from './blur';
 import type { Geometry } from './geometry';
-import { Program, Target, attribute, glOf, type GL } from './gl';
+import { Program, Target, attribute, drawInView, glOf, type GL } from './gl';
 import { FILE_COUNT, type Library } from './library';
 import { nudge, type Random } from './random';
-import {
-  BLUR,
-  BLUR_UNIFORMS,
-  BOW_FRAGMENT,
-  BOW_UNIFORMS,
-  BOW_VERTEX,
-  FULLSCREEN,
-  SCENE,
-  SCENE_UNIFORMS,
-} from './shaders';
+import { BOW_FRAGMENT, BOW_UNIFORMS, BOW_VERTEX, FULLSCREEN, SCENE, SCENE_UNIFORMS } from './shaders';
+import { Sharpness } from './sharpness';
 
 /** What a file in the bow is doing; read by the vertex shader. */
 const IN_SKY = 0;
@@ -52,12 +45,11 @@ export class Sky {
   private readonly selecting = new Glide(0);
 
   private geometry: Geometry | null = null;
-  /** Device pixels per CSS pixel; lowered when the graphics card can't keep up. */
-  ratio = 2;
+  private readonly sharpness: Sharpness;
 
   private readonly bow: Program<(typeof BOW_UNIFORMS)[number]>;
   private readonly scene: Program<(typeof SCENE_UNIFORMS)[number]>;
-  private readonly blur: Program<(typeof BLUR_UNIFORMS)[number]>;
+  private readonly blur: Blur;
   private readonly sharp: Target;
   private readonly near: [Target, Target];
   private readonly far: [Target, Target];
@@ -69,7 +61,8 @@ export class Sky {
   private readonly places: Float32Array;
   private readonly states = new Float32Array(FILE_COUNT);
 
-  private readonly born = seconds();
+  /** When the first picture was drawn. */
+  private born = Infinity;
   private last = seconds();
   private spin = 0;
   private selectedGain = 1;
@@ -78,8 +71,6 @@ export class Sky {
   private allAt = 0;
   private all: 'still' | 'falling' | 'rising' = 'still';
   private fedAt = -Infinity;
-  private slowTime = 0;
-  private slowFrames = 0;
 
   static create(canvas: HTMLCanvasElement, library: Library, random: Random, reduced: boolean): Sky | null {
     const gl = glOf(canvas);
@@ -96,9 +87,10 @@ export class Sky {
     random: Random,
     private readonly reduced: boolean,
   ) {
+    this.sharpness = new Sharpness(gl, 2);
     this.bow = new Program(gl, BOW_VERTEX, BOW_FRAGMENT, BOW_UNIFORMS);
     this.scene = new Program(gl, FULLSCREEN, SCENE, SCENE_UNIFORMS);
-    this.blur = new Program(gl, FULLSCREEN, BLUR, BLUR_UNIFORMS);
+    this.blur = new Blur(gl);
     this.sharp = new Target(gl);
     this.near = [new Target(gl), new Target(gl)];
     this.far = [new Target(gl), new Target(gl)];
@@ -173,16 +165,43 @@ export class Sky {
     this.setStates((i) => (selected.has(i) ? SELECTED : IN_SKY));
   }
 
+  /** Device pixels per CSS pixel. */
+  get ratio(): number {
+    return this.sharpness.ratio;
+  }
+
   /** Seconds since the intro began. */
   get age(): number {
     return seconds() - this.born;
   }
 
-  /** Draws one frame. Returns true when the resolution had to change and the page must be measured again. */
-  draw(): boolean {
-    const g = this.geometry;
-    if (!g) return false;
+  /** False until the browser has compiled everything. */
+  get ready(): boolean {
+    return this.bow.ready && this.scene.ready && this.blur.ready;
+  }
+
+  /** Whether something moves so fast that every frame counts. */
+  get busy(): boolean {
     const now = seconds();
+    return this.age < INTRO || now - Math.max(this.movedAt, this.allAt, this.fedAt) < 4;
+  }
+
+  /** Makes room for a slow graphics card. True when the canvas needs its new size. */
+  lower(): boolean {
+    // The intro is not a good measure of the rest.
+    return this.age > 1 && this.sharpness.lower(seconds());
+  }
+
+  draw() {
+    const g = this.geometry;
+    if (!g) return;
+    const now = seconds();
+    this.born = Math.min(this.born, now);
+    this.sharpness.measure(() => this.drawAll(g, now));
+  }
+
+  private drawAll(g: Geometry, now: number) {
+    const { gl } = this;
     const elapsed = now - this.last;
     this.last = now;
     const step = this.reduced ? Infinity : Math.min(0.1, elapsed);
@@ -190,13 +209,16 @@ export class Sky {
     const intro = this.reduced ? 1 : Math.min(1, (now - this.born) / INTRO);
     const glow = this.glow(now);
     if (!this.reduced) this.spin += step * (0.02 + 0.5 * glow);
+    drawInView(gl, this.canvas);
     this.drawBow(g, now, step, time, intro, glow);
-    this.soften(this.sharp, this.near[0], 0.7, 0);
-    this.soften(this.near[0], this.near[1], 0, 1);
-    this.soften(this.near[1], this.far[0], 1, 0);
-    this.soften(this.far[0], this.far[1], 0, 1);
+    gl.disable(gl.SCISSOR_TEST);
+    this.blur.draw(this.sharp, this.near[0], 0.7, 0);
+    this.blur.draw(this.near[0], this.near[1], 0, 1);
+    this.blur.draw(this.near[1], this.far[0], 1, 0);
+    this.blur.draw(this.far[0], this.far[1], 0, 1);
+    drawInView(gl, this.canvas);
     this.drawScene(g, step, time, intro, glow);
-    return this.lowerResolution(now, elapsed);
+    gl.disable(gl.SCISSOR_TEST);
   }
 
   private drawBow(g: Geometry, now: number, step: number, time: number, intro: number, glow: number) {
@@ -254,18 +276,6 @@ export class Sky {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  private soften(from: Target, to: Target, x: number, y: number) {
-    const { gl } = this;
-    this.blur.use();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, to.buffer);
-    gl.viewport(0, 0, to.width, to.height);
-    from.bindTo(0);
-    gl.uniform1i(this.blur.at.uFrom, 0);
-    gl.uniform2f(this.blur.at.uTo, to.width, to.height);
-    gl.uniform2f(this.blur.at.uStep, x / to.width, y / to.height);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
-
   /** How far along the fall is: counts up while falling, back down to 0 while rising. */
   private fallen(state: typeof this.all, since: number, most: number, from: number, duration: number): number {
     if (state === 'still') return 0;
@@ -295,17 +305,5 @@ export class Sky {
   private upload(buffer: WebGLBuffer, data: Float32Array) {
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, buffer);
     this.gl.bufferSubData(this.gl.ARRAY_BUFFER, 0, data);
-  }
-
-  /** Looks at how long frames took lately and gives up some sharpness if they were slow. */
-  private lowerResolution(now: number, elapsed: number): boolean {
-    // A long pause means the page was in the background, not that drawing was slow.
-    if (now - this.born < 1 || elapsed > 1) return false;
-    this.slowTime += elapsed;
-    if (++this.slowFrames < 45 && this.slowTime < 2) return false;
-    const slow = this.slowTime / this.slowFrames > 0.024 && this.ratio > 0.75;
-    this.slowTime = this.slowFrames = 0;
-    if (slow) this.ratio -= 0.5;
-    return slow;
   }
 }

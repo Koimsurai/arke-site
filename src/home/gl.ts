@@ -3,46 +3,81 @@ export type GL = WebGL2RenderingContext;
 /** What browsers call drawing without a graphics card. */
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render/i;
 
-/** Null without a graphics card: drawing in software would freeze the page, so it shows its plain version instead. */
-export function glOf(canvas: HTMLCanvasElement): GL | null {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, failIfMajorPerformanceCaveat: true });
+/**
+ * Null without a graphics card: drawing in software would freeze the page, so it shows its plain version instead.
+ * With `alpha` the page shows through wherever the picture is not opaque.
+ */
+export function glOf(canvas: HTMLCanvasElement, alpha = false): GL | null {
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha, failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   return SOFTWARE.test(renderer) ? null : gl;
 }
 
-function shader(gl: GL, type: number, source: string): WebGLShader {
-  const made = gl.createShader(type);
-  if (!made) throw new Error('the graphics context is gone');
-  gl.shaderSource(made, source);
-  gl.compileShader(made);
-  if (!gl.getShaderParameter(made, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(made) ?? 'shader error');
-  return made;
+/** Pixels around the view that are drawn as well, because the page can scroll on before the next picture is there. */
+const AROUND = 300;
+
+/** Limits drawing to the part of the canvas that is in view. Switch SCISSOR_TEST off when done. */
+export function drawInView(gl: GL, canvas: HTMLCanvasElement) {
+  const { top, bottom, height } = canvas.getBoundingClientRect();
+  const scale = canvas.height / height;
+  const from = Math.max(0, -AROUND - top) * scale;
+  const to = canvas.height - Math.max(0, bottom - window.innerHeight - AROUND) * scale;
+  gl.enable(gl.SCISSOR_TEST);
+  gl.scissor(0, Math.floor(canvas.height - to), canvas.width, Math.max(0, Math.ceil(to - from)));
 }
 
-/** A linked program with its uniforms looked up by name. */
+type Places<Name extends string> = Record<Name, WebGLUniformLocation | null>;
+
+/** A program with its uniforms looked up by name. The browser compiles it on the side; see `ready`. */
 export class Program<Name extends string> {
   private readonly program: WebGLProgram;
-  readonly at: Record<Name, WebGLUniformLocation | null>;
+  private readonly shaders: WebGLShader[];
+  private readonly parallel: { COMPLETION_STATUS_KHR: number } | null;
+  private places: Places<Name> | null = null;
 
   constructor(
     private readonly gl: GL,
     vertex: string,
     fragment: string,
-    uniforms: readonly Name[],
+    private readonly uniforms: readonly Name[],
   ) {
+    this.parallel = gl.getExtension('KHR_parallel_shader_compile');
     this.program = gl.createProgram();
-    gl.attachShader(this.program, shader(gl, gl.VERTEX_SHADER, vertex));
-    gl.attachShader(this.program, shader(gl, gl.FRAGMENT_SHADER, fragment));
+    this.shaders = [[gl.VERTEX_SHADER, vertex] as const, [gl.FRAGMENT_SHADER, fragment] as const].map(
+      ([type, source]) => {
+        const shader = gl.createShader(type);
+        if (!shader) throw new Error('the graphics context is gone');
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        gl.attachShader(this.program, shader);
+        return shader;
+      },
+    );
     gl.linkProgram(this.program);
-    if (!gl.getProgramParameter(this.program, gl.LINK_STATUS)) {
-      throw new Error(gl.getProgramInfoLog(this.program) ?? 'link error');
+  }
+
+  /** Whether it can be used without waiting. Any other question makes the page stand still until it is compiled. */
+  get ready(): boolean {
+    if (this.places || !this.parallel) return true;
+    return this.gl.getProgramParameter(this.program, this.parallel.COMPLETION_STATUS_KHR) === true;
+  }
+
+  get at(): Places<Name> {
+    this.places ??= this.lookUp();
+    return this.places;
+  }
+
+  private lookUp(): Places<Name> {
+    const { gl, program, shaders } = this;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      const logs = [...shaders.map((shader) => gl.getShaderInfoLog(shader)), gl.getProgramInfoLog(program)];
+      throw new Error(logs.filter(Boolean).join('\n') || 'link error');
     }
-    this.at = Object.fromEntries(uniforms.map((name) => [name, gl.getUniformLocation(this.program, name)])) as Record<
-      Name,
-      WebGLUniformLocation | null
-    >;
+    return Object.fromEntries(
+      this.uniforms.map((name) => [name, gl.getUniformLocation(program, name)]),
+    ) as Places<Name>;
   }
 
   use() {

@@ -1,10 +1,12 @@
 import { find, listenUntil } from '@/home/dom';
 import { formatCount, formatSize } from '@/home/format';
-import type { Rect } from '@/home/geometry';
+import { gapBelow, type Rect } from '@/home/geometry';
 import { folderIcon, kindIcon } from '@/home/icons';
+import { Pacer } from '@/home/pacer';
 import { seededRandom } from '@/home/random';
 import { seconds } from '@/home/sky';
-import { makeFiles, NEIGHBOURS, shuffledTurns, visibleFiles, type PouredFile } from './files';
+import { graphicsAwake } from '@/home/wake';
+import { makeFiles, NEIGHBOURS, type PouredFile } from './files';
 import { FLIGHT, Stream, type Pane } from './stream';
 import { RACERS, TASKS, type Task } from './tasks';
 
@@ -35,18 +37,34 @@ interface Side {
   shown: string;
 }
 
+/** Writing a text makes the browser lay it out again, even if it is the same one. */
+function write(element: Element, text: string) {
+  if (element.textContent !== text) element.textContent = text;
+}
+
 /** Runs one task in two windows at the speed that was measured, and keeps lists, clocks and picture together. */
 export class Pour {
   private task: Task = TASKS[0];
+  /** When the clocks start, which is when the first file lands. */
   private startedAt: number | null = null;
+  private finished = false;
   private frame = 0;
+  private drawnAt = 0;
   private visible = 0;
+  private inView = false;
+  /** Set when lists and clocks may be out of date. */
+  private changed = true;
+  /** How much shows of the files that wait above the title; it follows its goal softly. */
+  private waiting = 1;
   private autoStart = 0;
   private files: PouredFile[] = [];
-  private turns: Uint32Array = new Uint32Array(0);
   private dialogClosed = false;
   private readonly sides: Side[];
-  private readonly stream: Stream | null;
+  /** Comes a moment after the page, and never without a graphics card. */
+  private stream: Stream | null = null;
+  private readonly pacer = new Pacer();
+  /** Where the windows and texts are; null after something changed its size. Asking on every frame is slow. */
+  private places: { panes: Pane[]; texts: Rect[] } | null = null;
   private readonly dialog: HTMLElement;
   private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -56,8 +74,13 @@ export class Pour {
     private readonly onPhase: (phase: Phase) => void,
     signal: AbortSignal,
   ) {
-    this.stream = Stream.create(find<HTMLCanvasElement>(section, 'canvas'));
-    section.classList.toggle('flat', !this.stream);
+    const canvas = find<HTMLCanvasElement>(section, 'canvas');
+    void graphicsAwake().then(() => {
+      if (signal.aborted) return;
+      this.stream = Stream.create(canvas);
+      section.classList.toggle('flat', !this.stream);
+      this.layout();
+    });
     this.dialog = find(section, '.dialog');
     const listen = listenUntil(signal);
     this.sides = RACERS.map((racer) => {
@@ -85,14 +108,28 @@ export class Pour {
         const filled = entry.intersectionRect.height / (entry.rootBounds?.height ?? window.innerHeight);
         this.visible = Math.max(entry.intersectionRatio, filled);
         // The first time it starts by itself, as if someone had pressed the keys.
-        if (this.visible >= 0.6 && !this.autoStart) this.autoStart = window.setTimeout(() => this.start(), 900);
+        if (this.visible >= 0.6 && !this.autoStart) this.autoStart = window.setTimeout(() => this.start(), 500);
+      },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+    );
+    // The picture begins under the window of the first screen. One that only touches the view counts as intersecting too.
+    const drawn = new IntersectionObserver(
+      ([entry]) => {
+        this.inView = entry.intersectionRatio > 0;
         this.schedule();
       },
-      { threshold: [0.0001, ...Array.from({ length: 21 }, (_, i) => i / 20)] },
+      { threshold: [0, 0.0001] },
     );
     seen.observe(section);
+    drawn.observe(canvas);
+    const sizes = new ResizeObserver(() => {
+      this.places = null;
+    });
+    for (const element of [section, ...section.querySelectorAll('h2, .score, .frame, .list')]) sizes.observe(element);
     signal.addEventListener('abort', () => {
       seen.disconnect();
+      drawn.disconnect();
+      sizes.disconnect();
       clearTimeout(this.autoStart);
       cancelAnimationFrame(this.frame);
     });
@@ -111,11 +148,7 @@ export class Pour {
       clearTimeout(this.autoStart);
       this.autoStart = -1;
     }
-    if (this.files.length !== task.files) {
-      const random = seededRandom(20_034);
-      this.files = makeFiles(task.files, random);
-      this.turns = shuffledTurns(task.files, random);
-    }
+    if (this.files.length !== task.files) this.files = makeFiles(task.files, seededRandom(20_034));
     this.reset();
     this.layout();
   }
@@ -126,6 +159,7 @@ export class Pour {
       side.selected = this.task.asFolder ? FOLDER : null;
       side.list.scrollTop = 0;
     }
+    this.finished = false;
     this.onPhase('ready');
     this.schedule();
   }
@@ -135,14 +169,18 @@ export class Pour {
     this.autoStart = -1;
     if (this.startedAt !== null) return;
     this.dialogClosed = false;
-    this.startedAt = seconds();
+    // Files that come from above need a moment to get here; those that leave go at once.
+    this.startedAt = seconds() + (this.task.removes || this.reduced ? 0 : FLIGHT);
     this.onPhase('running');
     this.schedule();
   }
 
   private layout() {
-    const tank = this.panes()[0].tank;
-    this.stream?.prepare(this.task.files, this.section.clientWidth, this.section.clientHeight, tank);
+    this.places = null;
+    const { tank } = this.measured().panes[0];
+    const reach = gapBelow(this.section.clientWidth);
+    this.section.style.setProperty('--reach', `${reach}px`);
+    this.stream?.prepare(this.task.files, this.section.clientWidth, this.section.clientHeight, reach, tank);
     for (const side of this.sides) side.shown = '';
     this.schedule();
   }
@@ -153,54 +191,87 @@ export class Pour {
     return { x: left - from.left, y: top - from.top, width, height };
   }
 
-  private panes(): Pane[] {
-    return this.sides.map(({ frame, list }) => ({ window: this.rectOf(frame), tank: this.rectOf(list) }));
-  }
-
-  /** What the falling files pass behind. */
-  private textRects(): Rect[] {
-    return [find(this.section, 'h2'), ...this.sides.map(({ root }) => find(root, '.score'))].map((e) => this.rectOf(e));
+  /** The two windows, and the texts that the falling files pass behind. */
+  private measured() {
+    this.places ??= {
+      panes: this.sides.map(({ frame, list }) => ({ window: this.rectOf(frame), tank: this.rectOf(list) })),
+      texts: [find(this.section, 'h2'), ...this.sides.map(({ root }) => find(root, '.score'))].map((e) =>
+        this.rectOf(e),
+      ),
+    };
+    return this.places;
   }
 
   private schedule() {
+    this.changed = true;
+    this.nextFrame();
+  }
+
+  private nextFrame() {
     cancelAnimationFrame(this.frame);
     this.frame = requestAnimationFrame(this.show);
   }
 
-  private readonly show = () => {
-    const { task, startedAt } = this;
-    let elapsed = 0;
-    if (startedAt !== null) elapsed = this.reduced ? Infinity : seconds() - startedAt;
-    this.sides.forEach((side, i) => this.showSide(side, Math.min(1, elapsed / task[RACERS[i]]), task[RACERS[i]]));
-    this.showDialog(elapsed);
-    if (this.visible > 0) {
-      this.stream?.draw(task, this.panes(), this.textRects(), Math.min(elapsed, 1e4), seconds() % 1000);
+  private readonly show = (frame: number) => {
+    const { task, startedAt, reduced, stream } = this;
+    const now = seconds();
+    let elapsed = -1e4;
+    if (startedAt !== null) elapsed = reduced ? 1e4 : now - startedAt;
+    const last = Math.max(task.arke, task.explorer);
+    const running = startedAt !== null && elapsed < last + FLIGHT + 3;
+    // Without a task the files only drift, which needs no more pictures than usual.
+    if (!this.pacer.due(frame, running || this.changed)) {
+      this.nextFrame();
+      return;
     }
-    if (startedAt === null) return;
-    if (elapsed < Math.max(task.arke, task.explorer) + FLIGHT + 3) this.schedule();
-    else this.onPhase('done');
+    if (running || this.changed) {
+      this.changed = false;
+      this.sides.forEach((side, i) => {
+        const duration = task[RACERS[i]];
+        this.showSide(side, Math.max(0, Math.min(1, elapsed / duration)), duration);
+      });
+      this.showDialog(elapsed);
+    }
+    if (this.inView && stream?.ready) {
+      if (stream.sharpness.lower(now)) this.layout();
+      // They stay until the others have come down that far. Deleted files go up where these would come down.
+      const goal = !task.removes && (elapsed < 0.5 - FLIGHT || elapsed > last - FLIGHT) ? 1 : 0;
+      this.waiting += (goal - this.waiting) * (reduced ? 1 : 1 - Math.exp((this.drawnAt - now) * 5));
+      this.drawnAt = now;
+      const moment = { elapsed, time: reduced ? 0 : now % 1000, waiting: this.waiting };
+      const { panes, texts } = this.measured();
+      stream.sharpness.measure(() => stream.draw(task, panes, texts, moment));
+    }
+    if (startedAt !== null && !running && !this.finished) {
+      this.finished = true;
+      this.onPhase('done');
+    }
+    // Time goes on while nobody looks; coming back draws again.
+    if (this.inView && (running || (stream && !(reduced && stream.ready)))) this.nextFrame();
   };
 
   private showSide(side: Side, done: number, duration: number) {
-    const { task, files, turns } = this;
+    const { task, files } = this;
     const handled = Math.floor(task.files * done);
     let there = task.removes ? task.files - handled : handled;
     // A folder stays in the list until everything in it is gone.
     if (task.asFolder) there = NEIGHBOURS.length + (done < 1 ? 1 : 0);
-    side.time.textContent = (done * duration).toFixed(1);
-    side.count.textContent = formatCount(handled);
-    side.status.textContent = this.texts.items(formatCount(there));
+    write(side.time, (done * duration).toFixed(1));
+    write(side.count, formatCount(handled));
+    write(side.status, this.texts.items(formatCount(there)));
     side.root.classList.toggle('done', done === 1);
     side.root.classList.toggle('empty', there === 0);
     side.rows.style.height = `${there * ROW}px`;
 
     const top = Math.floor(side.list.scrollTop / ROW);
-    const isThere = (turn: number) => (task.removes ? turn >= handled : turn < handled);
     // Without its style the list is as long as all its files; never write more rows than the view can show.
-    const height = Math.min(side.list.clientHeight, window.innerHeight);
+    const height = Math.min(this.measured().panes[0].tank.height, window.innerHeight);
+    // Files come in the order of their names and go in the opposite one. In any other order names would keep pushing in
+    // between the ones in view, which flickers.
+    const rows = Math.max(0, Math.min(there - top, Math.ceil(height / ROW) + 1));
     const shown = task.asFolder
       ? [...(done < 1 ? [FOLDER] : []), ...NEIGHBOURS.keys()]
-      : visibleFiles(turns, isThere, top, Math.ceil(height / ROW) + 1);
+      : Array.from({ length: rows }, (_, i) => top + i);
     const key = `${top}|${side.selected}|${shown.join()}`;
     if (key === side.shown) return;
     side.shown = key;
@@ -215,18 +286,14 @@ export class Pour {
       .join('');
   }
 
-  /** File Explorer's progress window. It follows the visitor to the corner of the page while it is still busy. */
+  /** File Explorer's progress window. */
   private showDialog(elapsed: number) {
     const { dialog, task } = this;
-    const done = Math.min(1, elapsed / task.explorer);
-    const following = this.visible < 0.3;
-    // In the corner it stays a moment at 100 %, or nobody would see that it finished.
-    const open = this.startedAt !== null && !this.dialogClosed && elapsed < task.explorer + (following ? 3 : 0);
-    dialog.hidden = !open || (this.reduced && done === 1);
+    const done = elapsed / task.explorer;
+    dialog.hidden = this.dialogClosed || done < 0 || done >= 1;
     if (dialog.hidden) return;
-    dialog.classList.toggle('following', following);
     const percent = String(Math.floor(done * 100));
-    for (const element of dialog.querySelectorAll('.percent')) element.textContent = percent;
+    for (const element of dialog.querySelectorAll('.percent')) write(element, percent);
     dialog.style.setProperty('--done', `${done * 100}%`);
   }
 }

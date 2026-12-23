@@ -1,3 +1,4 @@
+import type { Kind } from '../library';
 import { pick, whole, type Random } from '../random';
 
 interface FileDate {
@@ -10,6 +11,13 @@ export interface NameBook {
   /** One maker per kind of file, in the order of `SPREAD` in library.ts. */
   makers: ((random: Random, date: FileDate) => string)[];
   folders: Record<'desktop' | 'downloads' | 'documents' | 'design', { title: string; files: string[] }>;
+  /** Where the files of the made-up computer on the search screen are, the biggest place first. */
+  places: {
+    share: number;
+    /** A kind that is listed twice is twice as common there. */
+    kinds: Kind[];
+    folder: (random: Random, date: FileDate, name: string) => string;
+  }[];
 }
 
 const CLIENTS = ['禾光', '遠山', '日常', '木作', '海風', '小滿', '青田', '北澤', '松果', '微塵'];
@@ -63,4 +71,38 @@ export const names: NameBook = {
     },
     design: { title: '設計稿', files: ['首頁 v3.png', '首頁 v2.png', '字體說明.pdf', '素材.zip'] },
   },
+  places: [
+    { share: 24, kinds: ['photo'], folder: (_, { year, month }) => `D:\\照片\\${year}\\${month}` },
+    {
+      share: 18,
+      kinds: ['pdf', 'pdf', 'doc', 'doc', 'sheet'],
+      folder: (_, { year }, name) => {
+        const subject = ['發票', '合約', '會議紀錄', '說明書'].find((s) => name.startsWith(s));
+        return `C:\\Users\\iris\\Documents\\${subject ?? year}`;
+      },
+    },
+    {
+      share: 16,
+      kinds: ['doc', 'sheet', 'photo', 'pdf'],
+      folder: (r, { year }) => `D:\\專案\\${year}\\${pick(r, CLIENTS)}${pick(r, WORK)}`,
+    },
+    {
+      share: 15,
+      kinds: ['code'],
+      folder: (r) => `D:\\程式碼\\${pick(r, ['blog', 'shop', 'tools', 'player'])}\\${pick(r, ['src', 'src', 'tests'])}`,
+    },
+    {
+      share: 9,
+      kinds: ['archive', 'pdf', 'photo', 'audio', 'sheet'],
+      folder: () => 'C:\\Users\\iris\\Downloads',
+    },
+    { share: 7, kinds: ['audio'], folder: (r) => `D:\\音樂\\${pick(r, CLIENTS)}` },
+    { share: 6, kinds: ['archive'], folder: (_, { year }) => `E:\\備份\\${year}` },
+    {
+      share: 4,
+      kinds: ['doc', 'sheet', 'pdf'],
+      folder: (r) => `\\\\NAS\\共用\\${pick(r, ['行政', '業務', '設計'])}`,
+    },
+    { share: 1, kinds: ['photo', 'doc', 'pdf'], folder: () => 'C:\\Users\\iris\\Desktop' },
+  ],
 };

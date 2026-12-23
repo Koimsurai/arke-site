@@ -16,8 +16,13 @@ test('pasting starts by itself, runs at its real speed and leaves a list that wo
   await show(page, '.speed');
   await expect(dialog).toBeVisible();
   const start = Date.now();
+  const names = arke.locator('.poured');
+  const early = await names.allTextContents();
   await expect(arke).toHaveClass(/done/);
   const took = (Date.now() - start) / 1000;
+  // The names in view stay where they are while thousands more arrive, or the list would flicker.
+  expect(early.length).toBeGreaterThan(5);
+  expect(await names.allTextContents()).toEqual(early);
   expect(took).toBeGreaterThan(6);
   expect(took).toBeLessThan(9);
   await expect(arke.locator('.time')).toHaveText('7.1');
@@ -51,12 +56,13 @@ test('a task waits for its own keys', async ({ page }) => {
   await expect(page.locator('#status')).toHaveText(/^7 /);
 });
 
-test('the progress window follows to the corner and can be closed', async ({ page }) => {
+test('the progress window stays on its own screen and can be closed', async ({ page }) => {
   const dialog = page.locator('.dialog');
   await show(page, '.speed');
   await expect(dialog).toBeVisible();
-  await show(page, '.hero');
-  await expect(dialog).toHaveClass(/following/);
+  await show(page, '.finder');
+  await expect(dialog).not.toBeInViewport();
+  await show(page, '.speed');
   await expect(dialog).toBeInViewport({ ratio: 1 });
   await dialog.getByRole('button', { name: '關閉' }).click();
   await expect(dialog).toBeHidden();

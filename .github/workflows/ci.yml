@@ -50,6 +50,14 @@ jobs:
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm e2e
+      # The built site, to look at without building it again.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: site
+          path: .output
+          include-hidden-files: true
+          retention-days: 3
 
   typos:
     name: typos
