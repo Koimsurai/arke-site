@@ -1,11 +1,9 @@
 import { Pacer } from '@/home/pacer';
 import { seededRandom } from '@/home/random';
 import { SPECTRUM, spectrumAt } from '@/lib/spectrum';
-import { angleAt, circleOf, clamp, mix, mixShapes, pointOn, skyShape, smooth, type Circle, type Shape } from './shape';
+import { Journey } from './journey';
+import { angleAt, circleOf, clamp, mix, pointOn, skyShape, smooth, type Circle, type Shape } from './shape';
 
-/** Seconds from one page to the next, and to settle after a jump on the same page. */
-const MOVE = 1.05;
-const HOP = 0.7;
 /** Seconds the bow takes to appear on the first page that has it. */
 const GROWTH = 1.5;
 /** Seconds after scrolling in which every frame counts. */
@@ -30,7 +28,8 @@ export interface Moment {
 
 /** What a page wants from the bow. */
 export interface Scene {
-  shape: () => Shape;
+  /** Null where there is none. */
+  shape: () => Shape | null;
   read: () => number;
   /** Draws what belongs to it on the bow. True when nothing moves any more. */
   draw: (moment: Moment) => boolean;
@@ -55,11 +54,12 @@ const STRANDS = Array.from({ length: 13 }, () => {
   return pieces;
 });
 
-const ease = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+/** For pages without a bow. */
+const NOWHERE: Scene = { shape: () => null, read: () => 0, draw: () => true };
 
 /**
- * The one bow of all pages but the first. It is never taken away: every page says where it wants it, and it goes there
- * from wherever it is, be it the sky of the first page, over the changelog or beside a text.
+ * The one bow of all pages but the first. Every page says where it wants it, and it goes there from wherever it is, be
+ * it the sky of the first page, over the changelog or beside a text: see journey.ts.
  */
 export class Stage {
   /** The lines across the bow, once the changelog has brought them. */
@@ -68,11 +68,11 @@ export class Stage {
   private readonly pacer = new Pacer();
   private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
   private scene: Scene | null = null;
-  /** What was drawn last, or where the first page has its own. */
+  /** What was drawn last, or where the first page has its own. Null when it is out of the view. */
   private shown: Shape | null = null;
-  private from: Shape | null = null;
-  private since = 0;
-  private duration = MOVE;
+  /** Whether there was a picture before, so that the next one has to follow from it. */
+  private begun = false;
+  private journey: Journey | null = null;
   /** Who wants to know when it has arrived. */
   private readonly waiting: (() => void)[] = [];
   private born = 0;
@@ -99,6 +99,8 @@ export class Stage {
       },
       { signal, passive: true },
     );
+    // The observer only comes after the first frame, which would lose the warm-up.
+    this.resize();
     const sizes = new ResizeObserver(() => this.resize());
     sizes.observe(canvas);
     signal.addEventListener('abort', () => {
@@ -120,13 +122,16 @@ export class Stage {
     this.home = false;
     this.canvas.classList.remove('home');
     this.scene = scene;
-    if (this.shown) this.move(MOVE);
-    this.wake();
+    this.go();
+  }
+
+  /** A page without a bow. */
+  leave() {
+    this.enter(NOWHERE);
   }
 
   /** The first page draws a bow of its own. This one waits in the same place. */
   enterHome() {
-    const arriving = this.scene !== null;
     this.home = true;
     this.skyThere = false;
     this.canvas.classList.add('home');
@@ -135,15 +140,16 @@ export class Stage {
       read: () => 0,
       draw: () => true,
     };
-    if (arriving && this.shown) {
-      this.move(MOVE);
-      this.wake();
-    } else {
-      this.light = 0;
-      this.skyThere = true;
-      // Whoever goes on from here has seen it grow.
-      this.born = -GROWTH;
+    if (this.begun) {
+      this.go();
+      return;
     }
+    this.light = 0;
+    this.skyThere = true;
+    // Whoever goes on from here has seen it grow.
+    this.born = -GROWTH;
+    // Nothing to see, but the warm-up is done before anyone goes on.
+    this.wake();
   }
 
   /** Whether the first page has to begin with a bow that is already there. */
@@ -165,25 +171,27 @@ export class Stage {
   /** Resolves once the bow is where it belongs, which is the time for work that takes longer than a frame. */
   still(): Promise<void> {
     return new Promise((resolve) => {
-      if (this.from) this.waiting.push(resolve);
+      if (this.journey) this.waiting.push(resolve);
       else resolve();
     });
   }
 
   /** Before a page goes: remembers where the bow of the first page is right now. */
   hold(shape: () => Shape) {
-    if (this.home && this.skyThere) this.shown = shape();
+    if (!this.home || !this.skyThere) return;
+    this.shown = shape();
+    this.begun = true;
   }
 
-  /** Before the page jumps: goes on from here instead of jumping along. */
-  hop() {
-    if (this.shown) this.move(HOP);
+  /** From where it is to where it belongs now. To be called when the page jumps, so that it does not jump along. */
+  go() {
+    if (this.begun && !this.reduced) this.journey = new Journey(this.shown);
     this.wake();
   }
 
   /** Looks something up on the bow as it is right now. */
   at(find: (shape: Shape) => number): number {
-    return this.shown && this.shown.roll < 0.3 ? find(this.shown) : -1;
+    return this.shown?.roll === 0 ? find(this.shown) : -1;
   }
 
   /** Asks for a new picture. */
@@ -191,17 +199,13 @@ export class Stage {
     if (!this.frame && this.scene) this.frame = requestAnimationFrame((time) => this.draw(time / 1000));
   }
 
-  private move(duration: number) {
-    if (this.reduced) return;
-    this.from = this.shown;
-    this.since = 0;
-    this.duration = duration;
-  }
-
   private resize() {
     const ratio = Math.min(devicePixelRatio || 1, 2);
-    this.canvas.width = Math.round(this.width * ratio);
-    this.canvas.height = Math.round(this.height * ratio);
+    const [width, height] = [Math.round(this.width * ratio), Math.round(this.height * ratio)];
+    // Even the same size again would throw away what was just painted.
+    if (width === this.canvas.width && height === this.canvas.height) return;
+    this.canvas.width = width;
+    this.canvas.height = height;
     this.context?.setTransform(ratio, 0, 0, ratio, 0, 0);
     this.wake();
   }
@@ -210,7 +214,7 @@ export class Stage {
     this.frame = 0;
     const { context, scene, reduced } = this;
     if (!context || !scene) return;
-    if (!this.pacer.due(now * 1000, reduced || !!this.from || now < this.livelyUntil)) {
+    if (!this.pacer.due(now * 1000, reduced || !!this.journey || now < this.livelyUntil)) {
       this.wake();
       return;
     }
@@ -222,23 +226,29 @@ export class Stage {
       return;
     }
 
-    // Drawing the new page takes a moment, which must not eat the beginning of the movement.
-    if (this.from) this.since += step;
-    const moved = this.from ? Math.min(1, this.since / this.duration) : 1;
-    const shape = this.from ? mixShapes(this.from, scene.shape(), ease(moved)) : scene.shape();
-    if (moved === 1) {
-      this.from = null;
+    // Drawing the new page takes a moment. A step is short, so that does not eat the beginning of the movement.
+    const place = scene.shape();
+    const { shape, done } = this.journey?.go(step, place, this.width) ?? { shape: place, done: true };
+    if (done) {
+      this.journey = null;
       for (const go of this.waiting.splice(0)) go();
     }
     this.shown = shape;
+    this.begun = true;
 
     const goal = scene.read();
     this.read = reduced || Math.abs(goal - this.read) < 0.0004 ? goal : mix(this.read, goal, 1 - Math.exp(-step * 12));
-    const lit = this.home && this.skyThere && !this.from ? 0 : 1;
+    const lit = this.home && this.skyThere && done ? 0 : 1;
     this.light = reduced ? lit : clamp(this.light + Math.sign(lit - this.light) * (step / (lit ? 0.3 : 0.7)), 0, 1);
 
     context.clearRect(0, 0, this.width, this.height);
     if (this.home && this.light === 0) return;
+    if (!shape) {
+      // It comes into the view as a whole then.
+      this.born = -GROWTH;
+      if (!done) this.wake();
+      return;
+    }
     this.born ||= now;
     const grown = reduced ? 1 : 1 - (1 - clamp((now - this.born) / GROWTH)) ** 3;
     const moment = {
@@ -249,8 +259,7 @@ export class Stage {
       step: reduced ? Infinity : step,
       grown,
       read: this.read,
-      // It steps back while it crosses the page.
-      light: smooth(0, 1, this.light) * (1 - 0.5 * Math.sin(Math.PI * clamp(shape.roll)) ** 2),
+      light: smooth(0, 1, this.light),
     };
     this.glow(moment);
     // Beside a text the lines are too far apart to be a bow by themselves.
@@ -258,7 +267,7 @@ export class Stage {
     const calm = shape.lines > 0 && this.texture ? this.texture.draw(moment) : true;
     this.fade(moment);
     const settled = scene.draw(moment);
-    const still = !this.from && grown === 1 && goal === this.read && this.light === lit && settled && calm;
+    const still = done && grown === 1 && goal === this.read && this.light === lit && settled && calm;
     if (!still && !reduced) this.wake();
   }
 
@@ -294,21 +303,22 @@ export class Stage {
     );
     for (let i = 0; i <= 12; i++) across.addColorStop(i / 12, spectrumAt(i / 12));
     context.globalAlpha = strength;
-    context.lineWidth = 0.7;
     context.strokeStyle = across;
-    // Many of them are painted in another way than a few.
-    for (const count of [5, 1000]) {
+    context.lineWidth = 0.7;
+    // A single one is painted in another way than a few, and so are many.
+    for (const count of [1, 5, 1000]) {
       const lines = new Path2D();
       for (let i = 0; i < count; i++) {
-        const [from, to] = [pointOn(shape, i / count), pointOn(shape, i / count, shape.wide)];
+        const place = (i + 0.3) / count;
+        const [from, to] = [pointOn(shape, place), pointOn(shape, place, shape.wide)];
         lines.moveTo(from.x, from.y);
         lines.lineTo(to.x, to.y);
       }
       context.stroke(lines);
     }
 
-    // The light where one reads, see rail.ts.
-    const { x, y } = pointOn(shape, 0.5);
+    // The light where one reads, see rail.ts. It is hardly ever right on the pixels.
+    const { x, y } = pointOn(shape, 0.47);
     const light = context.createRadialGradient(x, y, 0, x, y, 13);
     light.addColorStop(0, 'rgb(255 246 228 / 0.6)');
     light.addColorStop(1, 'rgb(255 246 228 / 0)');
@@ -383,8 +393,9 @@ export class Stage {
 
   /** Both ends go out softly. The one over the changelog ends in the haze over the ground, as real ones do. */
   private fade({ context, shape, circle }: Moment) {
-    const reach = mix(0.28, 0.02, shape.cut);
-    const soft = mix(0.26, 0.07, shape.cut);
+    const sky = shape.lines * (1 - shape.roll);
+    const reach = mix(0.28, 0.02, sky);
+    const soft = mix(0.26, 0.07, sky);
     const first = angleAt(shape, 1 + reach);
     const turn = angleAt(shape, -reach) - first;
     if (turn <= 0 || turn >= 2 * Math.PI) return;

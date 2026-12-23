@@ -14,8 +14,8 @@ import { Icon } from '@/components/Icon';
 import { SiteHeader } from '@/components/SiteHeader';
 import { stageNow } from '@/stage/current';
 import { glideTo } from '@/stage/glide';
-import { Line } from '@/stage/line';
 import { Finder } from './Finder';
+import { follow } from './follow';
 import { Keyboard } from './Keyboard';
 import { readEntries } from './load';
 import { CHAPTERS, chapterOf, PAGES, paramOf, type PageId } from './pages';
@@ -148,13 +148,14 @@ function Frame({ id, sections, children }: { id?: PageId; sections: readonly Sec
   const tocRef = useRef<HTMLElement>(null);
   const [finding, setFinding] = useState(false);
 
-  // The bow of all pages is the line beside the sections.
+  // This is a place to look things up in. The bow goes out of the view and waits there for the next page.
+  useEffect(() => stageNow()?.leave(), []);
+
   useEffect(() => {
-    const [stage, root, text, list] = [stageNow(), rootRef.current, textRef.current, tocRef.current];
-    if (!stage || !root || !text || !list) return;
+    const [root, text, list] = [rootRef.current, textRef.current, tocRef.current];
+    if (!root || !text || !list) return;
     const life = new AbortController();
-    const bars = [...root.querySelectorAll<HTMLElement>('.docs-bar, .site-header')].toReversed();
-    stage.enter(new Line({ stage, root, list, bars, text, signal: life.signal }));
+    follow({ root, list, text, signal: life.signal });
     return () => life.abort();
   }, [sections]);
 

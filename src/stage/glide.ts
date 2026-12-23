@@ -64,7 +64,7 @@ export async function glideTo(section: HTMLElement, text: HTMLElement): Promise<
     const out = text.animate({ opacity: 0 }, { duration: OUT, easing: 'ease-in', fill: 'forwards' });
     await run(from, () => from + lead * 0.6, OUT, easeIn);
     if (!signal.aborted) {
-      stageNow()?.hop();
+      stageNow()?.go();
       const back = text.animate({ opacity: [0, 1] }, { duration: IN * 0.8, easing: 'ease-out' });
       out.cancel();
       await run(goal() - lead, goal, IN, easeOut);

@@ -16,8 +16,8 @@ interface Props {
   items: readonly TocItem[];
   /** The text it goes along with. */
   text: RefObject<HTMLElement | null>;
-  /** Where the bow stands before the text begins, if the page opens with it. */
-  sky?: RefObject<HTMLElement | null>;
+  /** Where the bow stands before the text begins. */
+  sky: RefObject<HTMLElement | null>;
   /** Tells where every section begins on the bow, whenever that changes. */
   onPlaces?: (places: ReadonlyMap<string, number>) => void;
 }
@@ -30,13 +30,13 @@ export function BowToc({ label, items, text, sky, onPlaces }: Props) {
 
   useEffect(() => {
     const stage = stageNow();
-    if (!stage || !rootRef.current || !text.current) return;
+    if (!stage || !rootRef.current || !text.current || !sky.current) return;
     const life = new AbortController();
     const rail = new Rail({
       stage,
       root: rootRef.current,
       text: text.current,
-      sky: sky?.current ?? undefined,
+      sky: sky.current,
       onPlaces,
       signal: life.signal,
     });

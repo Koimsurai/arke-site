@@ -25,11 +25,12 @@
   padding: 0;
 }
 
-/* The texts go away under it, over the whole window. At the top there are none, and the bow may be on its way here. */
+/* The texts go away under it, over the whole window. At the top there are none, and the bow may be on its way out. */
 .docs .site-header::before {
   position: absolute;
   inset: 0 calc(50% - 50vw);
   z-index: -1;
+  border-bottom: 1px solid var(--hair);
   background: var(--color-night);
   opacity: 0;
   content: "";
@@ -153,20 +154,41 @@
   color: var(--color-paper);
 }
 
-/* ---- The sections of this page. The line beside them is the bow, see stage/line.ts. ---- */
+/* ---- The sections of this page ---- */
 
 .docs-toc {
   position: sticky;
   top: var(--bar);
   align-self: start;
   max-height: calc(100vh - var(--bar));
-  padding: 42px 0 40px 17px;
+  padding: 42px 0 40px;
   font: 500 13.5px / 1.5 var(--font-text);
 }
 
 .docs-toc p {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   color: var(--color-paper);
+}
+
+.docs-toc > div {
+  position: relative;
+  padding-left: 16px;
+  border-left: 1px solid var(--hair);
+}
+
+/* It slides along to the section one is reading, see follow.ts. */
+.docs-toc > div::before {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 1px;
+  height: var(--tall, 0);
+  background: var(--color-paper);
+  content: "";
+  translate: 0 var(--at, 0);
+  transition:
+    translate 0.25s ease-out,
+    height 0.25s ease-out;
 }
 
 .docs-toc li > a {
@@ -257,6 +279,7 @@
   .docs-side {
     top: 0;
     margin: 0 -20px;
+    border-bottom: 1px solid var(--hair);
     background: var(--color-night);
   }
 
@@ -339,7 +362,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .docs-menu,
-  .docs-bar svg {
+  .docs-bar svg,
+  .docs-toc > div::before {
     transition: none !important;
   }
 }

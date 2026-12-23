@@ -47,9 +47,9 @@ With each Arke release, run `sync:changelog` and update `src/lib/release.ts`; a 
 - `src/bow`: the bow of these two screens. `course.ts` is its way from the photo to the button, measured on the page, so
   that both canvases show parts of one line; `strands.ts` draws it.
 - `src/stage`: the one bow of all other pages. `stage.ts` keeps it while the pages change and moves it to where the next
-  page wants it (`shape.ts`). Beside a text it is the table of contents: `rail.ts` puts the names on it, `glide.ts` goes
-  to a section. In the documentation it is only the thin line beside the sections (`line.ts`). The bow of the first page
-  is taken over from its place and handed back there.
+  page wants it (`shape.ts`, `journey.ts`), out of the view for the documentation. Beside the changelog it is the table of
+  contents: `rail.ts` puts the names on it, `glide.ts` goes to a section. The bow of the first page is taken over from
+  its place and handed back there.
 - `src/changelog`: the changelog page. `parse.ts` reads Arke's own `CHANGELOG.md`, and `lines.ts` draws the bow with one
   line for each change. The page comes with the newest release; the others are loaded after it.
 - `src/docs`: the documentation. The texts are Markdown files in `src/locales`, turned into HTML on the server

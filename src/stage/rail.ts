@@ -1,11 +1,12 @@
+import { aside } from './journey';
 import { between, covers, NEAR_TOP, spread, stopsOf } from './marks';
-import { archShape, clamp, isNarrow, mix, mixShapes, pointOn, railShape, smooth, type Shape } from './shape';
+import { archShape, clamp, isNarrow, mix, pointOn, railShape, smooth, type Shape } from './shape';
 import type { Moment, Scene, Stage } from './stage';
 
 /** Space above the bow in the box it stands in: the version numbers, and some of its light. */
 const ABOVE = 98;
-/** The part of the box under the bow that is scrolled away until it stands beside the text. */
-const ROLLED = 0.92;
+/** The part of a screen that is scrolled while it comes in from the side. */
+const COMING = 0.26;
 /** From the bow to the names. */
 const BESIDE = 18;
 
@@ -23,8 +24,8 @@ interface Options {
   stage: Stage;
   root: HTMLElement;
   text: HTMLElement;
-  /** Where the bow stands before the text begins, for a page that opens with it. */
-  sky?: HTMLElement;
+  /** Where the bow stands before the text begins. */
+  sky: HTMLElement;
   /** Tells where every section begins on the bow. */
   onPlaces?: (places: ReadonlyMap<string, number>) => void;
   signal: AbortSignal;
@@ -38,7 +39,7 @@ export class Rail implements Scene {
   private start = 0;
   private end = 0;
   private right = 0;
-  private arch: { centre: number; ground: number; radius: number; height: number } | null = null;
+  private arch = { centre: 0, ground: 0, radius: 1 };
   private crowded = false;
   private current = -2;
   private hovered = false;
@@ -80,10 +81,12 @@ export class Rail implements Scene {
     this.right = box.right;
     this.start = box.top + scrollY;
     this.end = document.documentElement.scrollHeight - innerHeight;
-    if (sky) {
-      const { left, bottom, width: wide, height: high } = sky.getBoundingClientRect();
-      this.arch = { centre: left + wide / 2, ground: bottom + scrollY, radius: high - ABOVE, height: high };
-    }
+    const over = sky.getBoundingClientRect();
+    this.arch = {
+      centre: over.left + over.width / 2,
+      ground: over.bottom + scrollY,
+      radius: over.height - ABOVE,
+    };
     const tops = this.marks.map(({ id }) => {
       const section = document.getElementById(id);
       return section ? section.getBoundingClientRect().top + scrollY : this.start;
@@ -92,7 +95,7 @@ export class Rail implements Scene {
     const { at, crowded } = spread(
       tops.map((top) => (top - this.start) / Math.max(1, box.height)),
       this.marks.map(({ minor }) => minor),
-      railShape(this.right, width, height, 0).length,
+      railShape(this.right, width, height).length,
     );
     this.crowded = crowded;
     this.marks.forEach((mark, i) => {
@@ -106,12 +109,12 @@ export class Rail implements Scene {
   }
 
   shape(): Shape {
-    const { stage, sky } = this.options;
-    const rail = railShape(this.right, stage.width, stage.height, sky ? 1 : 0);
-    if (!this.arch) return rail;
-    const { centre, ground, radius, height } = this.arch;
-    const arch = archShape(centre, ground - scrollY, radius);
-    return mixShapes(arch, rail, smooth(0, 1, scrollY / (height * ROLLED)));
+    const { width, height } = this.options.stage;
+    const { centre, ground, radius } = this.arch;
+    // Over the title it goes away with the page. Then it comes in from the side, along with the text it belongs to.
+    if (scrollY < ground) return archShape(centre, ground - scrollY, radius);
+    const come = clamp((scrollY - ground) / (height * COMING));
+    return aside(railShape(this.right, width, height), (1 - come) ** 2, width);
   }
 
   read(): number {
@@ -124,9 +127,9 @@ export class Rail implements Scene {
     const { root, stage } = this.options;
     const index = this.stops.findLastIndex((stop) => stop <= scrollY + 1);
     if (index !== this.current) this.turnTo(index);
-    const beside = smooth(0.8, 1, shape.roll) * light;
+    const beside = shape.roll * light;
     // On its way out of a text it does not show what the next page has to say there.
-    const here = smooth(0.8, 1, this.shape().roll);
+    const here = this.shape().roll;
     const named = Math.abs(here - this.named) < 0.01 ? here : mix(this.named, here, 1 - Math.exp(-step * 6));
     this.named = named;
     const narrow = isNarrow(stage.width);
@@ -173,7 +176,7 @@ export class Rail implements Scene {
 
   private turnTo(index: number) {
     this.current = index;
-    const { length } = railShape(this.right, this.options.stage.width, this.options.stage.height, 0);
+    const { length } = railShape(this.right, this.options.stage.width, this.options.stage.height);
     const here = this.marks.at(Math.max(0, index));
     this.marks.forEach((mark, i) => {
       mark.name.classList.toggle('on', i === index);

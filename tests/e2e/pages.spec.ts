@@ -187,7 +187,7 @@ test('the first page leads to the others and back', async ({ page }) => {
 test('all pages share one bow, which moves from page to page', async ({ page }) => {
   await page.goto('/docs');
   const beside = page.locator('.bow-toc.beside');
-  // Here it is the line beside the sections.
+  // Here it waits out of the view.
   await expect(page.locator('.docs-toc li.on')).toHaveCount(1);
   await page.locator('#bow-stage').evaluate((bow) => bow.setAttribute('data-same', ''));
   await page.locator('.site-header').getByRole('link', { name: '更新紀錄' }).click();

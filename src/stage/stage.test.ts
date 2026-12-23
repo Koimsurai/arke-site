@@ -1,6 +1,7 @@
 import { expect, test } from 'vite-plus/test';
+import { aside, Journey } from './journey';
 import { between, spread, stopsOf } from './marks';
-import { angleAt, archShape, lineShape, mixShapes, pointOn, railShape, skyShape } from './shape';
+import { angleAt, archShape, pointOn, railShape, skyShape, type Shape } from './shape';
 
 const gapsOf = (at: readonly number[], height: number) => at.slice(1).map((u, i) => (u - at[i]) * height);
 
@@ -47,7 +48,7 @@ test('without room for all names the small ones give theirs up', () => {
 });
 
 test('the bow beside a text has its newest end up, and stands on the right of the text', () => {
-  const rail = railShape(850, 1440, 900, 0);
+  const rail = railShape(850, 1440, 900);
   const [top, middle, bottom] = [0, 0.5, 1].map((place) => pointOn(rail, place));
   expect(Math.abs(top.y - 128)).toBeLessThan(6);
   expect(Math.abs(bottom.y - 788)).toBeLessThan(6);
@@ -56,34 +57,54 @@ test('the bow beside a text has its newest end up, and stands on the right of th
   expect(pointOn(rail, 0.5, rail.wide).x).toBeCloseTo(850 + 84);
 });
 
-test('the bow over the changelog stands on the ground, and rolls to the side in small steps', () => {
-  const arch = archShape(720, 700, 640);
+const arch = archShape(720, 700, 640);
+const rail = railShape(850, 1440, 900);
+
+test('the bow over the changelog stands on the ground', () => {
   expect(pointOn(arch, 0.5, arch.wide).y).toBeCloseTo(60);
   expect(pointOn(arch, 0).x).toBeGreaterThan(1200);
   expect(angleAt(arch, 0.5)).toBe(0);
-  const rail = railShape(850, 1440, 900, 1);
-  let before = pointOn(arch, 0.5);
-  for (let i = 1; i <= 50; i++) {
-    const now = pointOn(mixShapes(arch, rail, i / 50), 0.5);
-    expect(Math.hypot(now.x - before.x, now.y - before.y)).toBeLessThan(20);
-    before = now;
-  }
 });
 
-test('as a line it begins where one begins to read', () => {
-  const down = lineShape(900, 120, 300, true);
-  expect(pointOn(down, 0).y).toBeCloseTo(120, 0);
-  expect(pointOn(down, 1).y).toBeCloseTo(420, 0);
-  expect(Math.abs(pointOn(down, 0).x - 900)).toBeLessThan(1);
-  const across = lineShape(0, 64, 1200, false);
-  expect(pointOn(across, 0).x).toBeCloseTo(0, 0);
-  expect(pointOn(across, 1).x).toBeCloseTo(1200, 0);
-  expect(Math.abs(pointOn(across, 0).y - 64)).toBeLessThan(1);
-});
-
-test('the bow of the first page is as large as the real one there, and never far above the view', () => {
+test('the bow of the first page is as large as the real one there', () => {
   const sky = skyShape(1440, 900);
   expect(1 / sky.bend).toBeCloseTo(50.4 * 22);
   expect(sky.y).toBeCloseTo(18 + 3.3 * 22);
-  expect(skyShape(1440, 900, 5000).y).toBeGreaterThan(-200);
+});
+
+/** What the bow does on its way, in steps of a frame on a slow screen. */
+function travel(from: Shape | null, to: Shape | null): (Shape | null)[] {
+  const journey = new Journey(from);
+  const shapes = [];
+  for (let i = 0; i < 200; i++) {
+    const { shape, done } = journey.go(1 / 30, to, 1440);
+    shapes.push(shape);
+    if (done) return shapes;
+  }
+  throw new Error('it never arrives');
+}
+
+test('the bows of two skies turn into one another', () => {
+  const way = travel(skyShape(1440, 900), arch);
+  expect(way.at(-1)).toEqual(arch);
+  for (const shape of way) expect(shape && pointOn(shape, 0.5).x).toBeCloseTo(720);
+});
+
+test('any other bow leaves by its edge and comes in by the other, as it is', () => {
+  const way = travel(rail, arch);
+  expect(way.at(-1)).toEqual(arch);
+  const change = way.findIndex((shape) => shape?.roll === 0);
+  expect(change).toBeGreaterThan(5);
+  for (const shape of way.slice(0, change)) expect(shape).toEqual({ ...rail, x: shape?.x });
+  for (const shape of way.slice(change)) expect(shape).toEqual({ ...arch, y: shape?.y });
+  expect(way[change - 1]?.x).toBeGreaterThan(1300);
+  expect(way[change]?.y).toBeLessThan(-300);
+});
+
+test('a page without a bow sees it go, and one that was out of the view does not have to leave', () => {
+  expect(travel(arch, null).at(-1)).toBeNull();
+  expect(travel(null, null)).toEqual([null]);
+  expect(travel(skyShape(1440, 900, 5000), rail)).toHaveLength(travel(null, rail).length);
+  const gone = aside(arch, 1, 1440);
+  for (const place of [0, 0.5, 1]) expect(pointOn(gone, place).y).toBeLessThan(0);
 });

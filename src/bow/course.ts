@@ -178,7 +178,6 @@ export function shapeOnCourse(points: Float32Array, scrolled: number, height: nu
     wide,
     roll: 0,
     lines: 0,
-    cut: 0,
   };
 }
 
