@@ -4,8 +4,10 @@ import type { Rect } from '@/home/geometry';
 import { kindIcon } from '@/home/icons';
 import { KINDS } from '@/home/library';
 import { names } from '@/home/names/zh-TW';
+import { Pacer } from '@/home/pacer';
 import { seededRandom } from '@/home/random';
 import { seconds } from '@/home/sky';
+import { breathe, graphicsAwake } from '@/home/wake';
 import { Computer, COMPUTER_FILES } from './computer';
 import { Field } from './field';
 import { parseQuery } from './query';
@@ -46,6 +48,8 @@ export function markWords(name: string, words: readonly string[]): string {
 export class Finder {
   private computer: Computer | null = null;
   private field: Field | null = null;
+  private opened = false;
+  private readonly pacer = new Pacer();
   private words: string[] = [];
   private asked = false;
   private results: Uint32Array = new Uint32Array(0);
@@ -70,7 +74,7 @@ export class Finder {
     private readonly section: HTMLElement,
     private readonly texts: FinderTexts,
     private readonly greeting: string,
-    signal: AbortSignal,
+    private readonly signal: AbortSignal,
   ) {
     this.input = find<HTMLInputElement>(section, 'input');
     [this.panel, this.list, this.rows, this.status] = [
@@ -98,7 +102,9 @@ export class Finder {
     listen(window, 'resize', () => this.layout());
 
     // Making the computer takes a moment, so it happens while the visitor is still a screen away.
-    const near = new IntersectionObserver(([entry]) => entry.isIntersecting && this.open(), { rootMargin: '100%' });
+    const near = new IntersectionObserver(([entry]) => entry.isIntersecting && void this.open(), {
+      rootMargin: '100%',
+    });
     const seen = new IntersectionObserver(
       ([entry]) => {
         const filled = entry.intersectionRect.height / (entry.rootBounds?.height ?? window.innerHeight);
@@ -106,11 +112,14 @@ export class Finder {
       },
       { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
-    // The picture starts on the screen before.
-    const drawn = new IntersectionObserver(([entry]) => {
-      this.visible = entry.isIntersecting;
-      this.schedule();
-    });
+    // The picture starts on the screen before. One that only touches the view counts as intersecting too.
+    const drawn = new IntersectionObserver(
+      ([entry]) => {
+        this.visible = entry.intersectionRatio > 0;
+        this.schedule();
+      },
+      { threshold: [0, 0.0001] },
+    );
     near.observe(section);
     seen.observe(section);
     drawn.observe(find(section, 'canvas'));
@@ -130,25 +139,36 @@ export class Finder {
     this.search(text);
   }
 
-  private open() {
-    if (this.computer) return;
+  private async open() {
+    if (this.opened) return;
+    this.opened = true;
     const random = seededRandom(20261224);
     // The generated dates are read as UTC, so shift the clock to show the visitor's own time.
     const now = Date.now() - new Date().getTimezoneOffset() * 60_000;
-    this.computer = new Computer(random, names, now);
-    const { fontFamily } = getComputedStyle(this.section);
-    this.field = Field.create(find<HTMLCanvasElement>(this.section, 'canvas'), this.computer, random, fontFamily);
-    this.section.classList.toggle('flat', !this.field);
-    this.layout();
+    const left = () => this.signal.aborted;
+    const computer = await Computer.create(random, names, now, breathe);
+    if (left()) return;
+    this.computer = computer;
     // Someone may have typed before the computer was there.
     this.search(this.input.value);
+
+    await graphicsAwake();
+    if (left()) return;
+    const { fontFamily } = getComputedStyle(this.section);
+    const canvas = find<HTMLCanvasElement>(this.section, 'canvas');
+    const field = await Field.create(canvas, computer, random, fontFamily, breathe);
+    if (left()) return;
+    this.field = field;
+    this.section.classList.toggle('flat', !field);
+    this.layout();
+    field?.show(this.results, this.travel);
   }
 
   /** The first time, a word types itself. */
   private greet() {
     if (this.greeted) return;
     this.greeted = true;
-    this.open();
+    void this.open();
     if (this.input.value || document.activeElement === this.input) return;
     const letters = Array.from(this.greeting);
     this.typing = letters.map((_, i) =>
@@ -239,13 +259,20 @@ export class Finder {
   }
 
   private schedule() {
-    if (!this.frame && this.visible && this.field) this.frame = requestAnimationFrame(() => this.draw());
+    if (!this.frame && this.visible && this.field) this.frame = requestAnimationFrame((time) => this.draw(time));
   }
 
-  private draw() {
+  private draw(frame: number) {
     this.frame = 0;
-    if (!this.field || !this.visible) return;
+    const { field } = this;
+    if (!field || !this.visible) return;
     const now = seconds();
+    // Right after a key the names rush.
+    if (!field.ready || !this.pacer.due(frame, this.reduced || now - this.changedAt < 1.5)) {
+      this.schedule();
+      return;
+    }
+    if (field.sharpness.lower(now)) this.layout();
     const elapsed = Math.min(0.1, now - this.drawnAt);
     this.drawnAt = now;
     const goal = this.asked ? 1 : 0;
@@ -253,7 +280,8 @@ export class Finder {
     const change = this.reduced ? 1 : Math.min(1, (now - this.changedAt) / LIGHT_UP);
     const time = this.reduced ? 0 : now;
     if (!this.reduced) this.travel += elapsed * FLOW * (1 + RUSH * Math.exp((this.changedAt - now) * 3.2));
-    this.field.draw(this.window, { time, travel: this.travel, asked: this.askedLight, change });
+    const moment = { time, travel: this.travel, asked: this.askedLight, change };
+    field.sharpness.measure(() => field.draw(this.window, moment));
     if (!this.reduced) this.schedule();
   }
 }

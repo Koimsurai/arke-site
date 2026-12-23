@@ -37,6 +37,9 @@ pnpm dev                              # http://localhost:13998
   it, made of file names that stream past: `ribbon.ts` is its course through space, `lanes.ts` picks the names and
   lights the ones that were found, and `field.ts` draws it. It comes out from under a window on the second screen, so
   its canvas starts up there.
+- What keeps the pictures light is in `src/home` and shared by all screens: `wake.ts` starts the graphics driver away from
+  the page, `gl.ts` compiles on the side and draws only what is in view, `pacer.ts` skips frames on fast screens, and
+  `sharpness.ts` lowers the resolution when the graphics card needs too long.
 - `src/locales`: every text on the page.
 - `src/assets/arke`: icons that belong to Arke.
 

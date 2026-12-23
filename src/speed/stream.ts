@@ -1,7 +1,8 @@
 import type { Rect } from '@/home/geometry';
-import { attribute, glOf, Program, type GL } from '@/home/gl';
+import { attribute, drawInView, glOf, Program, type GL } from '@/home/gl';
 import { seededRandom } from '@/home/random';
 import { FULLSCREEN } from '@/home/shaders';
+import { Sharpness } from '@/home/sharpness';
 import { BACK, BACK_UNIFORMS, FILE_FRAGMENT, FILE_UNIFORMS, FILE_VERTEX } from './shaders';
 import type { Task } from './tasks';
 
@@ -28,7 +29,7 @@ export class Stream {
   private count = 0;
   private reach = 0;
   private stroke: [number, number] = [1, 1];
-  private readonly ratio = Math.min(2, Math.max(1.5, devicePixelRatio));
+  readonly sharpness: Sharpness;
 
   static create(canvas: HTMLCanvasElement): Stream | null {
     const gl = glOf(canvas, true);
@@ -39,10 +40,16 @@ export class Stream {
     private readonly canvas: HTMLCanvasElement,
     private readonly gl: GL,
   ) {
+    this.sharpness = new Sharpness(gl, Math.min(2, Math.max(1.5, devicePixelRatio)));
     this.back = new Program(gl, FULLSCREEN, BACK, BACK_UNIFORMS);
     this.file = new Program(gl, FILE_VERTEX, FILE_FRAGMENT, FILE_UNIFORMS);
     this.empty = gl.createVertexArray();
     this.strokes = gl.createVertexArray();
+  }
+
+  /** False until the browser has compiled everything. */
+  get ready(): boolean {
+    return this.back.ready && this.file.ready;
   }
 
   /**
@@ -50,7 +57,8 @@ export class Stream {
    * begins `reach` pixels above the screen.
    */
   prepare(files: number, width: number, height: number, reach: number, tank: Rect) {
-    const { gl, canvas, ratio } = this;
+    const { gl, canvas } = this;
+    const { ratio } = this.sharpness;
     this.reach = reach;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round((height + reach) * ratio);
@@ -89,7 +97,9 @@ export class Stream {
     texts: readonly Rect[],
     { elapsed, time, waiting }: { elapsed: number; time: number; waiting: number },
   ) {
-    const { gl, canvas, ratio, reach } = this;
+    const { gl, canvas, reach } = this;
+    const { ratio } = this.sharpness;
+    drawInView(gl, canvas);
     const [width, height] = [canvas.width / ratio, canvas.height / ratio - reach];
     const durations = [task.arke, task.explorer];
     const done = durations.map((duration) => clamp01(elapsed / duration));
@@ -155,6 +165,7 @@ export class Stream {
       this.drawFiles(this.count);
     });
     gl.disable(gl.BLEND);
+    gl.disable(gl.SCISSOR_TEST);
   }
 
   /** First their glow, then the strokes themselves. */

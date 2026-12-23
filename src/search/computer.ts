@@ -4,6 +4,8 @@ import { nudge, pick, type Random } from '@/home/random';
 import type { Query, Subject } from './query';
 
 export const COMPUTER_FILES = 100_000;
+/** How many files are made in one go. */
+const SLICE = 10_000;
 
 const YEAR = 365 * 864e5;
 /** The oldest file, in years. */
@@ -22,16 +24,28 @@ export class Computer {
   readonly times = new Float64Array(COMPUTER_FILES);
   readonly sizes = new Float64Array(COMPUTER_FILES);
   private readonly lower: string[] = [];
-  private readonly newestFirst: Uint32Array;
+  private newestFirst: Uint32Array = new Uint32Array(0);
 
-  constructor(
-    random: Random,
-    { makers, places }: NameBook,
-    readonly now: number,
-  ) {
+  private constructor(readonly now: number) {}
+
+  /** This takes a tenth of a second and more, so it calls `pause` every now and then. */
+  static async create(random: Random, book: NameBook, now: number, pause: () => Promise<void>): Promise<Computer> {
+    const computer = new Computer(now);
+    for (let from = 0; from < COMPUTER_FILES; from += SLICE) {
+      computer.fill(random, book, from, from + SLICE);
+      // oxlint-disable-next-line no-await-in-loop -- one after the other is the point
+      await pause();
+    }
+    const { times } = computer;
+    computer.newestFirst = Uint32Array.from(times.keys()).sort((a, b) => times[b] - times[a]);
+    return computer;
+  }
+
+  private fill(random: Random, { makers, places }: NameBook, from: number, to: number) {
+    const { now } = this;
     const bags = places.map(({ kinds }) => kinds.map((kind) => KINDS.indexOf(kind)));
     const total = places.reduce((sum, place) => sum + place.share, 0);
-    for (let i = 0; i < COMPUTER_FILES; i++) {
+    for (let i = from; i < to; i++) {
       let share = random() * total;
       let place = 0;
       while (place < places.length - 1 && (share -= places[place].share) > 0) place++;
@@ -46,9 +60,6 @@ export class Computer {
       this.lower[i] = this.names[i].toLowerCase();
       this.folders[i] = places[place].folder(random, date, this.names[i]);
     }
-    this.newestFirst = Uint32Array.from({ length: COMPUTER_FILES }, (_, i) => i).sort(
-      (a, b) => this.times[b] - this.times[a],
-    );
   }
 
   /** The files a query finds. Names that start with the first word come first, then the newest. */

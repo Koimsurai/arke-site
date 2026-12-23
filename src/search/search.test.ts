@@ -89,8 +89,9 @@ describe('the search syntax', () => {
   });
 });
 
+const computer = await Computer.create(seededRandom(20261224), names, NOW, () => Promise.resolve());
+
 describe('the made-up computer', () => {
-  const computer = new Computer(seededRandom(20261224), names, NOW);
   const found = (query: string) => computer.find(parseQuery(query, NOW));
 
   it('has files of every colour of the bow, none from the future', () => {

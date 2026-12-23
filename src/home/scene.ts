@@ -6,12 +6,14 @@ import { Library } from './library';
 import { ContextMenu, type Command } from './menu';
 import { names } from './names/zh-TW';
 import { Orbit } from './orbit';
+import { Pacer } from './pacer';
 import { Preview } from './preview';
-import { seededRandom } from './random';
+import { seededRandom, type Random } from './random';
 import { Shards } from './shards';
 import { isDaytime, labelOf, siteFiles, type PartId, type SiteFile } from './site-files';
 import { Sky, seconds } from './sky';
 import { IconImages, trace } from './trace';
+import { graphicsAwake } from './wake';
 
 /** Pixels the pointer moves before a press becomes a drag. */
 const DRAG_START = 6;
@@ -33,8 +35,10 @@ class HeroScene {
   private readonly preview: Preview;
   private readonly menu: ContextMenu;
   private readonly orbit: Orbit;
-  private readonly sky: Sky | null;
-  private readonly shards: Shards | null;
+  /** Both come a moment after the page, and never without a graphics card. */
+  private sky: Sky | null = null;
+  private shards: Shards | null = null;
+  private readonly pacer = new Pacer();
   private readonly icons = new IconImages();
   private readonly marker: HTMLElement;
   private readonly dot: HTMLElement;
@@ -71,9 +75,9 @@ class HeroScene {
 
     const random = seededRandom(20261223);
     this.library = new Library(random, names);
-    this.sky = Sky.create(find<HTMLCanvasElement>(hero, '#sky'), this.library, random, this.reduced);
-    this.shards = this.sky && new Shards(this.sky.gl, this.reduced);
-    hero.classList.toggle('flat', !this.sky);
+    void graphicsAwake().then(() => {
+      if (!signal.aborted) this.light(random);
+    });
 
     this.geometry = measure(hero.clientWidth, hero.clientHeight);
     this.orbit = new Orbit(
@@ -117,7 +121,7 @@ class HeroScene {
     });
 
     const icons = window.setInterval(() => this.icons.prepare(hero), 1200);
-    const dot = window.setTimeout(() => this.placeDot(), 3500);
+    const dot = window.setTimeout(() => this.placeDot(), 4500);
     // Nothing is drawn while the first screen is scrolled out of sight.
     // Sections that only touch count as intersecting too, hence the second threshold: it reports that last pixel.
     const visible = new IntersectionObserver(
@@ -139,13 +143,25 @@ class HeroScene {
     });
   }
 
-  private readonly draw = () => {
+  /** Brings in the picture behind the page. */
+  private light(random: Random) {
+    this.sky = Sky.create(find<HTMLCanvasElement>(this.hero, '#sky'), this.library, random, this.reduced);
+    this.shards = this.sky && new Shards(this.sky.gl, this.reduced);
+    this.hero.classList.toggle('flat', !this.sky);
+    this.sky?.resize(this.geometry);
+    // The page may have been used in the meantime.
+    this.selectionChanged();
+    this.settle();
+  }
+
+  private readonly draw = (time: number) => {
     this.frame = requestAnimationFrame(this.draw);
-    if (!this.sky) return;
-    const lowered = this.sky.draw();
-    const whole = this.shards?.draw(this.geometry, this.sky.ratio, !this.file('window').gone) ?? [];
+    const { sky, shards } = this;
+    if (!sky?.ready || !this.pacer.due(time, sky.busy || shards?.busy)) return;
+    if (sky.lower()) this.layout();
+    sky.draw();
+    const whole = shards?.draw(this.geometry, sky.ratio, !this.file('window').gone) ?? [];
     for (const part of whole) this.showPart(part, true);
-    if (lowered) this.layout();
   };
 
   private layout() {

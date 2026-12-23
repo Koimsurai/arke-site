@@ -9,6 +9,10 @@ export class Blur {
     this.program = new Program(gl, FULLSCREEN, BLUR, BLUR_UNIFORMS);
   }
 
+  get ready(): boolean {
+    return this.program.ready;
+  }
+
   /** `x` and `y` are the distance between two samples in pixels of `to`. */
   draw(from: Target, to: Target, x: number, y: number) {
     const { gl, program } = this;

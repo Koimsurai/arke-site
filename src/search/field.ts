@@ -1,8 +1,9 @@
 import { Blur } from '@/home/blur';
 import type { Rect } from '@/home/geometry';
-import { glOf, Program, Target, type GL } from '@/home/gl';
+import { drawInView, glOf, Program, Target, type GL } from '@/home/gl';
 import type { Random } from '@/home/random';
 import { FULLSCREEN } from '@/home/shaders';
+import { Sharpness } from '@/home/sharpness';
 import type { Computer } from './computer';
 import { COLOURS, LANE_HEIGHT, LANE_LENGTH, LANES, LANES_EACH, Lanes, PIECE, type Cell } from './lanes';
 import { POINT_SIZE, type Ribbon } from './ribbon';
@@ -45,14 +46,35 @@ export class Field {
   private readonly share = new Float32Array(LANES * 2);
   private shape: Ribbon | null = null;
   private reach = 0;
-  private readonly ratio = Math.min(2, Math.max(1.5, devicePixelRatio));
+  readonly sharpness: Sharpness;
 
-  static create(canvas: HTMLCanvasElement, computer: Computer, random: Random, font: string): Field | null {
+  /** Writing all the names takes a while, so it calls `pause` in between. */
+  static async create(
+    canvas: HTMLCanvasElement,
+    computer: Computer,
+    random: Random,
+    font: string,
+    pause: () => Promise<void>,
+  ): Promise<Field | null> {
     const gl = glOf(canvas, true);
     if (!gl?.getExtension('EXT_color_buffer_float') && !gl?.getExtension('EXT_color_buffer_half_float')) return null;
     if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < LANE_LENGTH) return null;
     const pen = document.createElement('canvas').getContext('2d', { alpha: false, willReadFrequently: true });
-    return pen && new Field(canvas, gl, computer, random, pen, font);
+    if (!pen) return null;
+    const field = new Field(canvas, gl, computer, random, pen, font);
+    for (let lane = 0; lane < LANES; lane++) {
+      if (lane % LANES_EACH === 0) {
+        // oxlint-disable-next-line no-await-in-loop -- one after the other is the point
+        await pause();
+      }
+      field.write(
+        field.lanes.cells.filter((cell) => cell.lane === lane),
+        0,
+        lane,
+      );
+    }
+    gl.generateMipmap(gl.TEXTURE_2D);
+    return field;
   }
 
   private constructor(
@@ -63,6 +85,7 @@ export class Field {
     private readonly pen: CanvasRenderingContext2D,
     private readonly font: string,
   ) {
+    this.sharpness = new Sharpness(gl, Math.min(2, Math.max(1.5, devicePixelRatio)));
     this.back = new Program(gl, FULLSCREEN, BACK, BACK_UNIFORMS);
     this.ribbon = new Program(gl, RIBBON_VERTEX, RIBBON_FRAGMENT, RIBBON_UNIFORMS);
     this.blur = new Blur(gl);
@@ -88,21 +111,20 @@ export class Field {
 
     this.setPen(LANE_LENGTH, LANE_HEIGHT);
     this.lanes = new Lanes(computer, random, (name) => pen.measureText(name).width);
-    this.names = this.texture(gl.R8, LANE_LENGTH, LANES * LANE_HEIGHT);
-    for (let lane = 0; lane < LANES; lane++) {
-      this.write(
-        this.lanes.cells.filter((cell) => cell.lane === lane),
-        0,
-        lane,
-      );
-    }
-    gl.generateMipmap(gl.TEXTURE_2D);
     this.state = this.texture(gl.RG8, PIECES, LANES);
+    // Left bound for `create` to write on.
+    this.names = this.texture(gl.R8, LANE_LENGTH, LANES * LANE_HEIGHT);
+  }
+
+  /** False until the browser has compiled everything. */
+  get ready(): boolean {
+    return this.back.ready && this.ribbon.ready && this.blur.ready;
   }
 
   /** `reach` is the part of the height that lies above the screen this belongs to. */
   resize(width: number, height: number, reach: number, shape: Ribbon) {
-    const { gl, canvas, ratio } = this;
+    const { gl, canvas } = this;
+    const { ratio } = this.sharpness;
     this.reach = reach;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
@@ -152,7 +174,8 @@ export class Field {
   }
 
   draw(window: Rect, moment: Moment) {
-    const { gl, canvas, ratio, glow, near, far, shape } = this;
+    const { gl, canvas, glow, near, far, shape } = this;
+    const { ratio } = this.sharpness;
     if (!shape) return;
     gl.bindFramebuffer(gl.FRAMEBUFFER, glow.buffer);
     gl.viewport(0, 0, glow.width, glow.height);
@@ -168,6 +191,7 @@ export class Field {
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, canvas.width, canvas.height);
+    drawInView(gl, canvas);
     const { at } = this.back;
     this.back.use();
     near[1].bindTo(0);
@@ -181,10 +205,12 @@ export class Field {
     gl.uniform4f(at.uWindow, window.x, window.y, window.width, window.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.drawRibbon(shape, window, moment, false);
+    gl.disable(gl.SCISSOR_TEST);
   }
 
   private drawRibbon(shape: Ribbon, window: Rect, { time, travel, asked, change }: Moment, glow: boolean) {
-    const { gl, canvas, ratio } = this;
+    const { gl, canvas } = this;
+    const { ratio } = this.sharpness;
     const { at } = this.ribbon;
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE);

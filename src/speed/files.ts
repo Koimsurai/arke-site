@@ -43,25 +43,3 @@ export function makeFiles(count: number, random: Random): PouredFile[] {
     return { name: stem + ending, kind, size: Math.max(40, Math.round(size * Math.exp(nudge(random, 1.6)))) };
   });
 }
-
-/** A random turn for each file: programs don't work through a folder in name order. */
-export function shuffledTurns(count: number, random: Random): Uint32Array {
-  const turns = Uint32Array.from({ length: count }, (_, i) => i);
-  for (let i = count - 1; i > 0; i--) {
-    const j = whole(random, i + 1);
-    [turns[i], turns[j]] = [turns[j], turns[i]];
-  }
-  return turns;
-}
-
-/** Which files to show: `room` of those that are there, after skipping the first `skip`. */
-export function visibleFiles(turns: Uint32Array, isThere: (turn: number) => boolean, skip: number, room: number) {
-  const found: number[] = [];
-  let left = skip;
-  for (let i = 0; i < turns.length && found.length < room; i++) {
-    if (!isThere(turns[i])) continue;
-    if (left > 0) left--;
-    else found.push(i);
-  }
-  return found;
-}

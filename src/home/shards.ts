@@ -48,6 +48,12 @@ export class Shards {
     return true;
   }
 
+  /** Whether any dots are on their way. */
+  get busy(): boolean {
+    const now = seconds();
+    return [...this.falling.values()].some((shard) => shard.returning !== undefined || now - shard.startedAt < FALL);
+  }
+
   /** Draws the dots over the scene and returns the parts that are whole again. */
   draw(g: Geometry, ratio: number, windowOpen: boolean): PartId[] {
     if (!this.falling.size) return [];
