@@ -187,11 +187,22 @@ export class Explorer {
     const { t } = this.setup;
     const first = Math.max(0, Math.floor(this.list.scrollTop / ROW_HEIGHT) - 4);
     const last = Math.min(this.length, first + Math.floor(this.list.clientHeight / ROW_HEIGHT) + 10);
-    let html = '';
-    for (let row = first; row < last; row++) html += this.rowHtml(row);
-    if (!this.length) html = `<div class="nothing">${t(this.searching ? 'window.noMatch' : 'window.empty')}</div>`;
+    const html = (from: number, to: number) => {
+      let rows = '';
+      for (let row = from; row < to; row++) rows += this.rowHtml(row);
+      return rows;
+    };
     this.rows.style.height = `${this.length * ROW_HEIGHT}px`;
-    this.rows.innerHTML = html;
+    // Taking the input away would end the renaming, so that row stays when the window changes its size meanwhile,
+    // as it does when a phone shows its keyboard.
+    const edited = this.editing && this.rows.querySelector('input')?.closest<HTMLElement>('.row');
+    if (edited) {
+      const at = Number(edited.dataset.row);
+      for (const row of this.rows.querySelectorAll('.row')) if (row !== edited) row.remove();
+      edited.insertAdjacentHTML('beforebegin', html(first, Math.min(last, at)));
+      edited.insertAdjacentHTML('afterend', html(Math.max(first, at + 1), last));
+    } else if (this.length) this.rows.innerHTML = html(first, last);
+    else this.rows.innerHTML = `<div class="nothing">${t(this.searching ? 'window.noMatch' : 'window.empty')}</div>`;
     this.setup.onScroll();
   }
 
