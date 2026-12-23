@@ -37,6 +37,12 @@ pnpm dev                              # http://localhost:13998
   it, made of file names that stream past: `ribbon.ts` is its course through space, `lanes.ts` picks the names and
   lights the ones that were found, and `field.ts` draws it. It comes out from under a window on the second screen, so
   its canvas starts up there.
+- `src/desk`: the fourth screen, with tabs, two panes and Quick Look. `desk.ts` holds what the window shows and knows
+  Arke's rules, `hands.ts` turns pointer and keys into changes and can also show them by itself. The photos are drawn by
+  `scripts/photos/render.mjs`, all with the bow in the same place, and `lights.mjs` makes the soft light around them.
+- `src/download`: the last screen, where the bow ends in the download button.
+- `src/bow`: the bow of these two screens. `course.ts` is its way from the photo to the button, measured on the page, so
+  that both canvases show parts of one line; `strands.ts` draws it.
 - What keeps the pictures light is in `src/home` and shared by all screens: `wake.ts` starts the graphics driver away from
   the page, `gl.ts` compiles on the side and draws only what is in view, `pacer.ts` skips frames on fast screens, and
   `sharpness.ts` lowers the resolution when the graphics card needs too long.

@@ -1,0 +1,717 @@
+.desk {
+  --grey: 205, 208, 213;
+  --chalk: 236, 234, 226;
+  --signal: 251, 146, 60;
+  --high: clamp(430px, 67vh, 780px);
+  /* The bars of Quick Look, and what is left between them for a photo of 16 by 9. */
+  --bars: 90px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: max(100vh, 820px);
+  padding: 68px 24px 18px;
+  overflow-x: clip;
+  /* The black that the third screen ends with. */
+  background: #070708;
+  color: rgb(var(--chalk));
+  isolation: isolate;
+}
+
+/* The bow passes in front of the window and behind an open photo. */
+.desk canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.desk h2 {
+  position: relative;
+  color: var(--color-paper);
+  font: 500 30px / 1.3 var(--font-serif);
+  letter-spacing: 0.03em;
+  text-align: center;
+}
+
+.desk-place {
+  position: relative;
+  width: min(1120px, 100%);
+  margin-top: 24px;
+}
+
+.desk-window {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: 44px minmax(0, 1fr);
+  grid-template-columns: 208px minmax(0, 1fr);
+  height: var(--high);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #0d0e10;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.17);
+  user-select: none;
+}
+
+.desk-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 18px;
+  padding: 0 16px;
+  color: rgba(var(--grey), 0.6);
+}
+
+.desk-bar img {
+  width: 18px;
+  height: 18px;
+}
+
+.desk-bar i,
+.look-foot i {
+  flex: 1;
+}
+
+.desk-bar svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ---- Tabs ---- */
+
+.desk-tabs {
+  padding: 2px 9px;
+}
+
+.desk-tabs p {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 9px;
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+.desk-tabs p > span {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 5px;
+  background: #c39bf0;
+  color: #17181a;
+}
+
+.desk-tab {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 100%;
+  height: 32px;
+  margin-top: 1px;
+  padding: 0 3px;
+  border-radius: 7px;
+  color: rgba(var(--grey), 0.77);
+  text-align: left;
+  touch-action: none;
+}
+
+.desk-tab > span {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 5px;
+}
+
+.desk-tab > span > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desk-tab:hover {
+  background: rgba(var(--grey), 0.05);
+}
+
+.desk-tab.on {
+  background: rgba(var(--grey), 0.085);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.09);
+  color: #e6e8eb;
+}
+
+.desk-tab > .on {
+  background: rgba(var(--signal), 0.15);
+}
+
+.desk-tab > .target {
+  background: rgba(var(--signal), 0.2);
+  box-shadow: inset 0 0 0 1px rgba(var(--signal), 0.7);
+}
+
+/* The place of a tab stays empty while the tab is under the pointer. */
+.desk-tab.away {
+  opacity: 0;
+}
+
+/* ---- Panes ---- */
+
+.desk-main {
+  position: relative;
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 8px 8px 0;
+}
+
+.desk-pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 8px;
+  background: #16171a;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+}
+
+/* The second side comes in from the right, where the tab was dropped. */
+.split .desk-pane:nth-child(2) {
+  animation: side 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes side {
+  from {
+    transform: translateX(18px);
+    opacity: 0;
+  }
+}
+
+.split .desk-pane.on {
+  box-shadow: 0 0 0 1px rgba(var(--signal), 0.42);
+}
+
+.desk-pane.target {
+  background: #211a16;
+  box-shadow: 0 0 0 1.5px rgba(var(--signal), 0.85);
+}
+
+.desk-path {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 10px 0 14px;
+  color: rgba(var(--grey), 0.34);
+}
+
+.desk-path b {
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  background: rgba(var(--grey), 0.05);
+  color: #e6e8eb;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.desk-path button {
+  display: grid;
+  width: 32px;
+  height: 30px;
+  place-items: center;
+  border-radius: 6px;
+  color: rgba(var(--grey), 0.77);
+}
+
+.desk-path button.on {
+  background: rgba(var(--grey), 0.11);
+  color: #e6e8eb;
+}
+
+.desk-path button:hover {
+  background: rgba(var(--grey), 0.09);
+  color: #e6e8eb;
+}
+
+.desk-files {
+  position: relative;
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: start;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px 10px;
+  overflow-y: auto;
+  outline: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--grey), 0.24) transparent;
+}
+
+.split .desk-files {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.desk-files > div {
+  min-width: 0;
+  padding: 8px 8px 6px;
+  border-radius: 8px;
+  color: #dfe2e6;
+  font-size: 12.5px;
+  text-align: center;
+}
+
+.desk-files > div:hover {
+  background: rgba(var(--grey), 0.05);
+}
+
+.desk-files > [aria-selected="true"] {
+  background: rgba(var(--signal), 0.17);
+}
+
+.desk-files .away {
+  opacity: 0.35;
+}
+
+.desk-files img {
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.desk-files span {
+  display: block;
+  margin-top: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.desk-files p {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(var(--grey), 0.5);
+  font-size: 13px;
+}
+
+.desk-status {
+  flex: none;
+  height: 30px;
+  padding: 0 16px;
+  overflow: hidden;
+  color: rgba(var(--grey), 0.56);
+  font-size: 12px;
+  line-height: 30px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: pre;
+}
+
+/* Arke marks the right half while a tab is dragged. */
+.desk-drop {
+  position: absolute;
+  inset: 0 8px 8px 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid rgba(var(--signal), 0.45);
+  border-radius: 8px;
+  background: rgba(58, 36, 20, 0.82);
+  color: #f0f1f3;
+  font-weight: 600;
+  text-align: center;
+}
+
+.desk-drop.target {
+  border-color: rgb(var(--signal));
+}
+
+/* ---- Under the pointer ---- */
+
+.desk-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  width: 168px;
+  margin: -14px 0 0 -30px;
+  pointer-events: none;
+}
+
+.desk-ghost .desk-tab {
+  background: #2a2b2f;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65);
+}
+
+.desk-ghost img {
+  width: 100%;
+  border-radius: 6px;
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.65);
+}
+
+.desk-ghost em {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: rgb(var(--signal));
+  color: #17181a;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+.desk-ghost p {
+  width: fit-content;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: #2a2b2f;
+  color: #e6e8eb;
+  font-size: 12px;
+}
+
+.desk.carrying {
+  cursor: grabbing;
+}
+
+/* ---- Quick Look ---- */
+
+.desk-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.62);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.looking .desk-dim {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.look {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  width: min(94%, calc((var(--high) * 0.95 - var(--bars)) * 16 / 9));
+  transform: translate(-50%, -50%);
+  visibility: hidden;
+  transition: visibility 0s 0.3s;
+}
+
+.looking .look {
+  visibility: visible;
+  transition: none;
+}
+
+.look-frame {
+  position: absolute;
+  inset: 52px 0 38px;
+}
+
+.look-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #18191c;
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.2),
+    0 26px 80px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transform: scale(0.965);
+  transition:
+    opacity 0.22s,
+    transform 0.36s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.looking .look-card {
+  opacity: 1;
+  transform: none;
+}
+
+/* The photo lights the dark around it. */
+.look-light {
+  position: absolute;
+  inset: -22% -18%;
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.looking .look-light {
+  opacity: 0.62;
+}
+
+.look-light img,
+.look-stage img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s,
+    visibility 0s 0.45s;
+}
+
+/* The next photo appears over the one before, so the sky never flickers. */
+.look-light img.on,
+.look-stage img.on {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.45s;
+}
+
+.look-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 52px;
+  padding: 0 9px 0 16px;
+}
+
+.look-head p {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+.look-head p > * {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.look-head b {
+  color: #eceef1;
+  font-weight: 600;
+}
+
+.look-head p span {
+  color: rgba(var(--grey), 0.56);
+  font-size: 12px;
+}
+
+.look-head a {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 1px rgba(var(--grey), 0.16);
+  color: #e6e8eb;
+  font-size: 13px;
+  line-height: 28px;
+}
+
+.look-card button {
+  display: grid;
+  width: 30px;
+  height: 28px;
+  place-items: center;
+  border-radius: 6px;
+  color: rgba(var(--grey), 0.77);
+}
+
+.look-head a:hover,
+.look-card button:hover:not(:disabled) {
+  background: rgba(var(--grey), 0.1);
+  color: #fff;
+}
+
+.look-card button:disabled {
+  color: rgba(var(--grey), 0.26);
+  cursor: default;
+}
+
+.look-stage {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #070708;
+}
+
+.look-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 38px;
+  padding: 0 9px 0 14px;
+  color: rgba(var(--grey), 0.56);
+  font-size: 12px;
+}
+
+.look-foot p {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.look-foot kbd {
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: rgba(var(--grey), 0.1);
+  color: rgba(var(--grey), 0.8);
+  font: 11px / 19px var(--font-sans);
+  text-align: center;
+}
+
+.look-foot p > :last-of-type {
+  margin-right: 4px;
+}
+
+.look-foot output {
+  min-width: 34px;
+  margin: 0 -14px;
+  color: rgba(var(--grey), 0.77);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.look-foot .up {
+  transform: rotate(-90deg);
+}
+
+.look-foot .down {
+  transform: rotate(90deg);
+}
+
+/* ---- Below ---- */
+
+.desk-tricks {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px 8px;
+  width: min(700px, 100%);
+  margin-top: auto;
+  padding-top: 22px;
+}
+
+.desk-tricks button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 6px;
+  color: rgba(var(--grey), 0.66);
+  font-size: 13px;
+  text-align: left;
+}
+
+.desk-tricks button:hover {
+  background: rgba(var(--grey), 0.07);
+}
+
+.desk-tricks b {
+  color: #e6e8eb;
+  font-weight: 400;
+}
+
+.desk-note {
+  position: relative;
+  z-index: 3;
+  margin-top: 10px;
+  color: rgba(var(--grey), 0.5);
+  font-size: 12.5px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.desk :is(button, a, .desk-files):focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: -2px;
+}
+
+@media (max-width: 899.98px) {
+  .desk {
+    --high: clamp(430px, 62vh, 560px);
+
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .desk h2 {
+    font-size: 24px;
+  }
+
+  /* Tabs on top, which Arke can do as well. */
+  .desk-window {
+    grid-template-rows: 40px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .desk-bar,
+  .desk-tabs p,
+  .look-foot p {
+    display: none;
+  }
+
+  .desk-tabs {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 0 6px;
+  }
+
+  .desk-main {
+    padding: 0 6px 6px;
+  }
+
+  .desk-files {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split .desk-files {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .desk-status {
+    padding: 0 10px;
+  }
+
+  .desk-tricks {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .desk-tricks button {
+    height: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .desk *,
+  .desk *::before {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
