@@ -6,15 +6,15 @@ out vec4 o;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 // value noise with derivatives
-vec3 nd(vec2 x){vec2 i=floor(x),f=fract(x),u=f*f*f*(f*(f*6.-15.)+10.),du=30.*f*f*(f*(f-2.)+1.);
+vec3 slope(vec2 x){vec2 i=floor(x),f=fract(x),u=f*f*f*(f*(f*6.-15.)+10.),du=30.*f*f*(f*(f-2.)+1.);
   float a=h2(i),b=h2(i+vec2(1,0)),c=h2(i+vec2(0,1)),d=h2(i+vec2(1,1));
   return vec3(a+(b-a)*u.x+(c-a)*u.y+(a-b-c+d)*u.x*u.y,du*(vec2(b-a,c-a)+(a-b-c+d)*u.yx));}
-float n2(vec2 p){return nd(p).x;}
+float n2(vec2 p){return slope(p).x;}
 const mat2 M=mat2(.8,-.6,.6,.8);
 float fbm(vec2 p,int oct){float s=0.,a=.5;for(int i=0;i<oct;i++){s+=a*n2(p);p=M*p*2.03;a*=.5;}return s;}
 float ridge(vec2 p,int oct){float s=0.,a=.5,w=1.;for(int i=0;i<oct;i++){float n=1.-abs(n2(p)*2.-1.);n*=n;s+=a*n*w;w=clamp(n*1.6,0.,1.);p=M*p*2.05;a*=.48;}return s;}
 // mountains that look worn: steep parts carry less detail
-float worn(vec2 p,int oct){float s=0.,a=1.;vec2 d=vec2(0);for(int i=0;i<oct;i++){vec3 n=nd(p);d+=n.yz;s+=a*n.x/(1.+dot(d,d));a*=.5;p=M*p*2.;}return s;}
+float worn(vec2 p,int oct){float s=0.,a=1.;vec2 d=vec2(0);for(int i=0;i<oct;i++){vec3 n=slope(p);d+=n.yz;s+=a*n.x/(1.+dot(d,d));a*=.5;p=M*p*2.;}return s;}
 
 vec3 sunDir(){
   if(uScene==5)return normalize(vec3(-.55,.42,-.65));
