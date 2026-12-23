@@ -1,6 +1,6 @@
 import { find, listenUntil } from '@/home/dom';
 import { formatCount, formatSize } from '@/home/format';
-import type { Rect } from '@/home/geometry';
+import { gapBelow, type Rect } from '@/home/geometry';
 import { folderIcon, kindIcon } from '@/home/icons';
 import { seededRandom } from '@/home/random';
 import { seconds } from '@/home/sky';
@@ -38,9 +38,16 @@ interface Side {
 /** Runs one task in two windows at the speed that was measured, and keeps lists, clocks and picture together. */
 export class Pour {
   private task: Task = TASKS[0];
+  /** When the clocks start, which is when the first file lands. */
   private startedAt: number | null = null;
   private frame = 0;
+  private drawnAt = 0;
   private visible = 0;
+  private inView = false;
+  /** Set when lists and clocks may be out of date. */
+  private changed = true;
+  /** How much shows of the files that wait above the title; it follows its goal softly. */
+  private waiting = 1;
   private autoStart = 0;
   private files: PouredFile[] = [];
   private turns: Uint32Array = new Uint32Array(0);
@@ -85,14 +92,20 @@ export class Pour {
         const filled = entry.intersectionRect.height / (entry.rootBounds?.height ?? window.innerHeight);
         this.visible = Math.max(entry.intersectionRatio, filled);
         // The first time it starts by itself, as if someone had pressed the keys.
-        if (this.visible >= 0.6 && !this.autoStart) this.autoStart = window.setTimeout(() => this.start(), 900);
-        this.schedule();
+        if (this.visible >= 0.6 && !this.autoStart) this.autoStart = window.setTimeout(() => this.start(), 500);
       },
-      { threshold: [0.0001, ...Array.from({ length: 21 }, (_, i) => i / 20)] },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
+    // The picture begins under the window of the first screen.
+    const drawn = new IntersectionObserver(([entry]) => {
+      this.inView = entry.isIntersecting;
+      this.schedule();
+    });
     seen.observe(section);
+    drawn.observe(find(section, 'canvas'));
     signal.addEventListener('abort', () => {
       seen.disconnect();
+      drawn.disconnect();
       clearTimeout(this.autoStart);
       cancelAnimationFrame(this.frame);
     });
@@ -135,14 +148,17 @@ export class Pour {
     this.autoStart = -1;
     if (this.startedAt !== null) return;
     this.dialogClosed = false;
-    this.startedAt = seconds();
+    // Files that come from above need a moment to get here; those that leave go at once.
+    this.startedAt = seconds() + (this.task.removes || this.reduced ? 0 : FLIGHT);
     this.onPhase('running');
     this.schedule();
   }
 
   private layout() {
     const tank = this.panes()[0].tank;
-    this.stream?.prepare(this.task.files, this.section.clientWidth, this.section.clientHeight, tank);
+    const reach = gapBelow(this.section.clientWidth);
+    this.section.style.setProperty('--reach', `${reach}px`);
+    this.stream?.prepare(this.task.files, this.section.clientWidth, this.section.clientHeight, reach, tank);
     for (const side of this.sides) side.shown = '';
     this.schedule();
   }
@@ -163,22 +179,41 @@ export class Pour {
   }
 
   private schedule() {
+    this.changed = true;
+    this.nextFrame();
+  }
+
+  private nextFrame() {
     cancelAnimationFrame(this.frame);
     this.frame = requestAnimationFrame(this.show);
   }
 
   private readonly show = () => {
-    const { task, startedAt } = this;
-    let elapsed = 0;
-    if (startedAt !== null) elapsed = this.reduced ? Infinity : seconds() - startedAt;
-    this.sides.forEach((side, i) => this.showSide(side, Math.min(1, elapsed / task[RACERS[i]]), task[RACERS[i]]));
-    this.showDialog(elapsed);
-    if (this.visible > 0) {
-      this.stream?.draw(task, this.panes(), this.textRects(), Math.min(elapsed, 1e4), seconds() % 1000);
+    const { task, startedAt, reduced } = this;
+    const now = seconds();
+    let elapsed = -1e4;
+    if (startedAt !== null) elapsed = reduced ? 1e4 : now - startedAt;
+    const last = Math.max(task.arke, task.explorer);
+    const running = startedAt !== null && elapsed < last + FLIGHT + 3;
+    if (running || this.changed) {
+      this.changed = false;
+      this.sides.forEach((side, i) => {
+        const duration = task[RACERS[i]];
+        this.showSide(side, Math.max(0, Math.min(1, elapsed / duration)), duration);
+      });
+      this.showDialog(elapsed);
     }
-    if (startedAt === null) return;
-    if (elapsed < Math.max(task.arke, task.explorer) + FLIGHT + 3) this.schedule();
-    else this.onPhase('done');
+    if (this.inView) {
+      // They stay until the others have come down that far. Deleted files go up where these would come down.
+      const goal = !task.removes && (elapsed < 0.5 - FLIGHT || elapsed > last - FLIGHT) ? 1 : 0;
+      this.waiting += (goal - this.waiting) * (reduced ? 1 : 1 - Math.exp((this.drawnAt - now) * 5));
+      this.drawnAt = now;
+      const moment = { elapsed, time: reduced ? 0 : now % 1000, waiting: this.waiting };
+      this.stream?.draw(task, this.panes(), this.textRects(), moment);
+    }
+    if (startedAt !== null && !running) this.onPhase('done');
+    // Time goes on while nobody looks; coming back draws again.
+    if (this.inView && (running || (this.stream && !reduced))) this.nextFrame();
   };
 
   private showSide(side: Side, done: number, duration: number) {
@@ -215,16 +250,12 @@ export class Pour {
       .join('');
   }
 
-  /** File Explorer's progress window. It follows the visitor to the corner of the page while it is still busy. */
+  /** File Explorer's progress window. */
   private showDialog(elapsed: number) {
     const { dialog, task } = this;
-    const done = Math.min(1, elapsed / task.explorer);
-    const following = this.visible < 0.3;
-    // In the corner it stays a moment at 100 %, or nobody would see that it finished.
-    const open = this.startedAt !== null && !this.dialogClosed && elapsed < task.explorer + (following ? 3 : 0);
-    dialog.hidden = !open || (this.reduced && done === 1);
+    const done = elapsed / task.explorer;
+    dialog.hidden = this.dialogClosed || done < 0 || done >= 1;
     if (dialog.hidden) return;
-    dialog.classList.toggle('following', following);
     const percent = String(Math.floor(done * 100));
     for (const element of dialog.querySelectorAll('.percent')) element.textContent = percent;
     dialog.style.setProperty('--done', `${done * 100}%`);

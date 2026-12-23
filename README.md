@@ -30,8 +30,8 @@ pnpm dev                              # http://localhost:13998
   pieces are WebGL (`sky.ts`, `shards.ts`, `shaders.ts`), the window is plain HTML (`explorer.ts`, `preview.ts`,
   `menu.ts`), and the curved text and buttons are SVG (`orbit.ts`).
 - `src/speed`: the second screen. The same files go into Arke and into File Explorer, side by side at the speed that was
-  measured: `pour.ts` runs the windows and `stream.ts` draws the files on their way. The numbers are in `tasks.ts`; they
-  come from Arke's `docs/benchmarks.md`.
+  measured: `pour.ts` runs the windows and `stream.ts` draws the files on their way, which come down from the first
+  screen. The numbers are in `tasks.ts`; they come from Arke's `docs/benchmarks.md`.
 - `src/search`: the third screen, a made-up computer (`computer.ts`) that is searched on every key. `query.ts` reads the
   search syntax and `finder.ts` keeps the list and the picture together. The picture is the bow seen from right beside
   it, made of file names that stream past: `ribbon.ts` is its course through space, `lanes.ts` picks the names and

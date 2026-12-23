@@ -27,6 +27,9 @@ export interface Geometry {
   window: Rect;
 }
 
+/** How much of the first screen is left below its window. */
+export const gapBelow = (width: number): number => (width < PHONE_WIDTH ? 12 : 26);
+
 export function measure(width: number, height: number): Geometry {
   const scale = (Math.max(width, PHONE_WIDTH) / 1440 + height / 900) / 2;
   const degree = 22 * scale;
@@ -46,7 +49,7 @@ export function measure(width: number, height: number): Geometry {
       x: Math.round((width - windowWidth) / 2),
       y: top,
       width: windowWidth,
-      height: height - top - (phone ? 12 : 26),
+      height: height - top - gapBelow(width),
     },
   };
 }

@@ -51,12 +51,13 @@ test('a task waits for its own keys', async ({ page }) => {
   await expect(page.locator('#status')).toHaveText(/^7 /);
 });
 
-test('the progress window follows to the corner and can be closed', async ({ page }) => {
+test('the progress window stays on its own screen and can be closed', async ({ page }) => {
   const dialog = page.locator('.dialog');
   await show(page, '.speed');
   await expect(dialog).toBeVisible();
-  await show(page, '.hero');
-  await expect(dialog).toHaveClass(/following/);
+  await show(page, '.finder');
+  await expect(dialog).not.toBeInViewport();
+  await show(page, '.speed');
   await expect(dialog).toBeInViewport({ ratio: 1 });
   await dialog.getByRole('button', { name: '關閉' }).click();
   await expect(dialog).toBeHidden();
