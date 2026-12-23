@@ -100,12 +100,12 @@ test('renaming a file changes the page while typing', async ({ page }) => {
 test('renaming goes on when the window changes its size', async ({ page }) => {
   await row(page, 1).click();
   await page.keyboard.press('F2');
-  await page.keyboard.type('Hel');
+  await page.keyboard.type('Hello');
   await page.setViewportSize({ width: 390, height: 500 });
   await expect(page.locator('.side')).toBeHidden();
-  await page.keyboard.type('lo');
+  await page.keyboard.type(' World');
   await page.keyboard.press('Enter');
-  await expect(row(page, 1)).toContainText(/^Hello\./);
+  await expect(row(page, 1)).toContainText(/^Hello World\./);
   await expect(page.locator('.row')).toHaveCount(7);
 });
 
