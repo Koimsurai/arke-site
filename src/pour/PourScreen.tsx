@@ -1,0 +1,182 @@
+import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import logo from '@/assets/arke/logo.svg?url';
+import { Icon } from '@/components/Icon';
+import { formatCount } from '@/home/format';
+import { eyePath } from '@/home/geometry';
+import { folderIcon } from '@/home/icons';
+import { LINKS } from '@/lib/release';
+import { RACERS, TASKS, type Task } from '@/speed/tasks';
+import { Pour, type Phase } from './pour-scene';
+import '@/speed/speed.css';
+import './pour.css';
+
+/** The keys that start a task, as in both programs. */
+const KEYS: Record<Task['id'], 'paste' | 'delete' | 'erase'> = {
+  copy: 'paste',
+  move: 'paste',
+  extract: 'paste',
+  erase: 'erase',
+  recycleFolder: 'delete',
+  recycleFiles: 'delete',
+};
+
+/** A straight piece of the line from the first screen, opened up around the text. */
+const FLAT = { width: 236, centreY: 100_022 };
+const EYE = { angle: 0, radius: 100_000, half: 58, height: 19, tip: 56 };
+
+function pressed(e: KeyboardEvent): 'paste' | 'delete' | 'erase' | null {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') return 'paste';
+  if (e.key === 'Delete') return e.shiftKey ? 'erase' : 'delete';
+  return null;
+}
+
+/** The second screen: the same files go into Arke and into File Explorer, side by side and in real time. */
+export function PourScreen() {
+  const { t } = useTranslation();
+  const [chosen, setChosen] = useState<Task>(TASKS[0]);
+  const [phase, setPhase] = useState<Phase>('ready');
+  const sectionRef = useRef<HTMLElement>(null);
+  const pourRef = useRef<Pour | null>(null);
+  const keysRef = useRef(KEYS.copy);
+
+  useEffect(() => {
+    if (!sectionRef.current) return;
+    const life = new AbortController();
+    const pour = new Pour(sectionRef.current, (total) => t('window.items', { total }), setPhase, life.signal);
+    pourRef.current = pour;
+    window.addEventListener(
+      'keydown',
+      (e) => {
+        const keys = pressed(e);
+        if (!pour.hasKeys || !keys) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        if (keys === keysRef.current) pour.start();
+      },
+      { capture: true, signal: life.signal },
+    );
+    return () => life.abort();
+  }, [t]);
+
+  const nameOf = (task: Task) => t(`speed.tasks.${task.id}`, { total: formatCount(task.files) });
+  const choose = (task: Task) => {
+    setChosen(task);
+    keysRef.current = KEYS[task.id];
+    pourRef.current?.choose(task);
+  };
+  const keys = KEYS[chosen.id];
+  const folder = t(chosen.removes ? 'pour.source' : 'pour.target');
+  const total = formatCount(chosen.files);
+
+  return (
+    <section className="speed pour" ref={sectionRef}>
+      <canvas aria-hidden="true" />
+      <h2>{nameOf(chosen)}</h2>
+      <button
+        type="button"
+        className="go"
+        onClick={() => (phase === 'ready' ? pourRef.current?.start() : pourRef.current?.reset())}
+      >
+        <svg viewBox="0 0 236 44" aria-hidden="true">
+          <path className="rim" d={eyePath(FLAT, EYE)} />
+          <path className="fill" d={eyePath(FLAT, EYE, 3.4)} />
+          {[5.3, 7.2, 9.1].map((inset) => (
+            <path key={inset} className="engraved" d={eyePath(FLAT, EYE, inset, true)} />
+          ))}
+        </svg>
+        <span>
+          {phase === 'ready' ? t(`pour.${keys}`) : t('pour.again')}
+          {phase === 'ready' && <kbd>{t(`pour.keys.${keys}`)}</kbd>}
+        </span>
+      </button>
+
+      <div className="panes">
+        {RACERS.map((racer) => (
+          <div key={racer} className="pane empty" data-racer={racer}>
+            <div className="score">
+              <h3>{t(`speed.${racer}`)}</h3>
+              <p className="clock">
+                <span className="time">0.0</span>
+                <small>{t('speed.seconds')}</small>
+              </p>
+              <p className="count">
+                <span className="files">0</span> / {total}
+              </p>
+            </div>
+            <div className="frame">
+              <div className="bar">
+                {racer === 'arke' ? (
+                  <img src={logo} alt="" />
+                ) : (
+                  // oxlint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- our own SVG
+                  <span className="contents" dangerouslySetInnerHTML={{ __html: folderIcon }} />
+                )}
+                <b>{folder}</b>
+                <i />
+                {['win-min', 'win-max', 'win-close'].map((name) => (
+                  <Icon key={name} name={name} />
+                ))}
+              </div>
+              <div className="heads">
+                <span>{t('window.columns.name')}</span>
+                <span>{t('window.columns.size')}</span>
+              </div>
+              <div className="list">
+                <div className="rows" />
+                <p>{t('window.empty')}</p>
+              </div>
+              <div className="foot" />
+            </div>
+            {racer === 'explorer' && (
+              <div className="dialog" hidden>
+                <div className="bar">
+                  <span>
+                    <span className="percent">0</span>
+                    {t('pour.percent')}
+                  </span>
+                  <i />
+                  <button type="button" className="close" aria-label={t('pour.close')}>
+                    <Icon name="win-close" />
+                  </button>
+                </div>
+                <p>{t(`pour.doing.${chosen.id}`, { total, from: t('pour.source'), to: t('pour.target') })}</p>
+                <p className="big">
+                  <span className="percent">0</span>
+                  {t('pour.percent')}
+                </p>
+                <div className="progress" />
+                <p className="more">{t('pour.more')}</p>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      <div className="tasks">
+        <div className="task head">
+          <span>{t('speed.task')}</span>
+          <span>{t('speed.arke')}</span>
+          <span>{t('speed.explorer')}</span>
+        </div>
+        {TASKS.map((task) => (
+          <button
+            key={task.id}
+            type="button"
+            className="task"
+            aria-pressed={task === chosen}
+            onClick={() => choose(task)}
+          >
+            <span>{nameOf(task)}</span>
+            {RACERS.map((racer) => (
+              <span key={racer}>{t('speed.took', { time: task[racer].toFixed(1) })}</span>
+            ))}
+          </button>
+        ))}
+      </div>
+      <p className="note">
+        {t('pour.note')} <a href={LINKS.benchmarks}>{t('speed.how')}</a>
+      </p>
+    </section>
+  );
+}
