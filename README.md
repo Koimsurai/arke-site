@@ -35,9 +35,12 @@ pnpm dev                              # http://localhost:13998
 - `src/search`: the third screen, a made-up computer (`computer.ts`) that is searched on every key. `query.ts` reads the
   search syntax and `finder.ts` keeps the list and the picture together. The picture is the bow seen from right beside
   it, made of file names that stream past: `ribbon.ts` is its course through space, `lanes.ts` picks the names and
-  lights the ones that were found, and `field.ts` draws it.
+  lights the ones that were found, and `field.ts` draws it. It comes out from under a window on the second screen, so
+  its canvas starts up there.
 - `src/locales`: every text on the page.
 - `src/assets/arke`: icons that belong to Arke.
+
+CI builds every pull request and keeps pictures of all screens for a week: `gh run download <run> -n screens`.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org), the same way as in Arke.
 

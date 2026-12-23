@@ -44,10 +44,11 @@ export class Field {
   /** The same for whole lanes: how much of each is lit. */
   private readonly share = new Float32Array(LANES * 2);
   private shape: Ribbon | null = null;
+  private reach = 0;
   private readonly ratio = Math.min(2, Math.max(1.5, devicePixelRatio));
 
   static create(canvas: HTMLCanvasElement, computer: Computer, random: Random, font: string): Field | null {
-    const gl = glOf(canvas);
+    const gl = glOf(canvas, true);
     if (!gl?.getExtension('EXT_color_buffer_float') && !gl?.getExtension('EXT_color_buffer_half_float')) return null;
     if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < LANE_LENGTH) return null;
     const pen = document.createElement('canvas').getContext('2d', { alpha: false, willReadFrequently: true });
@@ -78,7 +79,8 @@ export class Field {
     for (const [slot, size, from] of [
       [0, 3, 0],
       [1, 3, 3],
-      [2, 1, 6],
+      [2, 3, 6],
+      [3, 1, 9],
     ]) {
       gl.enableVertexAttribArray(slot);
       gl.vertexAttribPointer(slot, size, gl.FLOAT, false, POINT_SIZE * 4, from * 4);
@@ -98,8 +100,10 @@ export class Field {
     this.state = this.texture(gl.RG8, PIECES, LANES);
   }
 
-  resize(width: number, height: number, shape: Ribbon) {
+  /** `reach` is the part of the height that lies above the screen this belongs to. */
+  resize(width: number, height: number, reach: number, shape: Ribbon) {
     const { gl, canvas, ratio } = this;
+    this.reach = reach;
     canvas.width = Math.round(width * ratio);
     canvas.height = Math.round(height * ratio);
     this.glow.resize(width / 3, height / 3);
@@ -173,6 +177,7 @@ export class Field {
     gl.uniform2f(at.uSize, canvas.width / ratio, canvas.height / ratio);
     gl.uniform1f(at.uRatio, ratio);
     gl.uniform1f(at.uTime, moment.time);
+    gl.uniform1f(at.uReach, this.reach);
     gl.uniform4f(at.uWindow, window.x, window.y, window.width, window.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     this.drawRibbon(shape, window, moment, false);

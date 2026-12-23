@@ -101,18 +101,23 @@ export class Finder {
     const near = new IntersectionObserver(([entry]) => entry.isIntersecting && this.open(), { rootMargin: '100%' });
     const seen = new IntersectionObserver(
       ([entry]) => {
-        this.visible = entry.isIntersecting;
         const filled = entry.intersectionRect.height / (entry.rootBounds?.height ?? window.innerHeight);
         if (Math.max(entry.intersectionRatio, filled) >= 0.6) this.greet();
-        this.schedule();
       },
-      { threshold: [0.0001, ...Array.from({ length: 21 }, (_, i) => i / 20)] },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
+    // The picture starts on the screen before.
+    const drawn = new IntersectionObserver(([entry]) => {
+      this.visible = entry.isIntersecting;
+      this.schedule();
+    });
     near.observe(section);
     seen.observe(section);
+    drawn.observe(find(section, 'canvas'));
     signal.addEventListener('abort', () => {
       near.disconnect();
       seen.disconnect();
+      drawn.disconnect();
       this.stopTyping();
       cancelAnimationFrame(this.frame);
     });
@@ -218,17 +223,18 @@ export class Finder {
   }
 
   private layout() {
-    const outer = this.section.getBoundingClientRect();
-    const panel = this.panel.getBoundingClientRect();
-    this.window = {
-      x: panel.left - outer.left,
-      y: panel.top - outer.top,
-      width: panel.width,
-      height: panel.height,
+    const { left, top, width, height } = this.section.getBoundingClientRect();
+    const place = (element: Element): Rect => {
+      const rect = element.getBoundingClientRect();
+      return { x: rect.left - left, y: rect.top - top, width: rect.width, height: rect.height };
     };
-    const title = find(this.section, 'h2').getBoundingClientRect().top - outer.top;
-    const course = courseFor(outer.width, outer.height, this.window, title);
-    this.field?.resize(outer.width, outer.height, ribbonAlong(course, outer.width, outer.height));
+    const panel = place(this.panel);
+    const title = place(find(this.section, 'h2')).y;
+    const source = place(find(document, '.speed .pane:last-child .frame'));
+    const course = courseFor(width, height, panel, title, source);
+    this.window = { ...panel, y: panel.y + course.reach };
+    this.section.style.setProperty('--reach', `${course.reach}px`);
+    this.field?.resize(width, height + course.reach, course.reach, ribbonAlong(course, width, height));
     this.renderRows();
   }
 

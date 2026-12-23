@@ -5,7 +5,7 @@ import { Computer, COMPUTER_FILES } from './computer';
 import { markWords } from './finder';
 import { LANE_LENGTH, LANES, LANES_EACH, Lanes, PIECE, type Cell } from './lanes';
 import { parseQuery, type Subject } from './query';
-import { courseFor, ribbonAlong } from './ribbon';
+import { courseFor, ribbonAlong, type Course } from './ribbon';
 
 const NOW = Date.UTC(2026, 11, 23, 15);
 const DAY = 864e5;
@@ -145,25 +145,57 @@ describe('the made-up computer', () => {
 });
 
 describe('the course of the bow', () => {
-  it('passes the visitor on the left and stays clear of the title', () => {
-    for (const [width, height] of [
-      [1280, 820],
-      [1440, 900],
-      [2560, 1440],
-    ]) {
-      const window = { x: (width - 780) / 2, y: 131, width: 780, height: height * 0.56 };
-      const course = courseFor(width, height, window, 68);
-      expect(course.width(0)).toBeGreaterThan(course.width(width) * 6);
-      expect(course.middle(width / 2) - course.width(width / 2) / 2).toBeGreaterThan(110);
-      const { readable, points } = ribbonAlong(course, width, height);
+  const spotsOf = (course: Course) => Array.from({ length: 400 }, (_, i) => course.at(i / 399));
+
+  // The windows and the table as they are laid out at these sizes.
+  describe.each([
+    [1280, 820, 474],
+    [1440, 900, 533],
+    [1920, 1080, 620],
+    [2560, 1440, 620],
+  ])('at %i by %i', (width, height, pane) => {
+    const window = { x: (width - 780) / 2, y: 131, width: 780, height: height * 0.56 };
+    const source = { x: width / 2 + 36, y: -height * 0.66, width: pane, height: height * 0.33 };
+    const course = courseFor(width, height, window, 68, source);
+    const spots = spotsOf(course);
+
+    it('comes out from under the window on the second screen and passes the visitor on the left', () => {
+      expect(course.reach).toBeCloseTo(height * 0.33);
+      const far = spots[spots.length - 1];
+      expect(far.y).toBeLessThan(-course.reach);
+      expect(far.x).toBeGreaterThan(source.x);
+      expect(far.x).toBeLessThan(source.x + source.width);
+      const near = spots.find(({ x }) => x >= 0);
+      expect(near?.wide).toBeGreaterThan(far.wide * 20);
+    });
+
+    it('stays clear of the table, the title and the edge of the screen', () => {
+      for (const { x, y, wide } of spots) {
+        if (y < 0) expect(x - wide / 2).toBeGreaterThan(width / 2 + 360);
+        if (Math.abs(x - width / 2) < 120) expect(y - wide / 2).toBeGreaterThan(110);
+        expect(x + wide / 2).toBeLessThan(width);
+      }
+    });
+
+    it('is one smooth line that gets narrower all the way', () => {
+      for (let i = 1; i < spots.length; i++) {
+        expect(spots[i].wide).toBeLessThan(spots[i - 1].wide);
+        expect(Math.hypot(spots[i].x - spots[i - 1].x, spots[i].y - spots[i - 1].y)).toBeLessThan(width / 50);
+      }
+      const { eye, readable, points } = ribbonAlong(course, width, height);
+      expect(eye.y).toBeCloseTo(course.reach + height * 0.42);
       expect(readable.from).toBeGreaterThan(0);
       expect(readable.to).toBeGreaterThan(readable.from);
       expect(points.every(Number.isFinite)).toBe(true);
-    }
+    });
   });
 
   it('passes above the title where there is no room beside the window', () => {
-    const course = courseFor(390, 844, { x: 12, y: 270, width: 366, height: 390 }, 220);
-    for (let x = 80; x <= 390; x += 10) expect(course.middle(x) + course.width(x) / 2).toBeLessThan(220);
+    const source = { x: 201, y: -560, width: 179, height: 280 };
+    const course = courseFor(390, 844, { x: 12, y: 270, width: 366, height: 390 }, 220, source);
+    expect(course.reach).toBe(0);
+    for (const { x, y, wide } of spotsOf(course)) {
+      if (x >= 80 && x <= 390) expect(y + wide / 2).toBeLessThan(220);
+    }
   });
 });

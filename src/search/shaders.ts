@@ -1,23 +1,29 @@
 import { COMMON } from '@/home/shaders';
 
-export const BACK_UNIFORMS = ['uSize', 'uRatio', 'uTime', 'uWindow', 'uNear', 'uFar'] as const;
+export const BACK_UNIFORMS = ['uSize', 'uRatio', 'uTime', 'uReach', 'uWindow', 'uNear', 'uFar'] as const;
 
-/** Black space, a few stars, the glow of the bow, and the glass of the window in front of it. */
+/**
+ * Black space, a few stars, the glow of the bow, and the glass of the window in front of it. The canvas starts
+ * `uReach` pixels above its own screen; up there it only adds light to the screen before.
+ */
 export const BACK = `#version 300 es
-precision highp float;uniform vec2 uSize;uniform float uRatio,uTime;uniform vec4 uWindow;uniform sampler2D uNear,uFar;out vec4 o;${COMMON}
+precision highp float;uniform vec2 uSize;uniform float uRatio,uTime,uReach;uniform vec4 uWindow;uniform sampler2D uNear,uFar;out vec4 o;${COMMON}
+vec3 tone(vec3 c){return pow(c/(1.+c*.35),vec3(1./2.2));}
 float star(vec2 p){vec2 g=p/40.,i=floor(g),f=fract(g);vec2 o=.2+.6*vec2(h1(i+3.1),h1(i+7.7))-f;return step(.72,h1(i))*exp(-dot(o,o)*1900.)*(.06+.94*pow(h1(i+1.3),5.));}
 vec2 uvOf(vec2 p){return vec2(p.x/uSize.x,1.-p.y/uSize.y);}
 void main(){vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio;
   vec3 near=texture(uNear,uvOf(p)).rgb,far=texture(uFar,uvOf(p)).rgb;
   vec2 h=uWindow.zw*.5,m=uWindow.xy+h,q=abs(p-m)-h+12.;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-12.;
-  vec3 c=vec3(.0004,.0004,.0005)+near*.46+far*.26;
-  c+=vec3(.62,.61,.58)*star(p+vec2(29.,0.))*smoothstep(uSize.y*.95,uSize.y*.5,p.y)*exp(-dot(far,vec3(30.)));
+  vec3 space=vec3(.0004,.0004,.0005),c=space+near*.46+far*.26;
+  if(p.y<uReach){c=tone(c)-tone(space);o=vec4(c,max(c.r,max(c.g,c.b)));return;}
+  vec2 s=p-vec2(0.,uReach);float high=uSize.y-uReach;
+  c+=vec3(.62,.61,.58)*star(s+vec2(29.,0.))*smoothstep(high*.95,high*.5,s.y)*exp(-dot(far,vec3(30.)));
   // The glass is almost opaque, but the bow behind it shows as a soft light, and stronger along the edge.
   vec3 glass=vec3(.0050,.0053,.0060)+far*.055;
   float rim=smoothstep(1.2,0.,abs(d+.4));
   vec3 edge=vec3(.014)+near*.75+far*.9;
   c=mix(c,glass+edge*exp(min(d,0.)*.20)*.06,smoothstep(.5,-.5,d))+edge*rim;
-  c=pow(c/(1.+c*.35),vec3(1./2.2));o=vec4(c+(h1(gl_FragCoord.xy+fract(uTime)*61.)-.5)/255.,1);}`;
+  o=vec4(tone(c)+(h1(gl_FragCoord.xy+fract(uTime)*61.)-.5)/255.,1);}`;
 
 export const RIBBON_UNIFORMS = [
   'uSize',
@@ -40,10 +46,10 @@ export const RIBBON_UNIFORMS = [
 
 /** The ribbon hangs in space and sways a little, slowly, like something very large. */
 export const RIBBON_VERTEX = `#version 300 es
-precision highp float;layout(location=0) in vec3 aPoint;layout(location=1) in vec3 aHeading;layout(location=2) in float aAlong;
+precision highp float;layout(location=0) in vec3 aPoint;layout(location=1) in vec3 aHeading;layout(location=2) in vec3 aAcross;layout(location=3) in float aAlong;
 uniform vec2 uSize,uEye;uniform float uFocus,uTime,uLanes;out vec2 vAt;out float vSlope;
 void main(){float side=float(gl_VertexID&1),s=aAlong/uLanes;
-  vec3 up=normalize(vec3(0.,1.,0.)-aHeading*aHeading.y),out_=cross(aHeading,up);
+  vec3 up=aAcross,out_=normalize(cross(aHeading,up));
   // Far away the waves are so close together that they would look like creases.
   float calm=1./(1.+s*s*.02),turn=calm*(.13*sin(s*.55+uTime*.23)+.07*sin(s*1.3+uTime*.41));
   vec3 across=up*cos(turn)+out_*sin(turn);
@@ -88,4 +94,4 @@ void main(){
   // The ribbon itself: just enough to tell that the names are on something, brighter where it turns to the light.
   c+=hue*(.012+.05*max(0.,vSlope))*mix(1.,.45,uAsked)*(.6+.8*wave);
   float edge=min(vAt.y,1.-vAt.y),soft=fwidth(vAt.y);
-  o=vec4(c*smoothstep(0.,soft*1.5+.004,edge),1.);}`;
+  c*=smoothstep(0.,soft*1.5+.004,edge);o=vec4(c,max(c.r,max(c.g,c.b)));}`;

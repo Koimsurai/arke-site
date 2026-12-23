@@ -3,9 +3,12 @@ export type GL = WebGL2RenderingContext;
 /** What browsers call drawing without a graphics card. */
 const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render/i;
 
-/** Null without a graphics card: drawing in software would freeze the page, so it shows its plain version instead. */
-export function glOf(canvas: HTMLCanvasElement): GL | null {
-  const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, failIfMajorPerformanceCaveat: true });
+/**
+ * Null without a graphics card: drawing in software would freeze the page, so it shows its plain version instead.
+ * With `alpha` the page shows through wherever the picture is not opaque.
+ */
+export function glOf(canvas: HTMLCanvasElement, alpha = false): GL | null {
+  const gl = canvas.getContext('webgl2', { antialias: false, alpha, failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
