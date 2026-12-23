@@ -1,0 +1,249 @@
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { BowToc } from '@/components/BowToc';
+import { Icon } from '@/components/Icon';
+import { Rich } from '@/components/Rich';
+import { SiteHeader } from '@/components/SiteHeader';
+import { formatCount } from '@/home/format';
+import { LINKS } from '@/lib/release';
+import { stageNow } from '@/stage/current';
+import { glideTo } from '@/stage/glide';
+import { ChangeLines } from './lines';
+import { isFound, wordsOf, type Change, type Group, type Outline, type Release } from './parse';
+import '@/components/article.css';
+import './changelog.css';
+
+/** How many fixes of a release are shown until someone wants all of them. */
+const FIRST_FIXES = 8;
+
+/** The anchor of a release, such as `#0.14.2`. */
+const sectionOf = (version: string) => document.getElementById(version);
+
+function Entry({ change, words, late }: { change: Change; words: readonly string[]; late: boolean }) {
+  return (
+    <li className={late ? 'late' : undefined}>
+      {change.title && (
+        <h4>
+          <Rich text={change.title} words={words} />
+        </h4>
+      )}
+      <Rich text={change.text} words={words} />
+      {change.issues.map((issue) => (
+        <a key={issue} className="issue" href={`${LINKS.repository}/issues/${issue}`}>
+          #{issue}
+        </a>
+      ))}
+    </li>
+  );
+}
+
+const Changes = memo(function Changes({ group, words }: { group: Group; words: readonly string[] }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const { kind, lead, changes } = group;
+  const short = kind === 'fixes' && !open && !words.length && changes.length > FIRST_FIXES + 2;
+  const shown = short ? changes.slice(0, FIRST_FIXES) : changes;
+  return (
+    <div className={`changes ${kind}`}>
+      {kind === 'other' ? (
+        <p>{lead}</p>
+      ) : (
+        <h3>
+          {t(`changelog.kinds.${kind}`)}
+          {kind !== 'highlights' && <span>{changes.length}</span>}
+        </h3>
+      )}
+      <ul>
+        {shown.map((change, i) => (
+          <Entry
+            key={`${change.title}${change.text}`}
+            change={change}
+            words={words}
+            late={open && !words.length && i >= FIRST_FIXES}
+          />
+        ))}
+      </ul>
+      {short && (
+        <button type="button" onClick={() => setOpen(true)}>
+          {t('changelog.more', { total: changes.length - FIRST_FIXES })}
+        </button>
+      )}
+    </div>
+  );
+});
+
+/** Only the changes that were searched for. */
+function search(releases: readonly Release[], words: readonly string[]): Map<string, Group[]> {
+  return new Map(
+    releases.map(({ version, groups }) => [
+      version,
+      groups
+        .map((group) => ({ ...group, changes: group.changes.filter((change) => isFound(change, words)) }))
+        .filter(({ changes }) => changes.length),
+    ]),
+  );
+}
+
+interface Props {
+  outline: Outline[];
+  /** The newest release with its texts; the others are loaded once the page is there. */
+  latest: Release;
+}
+
+export function Changelog({ outline, latest }: Props) {
+  const { t } = useTranslation();
+  const skyRef = useRef<HTMLDivElement>(null);
+  const lines = useMemo(() => new ChangeLines(outline), [outline]);
+  const [releases, setReleases] = useState<Release[]>([latest]);
+  const [text, setText] = useState('');
+  const [pointed, setPointed] = useState(-1);
+  const words = useDeferredValue(useMemo(() => wordsOf(text), [text]));
+  const textRef = useRef<HTMLDivElement>(null);
+
+  const versionOf = useMemo(() => outline.flatMap(({ version, kinds }) => kinds.map(() => version)), [outline]);
+  const complete = releases.length === outline.length;
+  const changes = useMemo(
+    () => (complete ? releases.flatMap(({ groups }) => groups.flatMap((group) => group.changes)) : []),
+    [complete, releases],
+  );
+  const byVersion = useMemo(
+    () =>
+      words.length
+        ? search(releases, words)
+        : new Map(releases.map(({ version, groups }): [string, Group[]] => [version, groups])),
+    [releases, words],
+  );
+  const contents = useMemo(
+    () =>
+      outline
+        .filter(({ version }) => !(words.length && complete) || byVersion.get(version)?.length)
+        .map(({ version }) => ({ id: version, title: version, minor: !version.endsWith('.0') })),
+    [outline, words, complete, byVersion],
+  );
+  const total = [...byVersion.values()].flat().reduce((sum, group) => sum + group.changes.length, 0);
+
+  useEffect(() => {
+    let gone = false;
+    let frame = 0;
+    // All at once they would make the page stumble, so they come after the bow, one in each frame.
+    void Promise.all([import('./releases'), stageNow()?.still()]).then(([{ releases: all }]) => {
+      const add = (count: number) => {
+        if (gone) return;
+        setReleases(all.slice(0, count));
+        if (count < all.length) frame = requestAnimationFrame(() => add(count + 1));
+      };
+      add(location.hash ? all.length : 2);
+    });
+    return () => {
+      gone = true;
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  // A link to an older release can only be followed when the ones before it have their full height.
+  useEffect(() => {
+    if (complete && location.hash) sectionOf(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  }, [complete]);
+
+  // Every change is a line across the bow, which is the one of all pages.
+  useEffect(() => {
+    const [stage, sky] = [stageNow(), skyRef.current];
+    if (!stage || !sky) return;
+    stage.texture = lines;
+    const life = new AbortController();
+    const { signal } = life;
+    const under = ({ clientX, clientY }: MouseEvent) => stage.at((shape) => lines.changeUnder(shape, clientX, clientY));
+    const point = (change: number) => {
+      if (!lines.point(change)) return;
+      sky.style.cursor = change < 0 ? '' : 'pointer';
+      setPointed(change);
+      stage.wake();
+    };
+    sky.addEventListener('pointermove', (event) => point(under(event)), { signal });
+    sky.addEventListener('pointerleave', () => point(-1), { signal });
+    addEventListener('scroll', () => point(-1), { signal, passive: true });
+    sky.addEventListener(
+      'click',
+      (event) => {
+        const section = sectionOf(versionOf[under(event)] ?? '');
+        if (!section || !textRef.current) return;
+        point(-1);
+        history.replaceState(history.state, '', `#${section.id}`);
+        void glideTo(section, textRef.current);
+      },
+      { signal },
+    );
+    return () => life.abort();
+  }, [lines, versionOf]);
+
+  const place = useCallback((places: ReadonlyMap<string, number>) => lines.place(places), [lines]);
+
+  useEffect(() => {
+    const found =
+      words.length && complete ? Uint8Array.from(changes, (change) => Number(isFound(change, words))) : null;
+    lines.light(found);
+    stageNow()?.wake();
+  }, [lines, words, complete, changes]);
+
+  const change = pointed >= 0 ? changes[pointed] : undefined;
+
+  return (
+    <main className="changelog">
+      <SiteHeader />
+      <div className="changelog-head">
+        <div className="changelog-sky" ref={skyRef} />
+        <div className="changelog-title">
+          <h1>{t('nav.changelog')}</h1>
+          <p className="changelog-facts">
+            {t('changelog.facts', { releases: outline.length, changes: formatCount(versionOf.length) })}
+          </p>
+          <label className="changelog-search">
+            <Icon name="search" />
+            <input
+              type="search"
+              value={text}
+              spellCheck={false}
+              autoComplete="off"
+              placeholder={t('changelog.placeholder')}
+              aria-label={t('changelog.search')}
+              onChange={(event) => setText(event.target.value)}
+            />
+          </label>
+          <output>{words.length > 0 && complete && t('changelog.found', { total: formatCount(total) })}</output>
+          <p className="changelog-pointed" aria-hidden="true">
+            {pointed < 0 ? (
+              t('changelog.hint')
+            ) : (
+              <>
+                <b>{versionOf[pointed]}</b>
+                {change && <Rich text={change.title ?? change.text} />}
+              </>
+            )}
+          </p>
+        </div>
+      </div>
+
+      <div className="article releases" ref={textRef}>
+        {words.length > 0 && complete && !total && <p className="changelog-none">{t('changelog.nothing')}</p>}
+        {outline.map(({ version, date }) => {
+          const groups = byVersion.get(version);
+          return (
+            <section key={version} id={version} hidden={words.length > 0 && complete && !groups?.length}>
+              <header>
+                <h2>
+                  <a href={`#${version}`}>{version}</a>
+                </h2>
+                {date && <time dateTime={date}>{date.split('-').map(Number).join('/')}</time>}
+                <a href={`${LINKS.repository}/releases/tag/v${version}`}>{t('changelog.files')}</a>
+              </header>
+              {groups?.map((group) => (
+                <Changes key={`${group.kind}${group.lead}`} group={group} words={words} />
+              ))}
+            </section>
+          );
+        })}
+      </div>
+      <BowToc label={t('changelog.versions')} items={contents} text={textRef} sky={skyRef} onPlaces={place} />
+    </main>
+  );
+}

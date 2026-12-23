@@ -22,6 +22,9 @@ pnpm dev                              # http://localhost:13998
 | `pnpm test` | Unit tests |
 | `pnpm build && pnpm e2e` | Builds the site and tests it in a browser (`E2E_CHANNEL=msedge` uses the installed Edge) |
 | `pnpm sync:icons ../Arke` | Copies the icons from an Arke checkout |
+| `pnpm sync:changelog ../Arke v0.14.2` | Copies the changelog of that release |
+
+With each Arke release, run `sync:changelog` and update `src/lib/release.ts`; a test checks that both name the same one.
 
 ## Where things are
 
@@ -43,6 +46,16 @@ pnpm dev                              # http://localhost:13998
 - `src/download`: the last screen, where the bow ends in the download button.
 - `src/bow`: the bow of these two screens. `course.ts` is its way from the photo to the button, measured on the page, so
   that both canvases show parts of one line; `strands.ts` draws it.
+- `src/stage`: the one bow of all other pages. `stage.ts` keeps it while the pages change and moves it to where the next
+  page wants it (`shape.ts`, `journey.ts`), out of the view for the documentation. Beside the changelog it is the table of
+  contents: `rail.ts` puts the names on it, `glide.ts` goes to a section. The bow of the first page is taken over from
+  its place and handed back there.
+- `src/changelog`: the changelog page. `parse.ts` reads Arke's own `CHANGELOG.md`, and `lines.ts` draws the bow with one
+  line for each change. The page comes with the newest release; the others are loaded after it.
+- `src/docs`: the documentation. The texts are Markdown files in `src/locales`, turned into HTML on the server
+  (`render.ts`) and listed in `pages.ts`; the keyboard (`Keyboard.tsx`) and the search examples (`SearchGuide.tsx`) can
+  be tried on the page. `Finder.tsx` searches all pages, shortcuts and filters.
+- `src/components`: what these pages share, such as the layout of their texts (`article.css`).
 - What keeps the pictures light is in `src/home` and shared by all screens: `wake.ts` starts the graphics driver away from
   the page, `gl.ts` compiles on the side and draws only what is in view, `pacer.ts` skips frames on fast screens, and
   `sharpness.ts` lowers the resolution when the graphics card needs too long.

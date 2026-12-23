@@ -24,6 +24,11 @@ function onPage(element: Element): Rect {
   return { x: left, y: top + scrollY, width, height };
 }
 
+let course: Float32Array = new Float32Array(0);
+
+/** The way of the bow on the first page as it was last laid out. */
+export const currentCourse = (): Float32Array => course;
+
 /** The bow behind one of the last two screens. Both measure the same way, so the two pictures fit together. */
 export class Backdrop {
   private strands: Strands | null = null;
@@ -84,6 +89,7 @@ export class Backdrop {
       tip: EYE.tip * scale,
     };
     this.points = courseThrough(onPage(find(document, '[data-photo-frame]')), eye, width);
+    course = this.points;
     const { y: top } = onPage(section);
     const behind = panel ? onPage(panel) : { x: 0, y: top, width: 0, height: 0 };
     this.strands.resize(width, height, { points: this.points, top, window: { ...behind, y: behind.y - top } });

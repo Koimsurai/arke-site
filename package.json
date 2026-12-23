@@ -20,6 +20,7 @@
     "knip": "knip --config .config/knip.json --no-progress",
     "test": "vp test run --config vitest.config.ts",
     "e2e": "playwright test",
+    "sync:changelog": "node scripts/sync-changelog.mjs",
     "sync:icons": "node scripts/sync-icons.mjs"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "@tanstack/react-router": "1.170.45",
     "@tanstack/react-start": "1.169.3",
     "i18next": "^26.4.0",
+    "marked": "^18.4.4",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
     "react-i18next": "^17.0.12"

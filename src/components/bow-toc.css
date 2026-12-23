@@ -1,0 +1,116 @@
+/* The names beside the bow. stage/rail.ts puts them in their places and lets them come and go with it. */
+.bow-toc {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  height: 100vh;
+  color: rgb(241 239 233 / 0.85);
+  font-family: var(--font-text);
+  pointer-events: none;
+}
+
+.bow-toc:not(.beside) :is(nav, .bow-toc-grip) {
+  visibility: hidden;
+}
+
+.bow-toc-grip {
+  display: none;
+}
+
+.bow-toc li {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  opacity: 0;
+  pointer-events: auto;
+}
+
+.bow-toc li[data-minor] {
+  font-size: 12px;
+}
+
+.bow-toc li.unnamed {
+  pointer-events: none;
+}
+
+.bow-toc li a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.bow-toc li.on a,
+.bow-toc li a:hover {
+  color: #fff;
+}
+
+/* ---- On a phone: a list from below ---- */
+
+.bow-toc.narrow .bow-toc-grip {
+  position: absolute;
+  top: 84px;
+  right: 0;
+  bottom: 36px;
+  display: block;
+  width: 20px;
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.bow-toc.narrow nav {
+  position: absolute;
+  inset: auto 0 0;
+  max-height: 62vh;
+  padding: 10px 20px max(16px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: 1px solid rgb(241 239 233 / 0.15);
+  background: rgb(3 3 4 / 0.96);
+  visibility: hidden;
+  translate: 0 100%;
+  transition:
+    translate 0.32s cubic-bezier(0.3, 0, 0.1, 1),
+    visibility 0s 0.32s;
+}
+
+.bow-toc.narrow[data-open] nav {
+  visibility: visible;
+  translate: 0;
+  transition: translate 0.38s cubic-bezier(0.2, 0.7, 0.1, 1);
+  pointer-events: auto;
+}
+
+.bow-toc.narrow li,
+.bow-toc.narrow li.unnamed {
+  position: static;
+  font-size: 15px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.bow-toc.narrow li a {
+  padding: 11px 0;
+  border-bottom: 1px dotted rgb(241 239 233 / 0.18);
+  color: rgb(241 239 233 / 0.6);
+  white-space: normal;
+}
+
+.bow-toc.narrow li[data-minor] a {
+  padding-left: 18px;
+  font-size: 14px;
+}
+
+.bow-toc.narrow li.on a {
+  color: var(--color-paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bow-toc,
+  .bow-toc * {
+    transition: none !important;
+  }
+}

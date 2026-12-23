@@ -1,4 +1,5 @@
 import type { Rect } from '@/home/geometry';
+import type { Shape } from '@/stage/shape';
 
 /**
  * Where the bow is in every photo, in widths of the photo from its upper left corner: the centre of the circle, its
@@ -151,6 +152,33 @@ export function courseThrough(photo: Rect, eye: Eye, edge: number): Float32Array
     );
   });
   return points;
+}
+
+/** The piece of the way that is in view, as a bow that can go somewhere else from there. */
+export function shapeOnCourse(points: Float32Array, scrolled: number, height: number): Shape | null {
+  const middle = scrolled + height / 2;
+  let best = -1;
+  let nearest = height;
+  for (let i = POINT_SIZE; i < points.length - POINT_SIZE; i += POINT_SIZE) {
+    const away = Math.abs(points[i + 1] - middle);
+    // The piece on the way out to the left is not the one people look at.
+    if (points[i + 5] > 0) break;
+    if (away < nearest) [best, nearest] = [i, away];
+  }
+  if (best < 0) return null;
+  const [redX, redY, wide] = [points[best + 2], points[best + 3], points[best + 4]];
+  return {
+    x: points[best] + (redX * wide) / 2,
+    y: points[best + 1] - scrolled + (redY * wide) / 2,
+    // Red is inside in the bows that go from page to page.
+    turn: Math.atan2(-redX, redY),
+    length: 1.5 * height,
+    // It is nearly straight where it falls.
+    bend: 1 / 4000,
+    wide,
+    roll: 0,
+    lines: 0,
+  };
 }
 
 /** How far along the way it comes down to this height on the page, before the button. */

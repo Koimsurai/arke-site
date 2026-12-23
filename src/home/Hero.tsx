@@ -1,9 +1,11 @@
+import { Link } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import logo from '@/assets/arke/logo.svg?url';
 import { Icon } from '@/components/Icon';
 import { Mark } from '@/components/Mark';
 import { LINKS, RELEASE } from '@/lib/release';
+import { stageNow } from '@/stage/current';
 import { startHero } from './scene';
 import './hero.css';
 
@@ -24,7 +26,11 @@ function EyeShape() {
 export function Hero() {
   const { t } = useTranslation();
   const heroRef = useRef<HTMLElement>(null);
-  useEffect(() => (heroRef.current ? startHero(heroRef.current, t) : undefined), [t]);
+  useEffect(() => {
+    if (!heroRef.current) return;
+    stageNow()?.enterHome();
+    return startHero(heroRef.current, t);
+  }, [t]);
 
   return (
     <section className="hero" ref={heroRef}>
@@ -33,12 +39,12 @@ export function Hero() {
       <div id="marker" aria-hidden="true" />
       <nav>
         <Mark />
-        <a className="optional" href={LINKS.docs}>
+        <Link className="optional" to="/docs/{-$page}">
           {t('nav.docs')}
-        </a>
-        <a className="optional" href={LINKS.changelog}>
+        </Link>
+        <Link className="optional" to="/changelog">
           {t('nav.changelog')}
-        </a>
+        </Link>
         <a href={LINKS.repository}>GitHub</a>
         <a href="/">{t('nav.language')}</a>
       </nav>

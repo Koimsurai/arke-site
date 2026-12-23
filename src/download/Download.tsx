@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Backdrop, EYE } from '@/bow/backdrop';
@@ -129,8 +130,8 @@ export function Download() {
       </p>
 
       <footer>
-        <a href={LINKS.docs}>{t('nav.docs')}</a>
-        <a href={LINKS.changelog}>{t('nav.changelog')}</a>
+        <Link to="/docs/{-$page}">{t('nav.docs')}</Link>
+        <Link to="/changelog">{t('nav.changelog')}</Link>
         <a href={LINKS.repository}>GitHub</a>
         <a href={LINKS.license}>AGPL-3.0</a>
       </footer>

@@ -1,0 +1,65 @@
+import { expect, test } from 'vite-plus/test';
+import { RELEASE } from '@/lib/release';
+import { arcOf, changeAt } from './arc';
+import { isFound, outlineOf, parseChangelog, wordsOf } from './parse';
+import { releases } from './releases';
+
+test('a release is read with its groups, titles and issues', () => {
+  const [release] = parseChangelog(
+    [
+      '# 更新紀錄',
+      '',
+      '## 1.2.0 (2026-12-18)',
+      '',
+      '### 重點',
+      '',
+      '- **壓縮檔**：按兩下就能進入。 (#515) <!-- media: archives -->',
+      '',
+      '### 新功能',
+      '',
+      '- 搜尋時標示 `符合` 的部分 (#1133 #1331)',
+      '  第二行 (#7, #1133)',
+      '- 按兩下就能進入。 (#515)',
+    ].join('\n'),
+  );
+  expect(release).toEqual({
+    version: '1.2.0',
+    date: '2026-12-18',
+    groups: [
+      { kind: 'highlights', changes: [{ title: '壓縮檔', text: '按兩下就能進入。', issues: [515] }] },
+      { kind: 'features', changes: [{ text: '搜尋時標示 `符合` 的部分\n第二行', issues: [1133, 1331, 7] }] },
+    ],
+  });
+});
+
+test('a heading nobody knows is an error, not a silent gap', () => {
+  expect(() => parseChangelog('## 1.0.0 (2026-01-01)\n\n### 其他\n')).toThrow('其他');
+});
+
+test('the changelog belongs to the release that can be downloaded', () => {
+  expect(releases[0].version).toBe(RELEASE.version);
+  expect(releases.at(-1)?.version).toBe('0.1.0');
+  expect(releases.every(({ groups }) => groups.length > 0)).toBe(true);
+  const texts = releases.flatMap(({ groups }) => groups.flatMap(({ changes }) => changes.map(({ text }) => text)));
+  expect(texts.length).toBeGreaterThan(1200);
+  expect(texts.filter((text) => /<!--|\(#\d+\)$/.test(text))).toEqual([]);
+});
+
+test('a search wants every word, in any case, and knows issue numbers', () => {
+  const change = { title: 'FTP 伺服器', text: '把伺服器加為網路位置', issues: [1169] };
+  expect(isFound(change, wordsOf('ftp 網路'))).toBe(true);
+  expect(isFound(change, wordsOf('ftp 縮圖'))).toBe(false);
+  expect(isFound(change, wordsOf('#1169'))).toBe(true);
+  expect(isFound(change, wordsOf('#116'))).toBe(false);
+});
+
+test('every change has its own place on the bow, the first release on the left', () => {
+  const outline = releases.map(outlineOf);
+  const arc = arcOf(outline, 1.4);
+  const total = outline.reduce((sum, { kinds }) => sum + kinds.length, 0);
+  expect(arc.angles).toHaveLength(total);
+  expect(arc.releases[0].to).toBeCloseTo(1.4);
+  expect(arc.releases.at(-1)?.from).toBeCloseTo(-1.4);
+  for (const at of [0, 5, 300, total - 1]) expect(changeAt(arc, arc.angles[at])).toBe(at);
+  expect(changeAt(arc, 1.6)).toBe(-1);
+});

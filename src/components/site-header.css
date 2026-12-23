@@ -1,0 +1,76 @@
+.site-header {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+  padding: 0 40px;
+  color: rgb(236 234 226 / 0.8);
+  font: 500 15px / 1.5 var(--font-serif);
+  letter-spacing: 0.03em;
+  view-transition-name: site-header;
+  view-transition-class: stays;
+}
+
+.site-header .mark {
+  width: 34px;
+  height: 34px;
+  color: #ece8dc;
+}
+
+.site-header .mark-gap {
+  fill: var(--color-night);
+  stroke: var(--color-night);
+}
+
+.site-header nav {
+  display: flex;
+  gap: 28px;
+}
+
+.site-header nav a {
+  position: relative;
+  padding: 4px 0;
+  background: linear-gradient(currentcolor, currentcolor) 0 100% / 0 1px no-repeat;
+  transition:
+    background-size 0.25s,
+    color 0.15s;
+}
+
+.site-header nav a:hover,
+.site-header nav a[aria-current="page"] {
+  color: #fff;
+}
+
+.site-header nav a:not([aria-current="page"]):hover {
+  background-size: 100% 1px;
+}
+
+/* The line under the page one is on goes over to the next one. */
+.site-header .here {
+  position: absolute;
+  inset: auto 0 0;
+  display: none;
+  height: 1px;
+  background: #fff;
+}
+
+.site-header [aria-current="page"] .here {
+  display: block;
+  view-transition-name: page-line;
+}
+
+@media (max-width: 899.98px) {
+  .site-header {
+    padding: 0 20px;
+  }
+
+  .site-header nav {
+    gap: 20px;
+  }
+
+  .site-header .optional {
+    display: none;
+  }
+}

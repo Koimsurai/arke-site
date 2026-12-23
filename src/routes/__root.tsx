@@ -5,6 +5,7 @@ import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-r
 import logo from '@/assets/arke/logo.svg?url';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
 import { DEFAULT_LOCALE, createI18n } from '@/i18n/start-i18n';
+import { BowStage } from '@/stage/BowStage';
 
 export const Route = createRootRoute({
   head: () => {
@@ -31,6 +32,7 @@ function Root() {
       </head>
       <body>
         <LocaleProvider locale={DEFAULT_LOCALE}>
+          <BowStage />
           <Outlet />
         </LocaleProvider>
         <Scripts />
