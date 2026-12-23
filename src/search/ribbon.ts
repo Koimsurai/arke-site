@@ -103,14 +103,14 @@ export function courseFor(width: number, height: number, window: Rect, titleTop:
       reach,
     };
   }
-  const slope = (titleTop * 0.82) / width;
+  const slope = (titleTop * 0.72) / width;
   return {
     lanes: 14,
     at: (t) => {
       const x = from + width * 1.46 * t;
       return {
         x,
-        y: titleTop * 0.25 + bend(((x - width * 0.86) * titleTop * 0.34) / width, titleTop * 0.04),
+        y: titleTop * 0.3 + bend(((x - width * 0.86) * titleTop * 0.34) / width, titleTop * 0.04),
         wide: 15 + slope * ramp(x, width * 0.9, width * 0.06),
       };
     },

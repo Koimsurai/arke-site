@@ -14,9 +14,10 @@ vec2 uvOf(vec2 p){return vec2(p.x/uSize.x,1.-p.y/uSize.y);}
 void main(){vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio;
   vec3 near=texture(uNear,uvOf(p)).rgb,far=texture(uFar,uvOf(p)).rgb;
   vec2 h=uWindow.zw*.5,m=uWindow.xy+h,q=abs(p-m)-h+12.;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-12.;
-  vec3 space=vec3(.0004,.0004,.0005),c=space+near*.46+far*.26;
-  if(p.y<uReach){c=(tone(c)-tone(space))*smoothstep(0.,60.,p.y);o=vec4(c,max(c.r,max(c.g,c.b)));return;}
   vec2 s=p-vec2(0.,uReach);float high=uSize.y-uReach;
+  // It starts with the black that the second screen ends with.
+  vec3 space=vec3(.0004,.0004,.0005)*mix(.44,1.,smoothstep(0.,300.,s.y)),c=space+near*.46+far*.26;
+  if(s.y<0.){c=(tone(c)-tone(space))*smoothstep(0.,60.,p.y);o=vec4(c,max(c.r,max(c.g,c.b)));return;}
   c+=vec3(.62,.61,.58)*star(s+vec2(29.,0.))*smoothstep(high*.95,high*.5,s.y)*exp(-dot(far,vec3(30.)));
   // The glass is almost opaque, but the bow behind it shows as a soft light, and stronger along the edge.
   vec3 glass=vec3(.0050,.0053,.0060)+far*.055;
@@ -81,7 +82,9 @@ void main(){
   float place=fract(u)*uPeriod,grain=vn(vec2(place*.09,line*3.1))*.55+vn(vec2(place*.32+line*7.,line*9.))*.45;
   // Finer than a pixel it would only flicker.
   grain=mix(grain,.5,smoothstep(.35,1.4,max(length(dx),length(dy))*uPeriod*.32));
-  float wave=smoothstep(.22,.80,vn(vec2(vAt.x*.035+uTime*.22+line*.05,line*.21+3.))*.65+grain*.35);
+  // Up close light passes over the names; far away it breaks up into streaks like those on the second screen.
+  float light=vn(vec2(vAt.x*.035+uTime*.22+line*.05,line*.21+3.)),streak=vn(vec2(place*.06+line*11.,line*5.3));
+  float wave=smoothstep(.22,.80,mix(streak,light,smoothstep(1.8,4.5,tall))*.65+grain*.35);
   float far=1.-smoothstep(4.,9.,tall),thick=.16+.62*wave,e=.75/max(tall*uRatio,.01);
   float engraved=mix(thick,smoothstep(thick+e,thick-e,abs(f-.5)*2.),smoothstep(2.,3.6,tall*uRatio))*(.30+.70*wave);
   float a=mix(ink*(.42+.80*wave),engraved*.62,far);
