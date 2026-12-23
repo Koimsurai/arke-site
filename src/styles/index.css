@@ -10,6 +10,14 @@
   --font-serif: "Instrument Serif", "Noto Serif TC", "Songti TC", serif;
 }
 
+/* Rows of a list, and windows that open: see arrival.ts. */
+@keyframes arrive {
+  from {
+    translate: 0 -7px;
+    opacity: 0;
+  }
+}
+
 @layer base {
   html {
     background: var(--color-night);

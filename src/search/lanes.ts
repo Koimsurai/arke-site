@@ -15,7 +15,7 @@ export const PIECE = 8;
 /** Between two names. */
 const GAP = 56;
 /** If a search found that many, at least this part of the names of a kind are ones it found: up close, and beyond. */
-const SHOWN = [0.65, 0.3];
+const SHOWN = [0.5, 0.3];
 
 export interface Cell {
   lane: number;

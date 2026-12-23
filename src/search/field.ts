@@ -40,7 +40,7 @@ export class Field {
   private readonly far: [Target, Target];
   private readonly lanes: Lanes;
   private readonly speeds: number[];
-  /** For each piece of a lane: found by the query before, and by this one. */
+  /** For each piece of a lane: its light when this query came, and whether this one found it. */
   private readonly found = new Uint8Array(PIECES * LANES * 2);
   /** The same for whole lanes: how much of each is lit. */
   private readonly share = new Float32Array(LANES * 2);
@@ -48,10 +48,11 @@ export class Field {
   private reach = 0;
   readonly sharpness: Sharpness;
 
-  /** Writing all the names takes a while, so it calls `pause` in between. */
+  /** Many of the names will be of the files in `first`. Writing them all takes a while, so it calls `pause` in between. */
   static async create(
     canvas: HTMLCanvasElement,
     computer: Computer,
+    first: Uint32Array,
     random: Random,
     font: string,
     pause: () => Promise<void>,
@@ -62,6 +63,7 @@ export class Field {
     const pen = document.createElement('canvas').getContext('2d', { alpha: false, willReadFrequently: true });
     if (!pen) return null;
     const field = new Field(canvas, gl, computer, random, pen, font);
+    field.lanes.show(first, () => true);
     for (let lane = 0; lane < LANES; lane++) {
       if (lane % LANES_EACH === 0) {
         // oxlint-disable-next-line no-await-in-loop -- one after the other is the point
@@ -143,8 +145,8 @@ export class Field {
     gl.bufferData(gl.ARRAY_BUFFER, twice, gl.STATIC_DRAW);
   }
 
-  /** Lights the names of these files instead of the ones before. */
-  show(files: Uint32Array, travel: number) {
+  /** Lights the names of these files instead of the ones before, whose light had come as far as `change`. */
+  show(files: Uint32Array, travel: number, change: number) {
     const { gl, found, share, lanes, shape } = this;
     const starts = this.starts(travel);
     const changed = lanes.show(files, ({ lane, x }) => {
@@ -154,7 +156,7 @@ export class Field {
     });
     for (const pairs of [found, share]) {
       for (let i = 0; i < pairs.length; i += 2) {
-        pairs[i] = pairs[i + 1];
+        pairs[i] += (pairs[i + 1] - pairs[i]) * change;
         pairs[i + 1] = 0;
       }
     }
