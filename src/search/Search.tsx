@@ -29,8 +29,6 @@ export function Search() {
   return (
     <section className="finder" ref={sectionRef}>
       <canvas aria-hidden="true" />
-      <ol className="years" aria-hidden="true" />
-      <i className="finder-dot" />
       <h2>{t('search.title')}</h2>
       <div className="finder-window">
         <div className="finder-bar">

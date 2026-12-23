@@ -47,7 +47,6 @@ test('results can be walked through and scrolled', async ({ page }) => {
   await page.keyboard.press('ArrowDown');
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('.found.selected')).toHaveAttribute('data-at', '1');
-  await expect(page.locator('.finder-dot')).toHaveClass(/on/);
   await page.locator('.found').nth(4).click();
   await page.keyboard.press('ArrowDown');
   await expect(page.locator('.found.selected')).toHaveAttribute('data-at', '5');

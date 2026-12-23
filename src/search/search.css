@@ -7,8 +7,7 @@
   flex-direction: column;
   align-items: center;
   min-height: max(100vh, 820px);
-  /* Room for the bow: as thick as in bowFor() in field.ts, with the years above it. */
-  padding: calc(clamp(70px, 9vw, 150px) + 74px) 24px 18px;
+  padding: 68px 24px 18px;
   overflow: hidden;
   color: rgb(var(--chalk));
 }
@@ -20,7 +19,7 @@
   height: 100%;
 }
 
-.finder > :not(canvas, .years, .finder-dot) {
+.finder > :not(canvas) {
   position: relative;
 }
 
@@ -31,50 +30,15 @@
   text-align: center;
 }
 
-/* The years stand on the bow. */
-.years li {
-  position: absolute;
-  margin: -9px 0 0 -30px;
-  width: 60px;
-  color: rgba(var(--chalk), 0.5);
-  font: 500 13px / 18px var(--font-serif);
-  letter-spacing: 0.06em;
-  text-align: center;
-}
-
-.finder-dot {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 9px;
-  height: 9px;
-  margin: -4.5px 0 0 -4.5px;
-  border-radius: 50%;
-  background: var(--color-signal);
-  box-shadow:
-    0 0 0 3px rgba(11, 12, 14, 0.85),
-    0 0 18px 3px rgba(251, 146, 60, 0.55);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.finder-dot.on {
-  opacity: 1;
-}
-
-.flat :is(.years, .finder-dot) {
-  display: none;
-}
-
 .finder-window {
   width: min(780px, 100%);
   margin-top: 24px;
   overflow: hidden;
   border-radius: 12px;
-  background: #101113;
 }
 
 .flat .finder-window {
+  background: #101113;
   box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
 }
 
@@ -204,7 +168,7 @@
 
 .finder-list {
   position: relative;
-  height: round(down, clamp(270px, 39vh, 480px), 30px);
+  height: round(down, clamp(270px, 45vh, 540px), 30px);
   margin-top: 4px;
   outline: 0;
   overflow-y: auto;
@@ -341,6 +305,17 @@
 
 .finder :is(.examples button, .finder-bar button):focus-visible {
   outline: 2px solid var(--color-signal);
+}
+
+@media (max-width: 1259.98px) {
+  /* Too little room beside the window, so the bow passes above the title: see courseFor() in ribbon.ts. */
+  .finder:not(.flat) {
+    padding-top: 220px;
+  }
+
+  .finder-list {
+    height: round(down, clamp(270px, 34vh, 480px), 30px);
+  }
 }
 
 @media (max-width: 899.98px) {

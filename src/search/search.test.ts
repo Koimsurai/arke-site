@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vite-plus/test';
 import { names } from '@/home/names/zh-TW';
 import { seededRandom } from '@/home/random';
 import { Computer, COMPUTER_FILES } from './computer';
-import { alongBow, bowFor, pointOn } from './field';
 import { markWords } from './finder';
+import { LANE_LENGTH, LANES, LANES_EACH, Lanes, PIECE, type Cell } from './lanes';
 import { parseQuery, type Subject } from './query';
+import { courseFor, ribbonAlong } from './ribbon';
 
 const NOW = Date.UTC(2026, 11, 23, 15);
 const DAY = 864e5;
@@ -109,26 +110,60 @@ describe('the made-up computer', () => {
     expect(times).toEqual(times.toSorted((a, b) => b - a));
   });
 
-  it('is lined up by date, year after year', () => {
-    expect(computer.years.map(({ year }) => year)).toEqual([2026, 2025, 2024, 2023, 2022, 2021]);
-    expect(computer.years[0].from).toBe(0);
-    expect(computer.years.at(-1)?.to).toBe(1);
-    const [, { from, to }] = computer.years;
-    for (const file of found('dm:2025')) {
-      expect(computer.placeOf[file]).toBeGreaterThan(from);
-      expect(computer.placeOf[file]).toBeLessThan(to);
+  describe('and the names on the bow', () => {
+    const lanes = new Lanes(computer, seededRandom(1), (name) => name.length * 17);
+    const close = ({ x }: Cell) => x < 1200;
+
+    it('fill every lane from end to end, each in the lanes of its kind', () => {
+      const ends = new Map<number, number>();
+      for (const { lane, x, width, file } of lanes.cells) {
+        expect(x).toBe(ends.get(lane) ?? 0);
+        expect(x % PIECE).toBe(0);
+        expect(computer.kinds[file]).toBe(Math.floor(lane / LANES_EACH));
+        ends.set(lane, x + width);
+      }
+      expect(ends.size).toBe(LANES);
+      for (const end of ends.values()) expect(end).toBeGreaterThan(LANE_LENGTH * 0.95);
+      expect(Math.max(...ends.values())).toBeLessThanOrEqual(LANE_LENGTH);
+    });
+
+    it('light up only if they were found, and enough of them do', () => {
+      for (const query of ['禾光', '禾光*.pdf', 'type:image dm:7d', 'size:>100mb', '沒有這個檔案', '']) {
+        const files = new Set(found(query));
+        const changed = lanes.show(Uint32Array.from(files), close);
+        for (const { file, lit } of lanes.cells) expect(lit).toBe(files.has(file));
+        for (const { lane, width, file } of changed) {
+          expect(computer.kinds[file]).toBe(Math.floor(lane / LANES_EACH));
+          expect(computer.names[file].length * 17).toBeLessThan(width);
+        }
+      }
+      lanes.show(found('禾光*.pdf'), close);
+      const red = lanes.cells.filter((cell) => cell.lane < LANES_EACH && close(cell));
+      expect(red.filter(({ lit }) => lit).length).toBeGreaterThan(red.length / 2);
+    });
+  });
+});
+
+describe('the course of the bow', () => {
+  it('passes the visitor on the left and stays clear of the title', () => {
+    for (const [width, height] of [
+      [1280, 820],
+      [1440, 900],
+      [2560, 1440],
+    ]) {
+      const window = { x: (width - 780) / 2, y: 131, width: 780, height: height * 0.56 };
+      const course = courseFor(width, height, window, 68);
+      expect(course.width(0)).toBeGreaterThan(course.width(width) * 6);
+      expect(course.middle(width / 2) - course.width(width / 2) / 2).toBeGreaterThan(110);
+      const { readable, points } = ribbonAlong(course, width, height);
+      expect(readable.from).toBeGreaterThan(0);
+      expect(readable.to).toBeGreaterThan(readable.from);
+      expect(points.every(Number.isFinite)).toBe(true);
     }
   });
 
-  it('puts the bow above the title and the newest files inside the screen', () => {
-    for (const width of [360, 1440, 2560]) {
-      const bow = bowFor(width, 230);
-      expect(pointOn(bow, 0.5, 0).y).toBeCloseTo(204);
-      expect(pointOn(bow, 0.5, 1).y).toBeGreaterThan(40);
-      expect(pointOn(bow, 1, 0).x).toBeGreaterThan(width);
-      const newest = pointOn(bow, alongBow(0), 0.5);
-      expect(newest.x).toBeGreaterThan(0);
-      expect(newest.x).toBeLessThan(width * 0.1);
-    }
+  it('passes above the title where there is no room beside the window', () => {
+    const course = courseFor(390, 844, { x: 12, y: 270, width: 366, height: 390 }, 220);
+    for (let x = 80; x <= 390; x += 10) expect(course.middle(x) + course.width(x) / 2).toBeLessThan(220);
   });
 });

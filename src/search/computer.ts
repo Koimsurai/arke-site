@@ -21,10 +21,6 @@ export class Computer {
   readonly kinds = new Uint8Array(COMPUTER_FILES);
   readonly times = new Float64Array(COMPUTER_FILES);
   readonly sizes = new Float64Array(COMPUTER_FILES);
-  /** Where each file is when all are lined up by date: 0 is the newest, 1 the oldest. */
-  readonly placeOf = new Float32Array(COMPUTER_FILES);
-  /** Where each year starts and ends in that line, the newest first. */
-  readonly years: { year: number; from: number; to: number }[] = [];
   private readonly lower: string[] = [];
   private readonly newestFirst: Uint32Array;
 
@@ -53,18 +49,6 @@ export class Computer {
     this.newestFirst = Uint32Array.from({ length: COMPUTER_FILES }, (_, i) => i).sort(
       (a, b) => this.times[b] - this.times[a],
     );
-    this.lineUp();
-  }
-
-  private lineUp() {
-    let from = 0;
-    const yearAt = (j: number) => new Date(this.times[this.newestFirst[j]]).getUTCFullYear();
-    for (let j = 0; j < COMPUTER_FILES; j++) {
-      this.placeOf[this.newestFirst[j]] = (j + 0.5) / COMPUTER_FILES;
-      if (j + 1 < COMPUTER_FILES && yearAt(j + 1) === yearAt(from)) continue;
-      this.years.push({ year: yearAt(from), from: from / COMPUTER_FILES, to: (j + 1) / COMPUTER_FILES });
-      from = j + 1;
-    }
   }
 
   /** The files a query finds. Names that start with the first word come first, then the newest. */

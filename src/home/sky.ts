@@ -1,17 +1,9 @@
+import { Blur } from './blur';
 import type { Geometry } from './geometry';
 import { Program, Target, attribute, glOf, type GL } from './gl';
 import { FILE_COUNT, type Library } from './library';
 import { nudge, type Random } from './random';
-import {
-  BLUR,
-  BLUR_UNIFORMS,
-  BOW_FRAGMENT,
-  BOW_UNIFORMS,
-  BOW_VERTEX,
-  FULLSCREEN,
-  SCENE,
-  SCENE_UNIFORMS,
-} from './shaders';
+import { BOW_FRAGMENT, BOW_UNIFORMS, BOW_VERTEX, FULLSCREEN, SCENE, SCENE_UNIFORMS } from './shaders';
 
 /** What a file in the bow is doing; read by the vertex shader. */
 const IN_SKY = 0;
@@ -57,7 +49,7 @@ export class Sky {
 
   private readonly bow: Program<(typeof BOW_UNIFORMS)[number]>;
   private readonly scene: Program<(typeof SCENE_UNIFORMS)[number]>;
-  private readonly blur: Program<(typeof BLUR_UNIFORMS)[number]>;
+  private readonly blur: Blur;
   private readonly sharp: Target;
   private readonly near: [Target, Target];
   private readonly far: [Target, Target];
@@ -98,7 +90,7 @@ export class Sky {
   ) {
     this.bow = new Program(gl, BOW_VERTEX, BOW_FRAGMENT, BOW_UNIFORMS);
     this.scene = new Program(gl, FULLSCREEN, SCENE, SCENE_UNIFORMS);
-    this.blur = new Program(gl, FULLSCREEN, BLUR, BLUR_UNIFORMS);
+    this.blur = new Blur(gl);
     this.sharp = new Target(gl);
     this.near = [new Target(gl), new Target(gl)];
     this.far = [new Target(gl), new Target(gl)];
@@ -191,10 +183,10 @@ export class Sky {
     const glow = this.glow(now);
     if (!this.reduced) this.spin += step * (0.02 + 0.5 * glow);
     this.drawBow(g, now, step, time, intro, glow);
-    this.soften(this.sharp, this.near[0], 0.7, 0);
-    this.soften(this.near[0], this.near[1], 0, 1);
-    this.soften(this.near[1], this.far[0], 1, 0);
-    this.soften(this.far[0], this.far[1], 0, 1);
+    this.blur.draw(this.sharp, this.near[0], 0.7, 0);
+    this.blur.draw(this.near[0], this.near[1], 0, 1);
+    this.blur.draw(this.near[1], this.far[0], 1, 0);
+    this.blur.draw(this.far[0], this.far[1], 0, 1);
     this.drawScene(g, step, time, intro, glow);
     return this.lowerResolution(now, elapsed);
   }
@@ -251,18 +243,6 @@ export class Sky {
     gl.uniform1f(at.uDawn, this.dawn.step(step, 2.6));
     gl.uniform1f(at.uGlass, this.glass.value);
     gl.uniform1f(at.uGain, 1 + 0.5 * glow + 0.6 * this.rimLight.step(step, 0.2));
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
-  }
-
-  private soften(from: Target, to: Target, x: number, y: number) {
-    const { gl } = this;
-    this.blur.use();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, to.buffer);
-    gl.viewport(0, 0, to.width, to.height);
-    from.bindTo(0);
-    gl.uniform1i(this.blur.at.uFrom, 0);
-    gl.uniform2f(this.blur.at.uTo, to.width, to.height);
-    gl.uniform2f(this.blur.at.uStep, x / to.width, y / to.height);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

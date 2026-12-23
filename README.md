@@ -33,8 +33,9 @@ pnpm dev                              # http://localhost:13998
   measured: `pour.ts` runs the windows and `stream.ts` draws the files on their way. The numbers are in `tasks.ts`; they
   come from Arke's `docs/benchmarks.md`.
 - `src/search`: the third screen, a made-up computer (`computer.ts`) that is searched on every key. `query.ts` reads the
-  search syntax, `finder.ts` keeps the list and the picture together, and `field.ts` draws the bow of the first screen
-  again, dark but for the files that were found.
+  search syntax and `finder.ts` keeps the list and the picture together. The picture is the bow seen from right beside
+  it, made of file names that stream past: `ribbon.ts` is its course through space, `lanes.ts` picks the names and
+  lights the ones that were found, and `field.ts` draws it.
 - `src/locales`: every text on the page.
 - `src/assets/arke`: icons that belong to Arke.
 

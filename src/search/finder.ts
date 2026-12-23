@@ -7,16 +7,16 @@ import { names } from '@/home/names/zh-TW';
 import { seededRandom } from '@/home/random';
 import { seconds } from '@/home/sky';
 import { Computer, COMPUTER_FILES } from './computer';
-import { alongBow, bowFor, Field, pointOn, type Bow } from './field';
+import { Field } from './field';
 import { parseQuery } from './query';
+import { courseFor, ribbonAlong } from './ribbon';
 
 const ROW = 30;
-/** Seconds a new result takes to light up from one end of the bow to the other. */
+/** Seconds a new result takes to light up from the near end of the bow to the far one. */
 const LIGHT_UP = 0.7;
-/** Pixels between the bow and the years above it. */
-const YEAR_GAP = 15;
-/** Half the width of a year. */
-const YEAR_ROOM = 22;
+/** How many lanes the names come closer in a second, and how much faster right after a key. */
+const FLOW = 1.5;
+const RUSH = 7;
 
 export interface FinderTexts {
   /** Shown before anything was typed. */
@@ -42,19 +42,18 @@ export function markWords(name: string, words: readonly string[]): string {
   return html;
 }
 
-/** Searches the made-up computer on every key and keeps the list and the bow above it together. */
+/** Searches the made-up computer on every key and keeps the list and the bow behind it together. */
 export class Finder {
   private computer: Computer | null = null;
   private field: Field | null = null;
-  private bow: Bow | null = null;
   private words: string[] = [];
   private asked = false;
   private results: Uint32Array = new Uint32Array(0);
   private selected = -1;
-  private hovered = -1;
   private changedAt = -Infinity;
   private askedLight = 0;
   private drawnAt = 0;
+  private travel = 0;
   private window: Rect = { x: 0, y: 0, width: 0, height: 0 };
   private frame = 0;
   private visible = false;
@@ -65,8 +64,6 @@ export class Finder {
   private readonly list: HTMLElement;
   private readonly rows: HTMLElement;
   private readonly status: HTMLElement;
-  private readonly years: HTMLElement;
-  private readonly dot: HTMLElement;
   private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(
@@ -76,13 +73,11 @@ export class Finder {
     signal: AbortSignal,
   ) {
     this.input = find<HTMLInputElement>(section, 'input');
-    [this.panel, this.list, this.rows, this.status, this.years, this.dot] = [
+    [this.panel, this.list, this.rows, this.status] = [
       '.finder-window',
       '.finder-list',
       '.finder-rows',
       '.finder-status',
-      '.years',
-      '.finder-dot',
     ].map((selector) => find(section, selector));
 
     const listen = listenUntil(signal);
@@ -100,8 +95,6 @@ export class Finder {
     listen(this.rows, 'click', (e) => {
       if (rowAt(e) >= 0) this.select(rowAt(e));
     });
-    listen(this.rows, 'pointerover', (e) => this.hover(rowAt(e)));
-    listen(this.rows, 'pointerleave', () => this.hover(-1));
     listen(window, 'resize', () => this.layout());
 
     // Making the computer takes a moment, so it happens while the visitor is still a screen away.
@@ -138,7 +131,8 @@ export class Finder {
     // The generated dates are read as UTC, so shift the clock to show the visitor's own time.
     const now = Date.now() - new Date().getTimezoneOffset() * 60_000;
     this.computer = new Computer(random, names, now);
-    this.field = Field.create(find<HTMLCanvasElement>(this.section, 'canvas'), this.computer, random);
+    const { fontFamily } = getComputedStyle(this.section);
+    this.field = Field.create(find<HTMLCanvasElement>(this.section, 'canvas'), this.computer, random, fontFamily);
     this.section.classList.toggle('flat', !this.field);
     this.layout();
     // Someone may have typed before the computer was there.
@@ -175,9 +169,9 @@ export class Finder {
     this.words = query.words;
     this.asked = !query.empty;
     this.results = this.computer.find(query);
-    this.selected = this.hovered = -1;
+    this.selected = -1;
     this.changedAt = seconds();
-    this.field?.show(this.results);
+    this.field?.show(this.results, this.travel);
     this.section.classList.toggle('asked', this.asked);
     this.section.classList.toggle('no-match', this.asked && !this.results.length);
     this.status.textContent = this.asked
@@ -186,7 +180,6 @@ export class Finder {
     this.rows.style.height = `${this.results.length * ROW}px`;
     this.list.scrollTop = 0;
     this.renderRows();
-    this.placeDot();
   }
 
   private key(e: KeyboardEvent) {
@@ -207,20 +200,6 @@ export class Finder {
     if (at * ROW < scrollTop) this.list.scrollTop = at * ROW;
     if ((at + 1) * ROW > scrollTop + clientHeight) this.list.scrollTop = (at + 1) * ROW - clientHeight;
     this.renderRows();
-    this.placeDot();
-  }
-
-  private hover(at: number) {
-    this.hovered = at;
-    this.placeDot();
-  }
-
-  /** The orange dot shows which file of the bow the row stands for, as on the first screen. */
-  private placeDot() {
-    const at = this.hovered >= 0 ? this.hovered : this.selected;
-    const spot = at >= 0 && this.bow ? this.field?.spot(this.results[at], this.bow) : undefined;
-    this.dot.classList.toggle('on', !!spot);
-    if (spot) this.dot.style.translate = `${spot.x}px ${spot.y}px`;
   }
 
   private renderRows() {
@@ -247,20 +226,10 @@ export class Finder {
       width: panel.width,
       height: panel.height,
     };
-    const bow = bowFor(outer.width, find(this.section, 'h2').getBoundingClientRect().top - outer.top);
-    this.bow = bow;
-    this.field?.resize(outer.width, outer.height);
-    this.years.innerHTML = (this.computer?.years ?? [])
-      .map(({ year, from, to }) => {
-        const [start, end] = [alongBow(from), alongBow(to)];
-        const { x, y, angle } = pointOn(bow, (start + end) / 2, 1 + YEAR_GAP / bow.thickness);
-        // Not where the piece of the bow is too short or the edge of the screen would cut the number.
-        if (end - start < 0.08 || x < YEAR_ROOM || x > outer.width - YEAR_ROOM) return '';
-        return `<li style="left:${x.toFixed(1)}px;top:${y.toFixed(1)}px;rotate:${angle.toFixed(4)}rad">${year}</li>`;
-      })
-      .join('');
+    const title = find(this.section, 'h2').getBoundingClientRect().top - outer.top;
+    const course = courseFor(outer.width, outer.height, this.window, title);
+    this.field?.resize(outer.width, outer.height, ribbonAlong(course, outer.width, outer.height));
     this.renderRows();
-    this.placeDot();
   }
 
   private schedule() {
@@ -269,7 +238,7 @@ export class Finder {
 
   private draw() {
     this.frame = 0;
-    if (!this.field || !this.bow || !this.visible) return;
+    if (!this.field || !this.visible) return;
     const now = seconds();
     const elapsed = Math.min(0.1, now - this.drawnAt);
     this.drawnAt = now;
@@ -277,7 +246,8 @@ export class Finder {
     this.askedLight = this.reduced ? goal : this.askedLight + (goal - this.askedLight) * (1 - Math.exp(-elapsed * 7));
     const change = this.reduced ? 1 : Math.min(1, (now - this.changedAt) / LIGHT_UP);
     const time = this.reduced ? 0 : now;
-    this.field.draw(this.bow, this.window, this.askedLight, change, time);
+    if (!this.reduced) this.travel += elapsed * FLOW * (1 + RUSH * Math.exp((this.changedAt - now) * 3.2));
+    this.field.draw(this.window, { time, travel: this.travel, asked: this.askedLight, change });
     if (!this.reduced) this.schedule();
   }
 }
