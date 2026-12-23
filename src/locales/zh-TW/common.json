@@ -29,10 +29,7 @@
       "recycleFolder": "把裝了 {{total}} 個檔案的資料夾丟進資源回收筒",
       "recycleFiles": "把 {{total}} 個檔案一個個丟進資源回收筒"
     },
-    "note": "照實測的秒數播放，每一筆刻線是一個檔案。Windows 11、Arke 0.14，只開 Microsoft Defender。",
-    "how": "怎麼量的"
-  },
-  "pour": {
+    "parent": "專案",
     "source": "原始碼",
     "target": "新增資料夾",
     "paste": "貼上",
@@ -51,7 +48,8 @@
       "recycleFolder": "正在從 {{from}} 回收 {{total}} 個項目",
       "recycleFiles": "正在從 {{from}} 回收 {{total}} 個項目"
     },
-    "note": "照實測的秒數播放，一點光是一個檔案。Windows 11、Arke 0.14，只開 Microsoft Defender。"
+    "note": "照實測的秒數播放，一點光是一個檔案。Windows 11、Arke 0.14，只開 Microsoft Defender。",
+    "how": "怎麼量的"
   },
   "site": {
     "folder": "首頁",

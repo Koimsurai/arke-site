@@ -1,15 +1,15 @@
 .speed {
   --grey: 205, 208, 213;
   --chalk: 236, 234, 226;
-  /* One moon; everything else is placed around it. */
-  --moon: min(21vw, 31vh, 420px);
+  --pane: min(37vw, 620px);
+  --list: clamp(182px, 22.5vh, 340px);
 
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: max(100vh, 780px);
-  padding: 6vh 24px 26px;
+  min-height: max(100vh, 820px);
+  padding: clamp(112px, 15vh, 190px) 24px 18px;
   overflow: hidden;
   color: rgb(var(--chalk));
 }
@@ -26,76 +26,75 @@
 }
 
 .speed h2 {
+  width: fit-content;
   color: var(--color-paper);
-  font: 500 34px / 1.3 var(--font-serif);
+  font: 500 30px / 1.3 var(--font-serif);
   letter-spacing: 0.03em;
   text-align: center;
 }
 
-.racers {
-  display: flex;
-  justify-content: center;
-  gap: calc(var(--moon) * 0.95);
-  margin-top: 6.5vh;
-}
-
-.racer {
-  width: var(--moon);
-  text-align: center;
-}
-
-.racer .disc {
-  height: var(--moon);
-}
-
-/* Without WebGL the moons are plain discs that fill up. */
-.flat .disc {
-  border: 1px solid rgba(var(--chalk), 0.35);
-  border-radius: 50%;
-  background: linear-gradient(to left, rgba(var(--chalk), 0.72) var(--lit, 0%), transparent 0);
-}
-
-.racer h3 {
-  margin-top: 30px;
-  color: rgba(var(--chalk), 0.8);
-  font: 500 17px / 1.4 var(--font-serif);
+/* The same button as on the first screen: a line that opens around its text. */
+.go {
+  display: grid;
+  width: 236px;
+  height: 44px;
+  margin-top: 12px;
+  place-items: center;
+  z-index: 2;
+  outline: 0;
+  color: #121214;
+  font: 500 17px / 1 var(--font-serif);
   letter-spacing: 0.05em;
 }
 
-.racer .clock {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 8px;
-  color: rgba(var(--chalk), 0.62);
-  font: 400 60px / 1.15 var(--font-serif);
-  transition: color 0.4s;
+.go > * {
+  grid-area: 1 / 1;
 }
 
-.racer.done .clock {
-  color: var(--color-paper);
+.go .rim {
+  fill: none;
+  stroke: rgba(var(--chalk), 0.42);
 }
 
-.racer .time {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+.go .fill {
+  fill: var(--color-paper);
 }
 
-.racer .clock small {
-  font-size: 17px;
+.go .engraved {
+  fill: none;
+  stroke: rgba(18, 18, 20, 0.42);
+  stroke-width: 0.9;
 }
 
-.racer .count {
-  color: rgba(var(--chalk), 0.55);
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
+.go:hover .rim {
+  stroke: #f6f4ee;
 }
 
-/* The same rows as the list in the window. */
+.go:hover .fill {
+  fill: #fff;
+}
+
+.go:active .fill {
+  fill: #cfccc3;
+}
+
+.go:focus-visible .rim {
+  stroke: var(--color-signal);
+  stroke-width: 2;
+}
+
+.go kbd {
+  margin-left: 9px;
+  font: 500 13px / 1 var(--font-serif);
+  letter-spacing: 0.02em;
+  opacity: 0.7;
+}
+
+/* The same rows as the list in the window on the first screen. */
 .tasks {
   width: min(720px, 100%);
   margin-top: auto;
-  padding-top: 28px;
+  padding-top: 20px;
 }
 
 .task {
@@ -122,7 +121,6 @@
 }
 
 .task.head {
-  height: 30px;
   margin-bottom: 4px;
   border-bottom: 1px solid rgba(var(--grey), 0.085);
   border-radius: 0;
@@ -147,7 +145,7 @@ button.task[aria-pressed="true"] {
 }
 
 .speed .note {
-  margin-top: 16px;
+  margin-top: 12px;
   color: rgba(var(--grey), 0.5);
   font-size: 12.5px;
   text-align: center;
@@ -164,33 +162,279 @@ button.task[aria-pressed="true"] {
   color: #fff;
 }
 
+.panes {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 5vw, 88px);
+  margin-top: -34px;
+}
+
+.pane {
+  position: relative;
+  width: var(--pane);
+}
+
+/* The clocks stand at the outer corners, clear of the falling files. */
+.pane .score {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: fit-content;
+  margin-bottom: 12px;
+}
+
+.pane + .pane .score {
+  align-items: flex-end;
+  margin-left: auto;
+}
+
+.pane h3 {
+  color: rgba(var(--chalk), 0.8);
+  font: 500 17px / 1.3 var(--font-serif);
+  letter-spacing: 0.05em;
+}
+
+.pane .clock {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  color: rgba(var(--chalk), 0.62);
+  font: 400 54px / 1.08 var(--font-serif);
+  transition: color 0.4s;
+}
+
+.pane.done .clock {
+  color: var(--color-paper);
+}
+
+.pane .clock small {
+  font-size: 16px;
+}
+
+.pane .count {
+  color: rgba(var(--chalk), 0.55);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The glass and its edge are drawn on the canvas. */
+.frame {
+  overflow: hidden;
+  border-radius: 10px;
+  user-select: none;
+}
+
+.flat .frame {
+  background: #101113;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+}
+
+.speed .bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 12px;
+  color: rgba(var(--grey), 0.6);
+  font-size: 13px;
+}
+
+.speed .bar img {
+  width: 16px;
+  height: 16px;
+}
+
+.speed .bar b {
+  color: #e6e8eb;
+  font-weight: 600;
+}
+
+.speed .bar i {
+  flex: 1;
+}
+
+.speed .bar svg {
+  width: 14px;
+  height: 14px;
+}
+
+.speed .bar i ~ svg,
+.speed .bar i ~ span svg {
+  margin-left: 12px;
+}
+
+.heads,
+.poured {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+
+.heads {
+  height: 28px;
+  border-bottom: 1px solid rgba(var(--grey), 0.09);
+  color: rgba(var(--grey), 0.56);
+  font-size: 12px;
+}
+
+.heads :first-child,
+.poured :nth-child(2) {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.speed .list {
+  position: relative;
+  height: var(--list);
+  margin: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--grey), 0.34) transparent;
+}
+
+.speed .list p {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+  color: rgba(var(--grey), 0.5);
+  font-size: 13px;
+}
+
+.empty .list p {
+  display: grid;
+}
+
+.rows {
+  position: relative;
+}
+
+.poured {
+  position: absolute;
+  right: 4px;
+  left: 4px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 5px;
+  color: #eceef1;
+  text-shadow:
+    0 0 3px #000,
+    0 0 6px #000;
+}
+
+.poured :last-child {
+  color: rgba(var(--grey), 0.85);
+  font-variant-numeric: tabular-nums;
+}
+
+.poured svg {
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
+}
+
+.poured:hover {
+  background: rgba(0, 0, 0, 0.38);
+}
+
+.poured.selected {
+  background: rgba(150, 76, 22, 0.72);
+}
+
+[data-racer="explorer"] .poured.selected {
+  background: rgba(70, 74, 80, 0.86);
+}
+
+.foot {
+  height: 28px;
+  padding: 0 14px;
+  color: rgba(var(--grey), 0.56);
+  font-size: 12px;
+  line-height: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* File Explorer's progress window, with the words Windows uses. */
+.dialog {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  z-index: 3;
+  width: min(372px, calc(100% - 24px));
+  transform: translateX(-50%);
+  border-radius: 8px;
+  background: #202022;
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.2),
+    0 18px 50px rgba(0, 0, 0, 0.75);
+  color: #f2f2f2;
+  font-size: 12.5px;
+}
+
+.dialog p {
+  padding: 0 18px;
+}
+
+.dialog .bar {
+  height: 34px;
+  padding: 0 6px 0 14px;
+  color: #dcdcdc;
+  font-size: 12px;
+}
+
+.dialog .close {
+  display: grid;
+  width: 30px;
+  height: 26px;
+  place-items: center;
+  border-radius: 5px;
+}
+
+.speed .dialog .close svg {
+  margin: 0;
+}
+
+.dialog .close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+.dialog .big {
+  padding-top: 3px;
+  font-size: 17px;
+}
+
+.dialog .progress {
+  height: 20px;
+  margin: 10px 18px 9px;
+  border: 1px solid #4a4a4d;
+  background: linear-gradient(#0fa343, #0b8a38) 0 0 / var(--done, 0%) 100% no-repeat #2c2c2f;
+}
+
+.dialog .more {
+  padding-bottom: 12px;
+  color: #b4b4b6;
+  font-size: 12px;
+}
+
+.dialog.following {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  left: auto;
+  z-index: 50;
+  transform: none;
+  width: min(340px, calc(100vw - 24px));
+}
+
 @media (max-width: 899.98px) {
   .speed {
-    --moon: 34vw;
+    --pane: calc(50vw - 16px);
+    --list: 208px;
 
-    padding: 72px 12px 28px;
-  }
-
-  .speed h2 {
-    font-size: 23px;
-  }
-
-  .racers {
-    gap: 15vw;
-    margin-top: 56px;
-  }
-
-  .racer h3 {
-    margin-top: 24px;
-    font-size: 15px;
-  }
-
-  .racer .clock {
-    font-size: 44px;
-  }
-
-  .racer .count {
-    white-space: nowrap;
+    padding: 96px 12px 18px;
   }
 
   .task {
@@ -198,5 +442,42 @@ button.task[aria-pressed="true"] {
     column-gap: 6px;
     height: 38px;
     padding: 0 10px;
+  }
+
+  .speed h2 {
+    font-size: 21px;
+  }
+
+  .panes {
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .pane .clock {
+    font-size: 40px;
+  }
+
+  .heads :last-child,
+  .poured :last-child,
+  .speed .frame .bar i ~ span,
+  .speed .frame .bar i ~ svg {
+    display: none;
+  }
+
+  .dialog:not(.following) {
+    font-size: 11px;
+  }
+
+  .dialog:not(.following) p {
+    padding: 0 12px;
+  }
+
+  .dialog:not(.following) .more {
+    display: none;
+  }
+
+  .dialog:not(.following) .progress {
+    height: 14px;
+    margin: 8px 12px 12px;
   }
 }

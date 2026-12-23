@@ -1,17 +1,26 @@
 import { find, listenUntil } from '@/home/dom';
 import { formatCount, formatSize } from '@/home/format';
 import type { Rect } from '@/home/geometry';
-import { kindIcon } from '@/home/icons';
+import { folderIcon, kindIcon } from '@/home/icons';
 import { seededRandom } from '@/home/random';
 import { seconds } from '@/home/sky';
-import { RACERS, TASKS, type Task } from '@/speed/tasks';
-import { makeFiles, shuffledTurns, visibleFiles, type PouredFile } from './files';
+import { makeFiles, NEIGHBOURS, shuffledTurns, visibleFiles, type PouredFile } from './files';
 import { FLIGHT, Stream, type Pane } from './stream';
+import { RACERS, TASKS, type Task } from './tasks';
 
 /** What the parts that React draws need to know. */
 export type Phase = 'ready' | 'running' | 'done';
 
 const ROW = 26;
+
+/** Stands for the folder in the list when a task deletes one; the numbers from 0 on are files. */
+const FOLDER = -1;
+
+/** The texts that change while a task runs. */
+export interface PourTexts {
+  items: (count: string) => string;
+  folder: string;
+}
 
 interface Side {
   root: HTMLElement;
@@ -43,7 +52,7 @@ export class Pour {
 
   constructor(
     private readonly section: HTMLElement,
-    private readonly unit: (count: string) => string,
+    private readonly texts: PourTexts,
     private readonly onPhase: (phase: Phase) => void,
     signal: AbortSignal,
   ) {
@@ -114,7 +123,7 @@ export class Pour {
   reset() {
     this.startedAt = null;
     for (const side of this.sides) {
-      side.selected = null;
+      side.selected = this.task.asFolder ? FOLDER : null;
       side.list.scrollTop = 0;
     }
     this.onPhase('ready');
@@ -149,7 +158,7 @@ export class Pour {
   }
 
   /** What the falling files pass behind. */
-  private texts(): Rect[] {
+  private textRects(): Rect[] {
     return [find(this.section, 'h2'), ...this.sides.map(({ root }) => find(root, '.score'))].map((e) => this.rectOf(e));
   }
 
@@ -165,7 +174,7 @@ export class Pour {
     this.sides.forEach((side, i) => this.showSide(side, Math.min(1, elapsed / task[RACERS[i]]), task[RACERS[i]]));
     this.showDialog(elapsed);
     if (this.visible > 0) {
-      this.stream?.draw(task, this.panes(), this.texts(), Math.min(elapsed, 1e4), seconds() % 1000);
+      this.stream?.draw(task, this.panes(), this.textRects(), Math.min(elapsed, 1e4), seconds() % 1000);
     }
     if (startedAt === null) return;
     if (elapsed < Math.max(task.arke, task.explorer) + FLIGHT + 3) this.schedule();
@@ -175,25 +184,33 @@ export class Pour {
   private showSide(side: Side, done: number, duration: number) {
     const { task, files, turns } = this;
     const handled = Math.floor(task.files * done);
-    const there = task.removes ? task.files - handled : handled;
+    let there = task.removes ? task.files - handled : handled;
+    // A folder stays in the list until everything in it is gone.
+    if (task.asFolder) there = NEIGHBOURS.length + (done < 1 ? 1 : 0);
     side.time.textContent = (done * duration).toFixed(1);
     side.count.textContent = formatCount(handled);
-    side.status.textContent = this.unit(formatCount(there));
+    side.status.textContent = this.texts.items(formatCount(there));
     side.root.classList.toggle('done', done === 1);
     side.root.classList.toggle('empty', there === 0);
     side.rows.style.height = `${there * ROW}px`;
 
     const top = Math.floor(side.list.scrollTop / ROW);
     const isThere = (turn: number) => (task.removes ? turn >= handled : turn < handled);
-    const shown = visibleFiles(turns, isThere, top, Math.ceil(side.list.clientHeight / ROW) + 1);
+    // Without its style the list is as long as all its files; never write more rows than the view can show.
+    const height = Math.min(side.list.clientHeight, window.innerHeight);
+    const shown = task.asFolder
+      ? [...(done < 1 ? [FOLDER] : []), ...NEIGHBOURS.keys()]
+      : visibleFiles(turns, isThere, top, Math.ceil(height / ROW) + 1);
     const key = `${top}|${side.selected}|${shown.join()}`;
     if (key === side.shown) return;
     side.shown = key;
     side.rows.innerHTML = shown
       .map((id, i) => {
-        const { name, kind, size } = files[id];
         const selected = id === side.selected ? ' selected' : '';
-        return `<div class="poured${selected}" data-file="${id}" style="top:${(top + i) * ROW}px">${kindIcon(kind)}<span>${name}</span><span>${formatSize(size)}</span></div>`;
+        const row = `<div class="poured${selected}" data-file="${id}" style="top:${(top + i) * ROW}px">`;
+        if (id === FOLDER) return `${row}${folderIcon}<span>${this.texts.folder}</span><span></span></div>`;
+        const { name, kind, size } = (task.asFolder ? NEIGHBOURS : files)[id];
+        return `${row}${kindIcon(kind)}<span>${name}</span><span>${formatSize(size)}</span></div>`;
       })
       .join('');
   }

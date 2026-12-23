@@ -1,44 +1,101 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+
+const show = (page: Page, selector: string) =>
+  page.locator(selector).evaluate((section) => section.scrollIntoView({ block: 'start' }));
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/moons');
+  await page.goto('/');
   await expect(page.locator('#status')).toHaveText(/^7 /);
 });
 
-test('the race starts once it is in view and runs at its real speed', async ({ page }) => {
+test('pasting starts by itself, runs at its real speed and leaves a list that works', async ({ page }) => {
   const arke = page.locator('[data-racer=arke]');
-  const explorer = page.locator('[data-racer=explorer]');
-  await expect(arke.locator('.time')).toHaveText('0.0');
-  await page.locator('.speed').evaluate((section) => section.scrollIntoView());
+  const dialog = page.locator('.dialog');
+  await expect(arke.locator('.list')).toContainText('這個資料夾是空的');
+  await expect(dialog).toBeHidden();
+  await show(page, '.speed');
+  await expect(dialog).toBeVisible();
   const start = Date.now();
   await expect(arke).toHaveClass(/done/);
   const took = (Date.now() - start) / 1000;
   expect(took).toBeGreaterThan(6);
-  expect(took).toBeLessThan(10);
+  expect(took).toBeLessThan(9);
   await expect(arke.locator('.time')).toHaveText('7.1');
-  await expect(arke.locator('.files')).toHaveText('20,034');
-  await expect(explorer).not.toHaveClass(/done/);
+  await expect(arke.locator('.foot')).toHaveText('20,034 個項目');
+
+  // Arke is finished and can be used while File Explorer is still busy.
+  await expect(dialog).toContainText(/1\d% 已完成/);
+  const list = arke.locator('.list');
+  const first = await list.locator('.poured').first().textContent();
+  await list.evaluate((element) => element.scrollTo(0, 26 * 5000));
+  await expect(list.locator('.poured').first()).not.toHaveText(first ?? '');
+  await list.locator('.poured').nth(2).click();
+  await expect(list.locator('.selected')).toHaveCount(1);
 });
 
-test('picking a task in the list runs that one', async ({ page }) => {
-  await page.locator('button.task').nth(4).click();
-  await expect(page.locator('.speed h2')).toHaveText('把裝了 20,034 個檔案的資料夾丟進資源回收筒');
-  await expect(page.locator('[data-racer=explorer]')).toHaveClass(/done/);
-  await expect(page.locator('[data-racer=arke] .time')).toHaveText('0.1');
-  await expect(page.locator('[data-racer=explorer] .time')).toHaveText('1.5');
-});
-
-test('keys do not touch the first screen when it is out of sight', async ({ page }) => {
-  await page.locator('.speed').evaluate((section) => section.scrollIntoView());
-  await expect(page.locator('.speed')).toBeInViewport({ ratio: 0.99 });
-  await page.waitForTimeout(200);
+test('a task waits for its own keys', async ({ page }) => {
+  await show(page, '.speed');
+  await page.locator('button.task').nth(3).click();
+  await expect(page.locator('.go')).toContainText('Shift+Delete');
+  await expect(page.locator('[data-racer=arke] .selected')).toHaveText('原始碼');
+  await page.keyboard.press('Control+v');
   await page.keyboard.press('Delete');
+  await page.waitForTimeout(1200);
+  await expect(page.locator('[data-racer=arke] .time')).toHaveText('0.0');
+  await page.keyboard.press('Shift+Delete');
+  await expect(page.locator('[data-racer=arke]')).toHaveClass(/done/);
+  // Arke's folder is gone and what was beside it stays; File Explorer still has its folder.
+  await expect(page.locator('[data-racer=arke] .foot')).toHaveText('3 個項目');
+  await expect(page.locator('[data-racer=explorer] .foot')).toHaveText('4 個項目');
+  // None of these keys reached the first screen.
   await expect(page.locator('#status')).toHaveText(/^7 /);
+});
+
+test('the progress window follows to the corner and can be closed', async ({ page }) => {
+  const dialog = page.locator('.dialog');
+  await show(page, '.speed');
+  await expect(dialog).toBeVisible();
+  await show(page, '.hero');
+  await expect(dialog).toHaveClass(/following/);
+  await expect(dialog).toBeInViewport({ ratio: 1 });
+  await dialog.getByRole('button', { name: '關閉' }).click();
+  await expect(dialog).toBeHidden();
 });
 
 test('reduced motion shows the result at once', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.reload();
-  await expect(page.locator('[data-racer=arke] .time')).toHaveText('7.1');
+  await show(page, '.speed');
   await expect(page.locator('[data-racer=explorer] .time')).toHaveText('41.6');
+  await expect(page.locator('.dialog')).toBeHidden();
+});
+
+for (const [width, height, tallest] of [
+  [1440, 900, 900],
+  [390, 844, 1000],
+]) {
+  test(`the windows keep their size at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await show(page, '.speed');
+    await expect(page.locator('[data-racer=arke] .files')).toHaveText(/^[1-9]\d?,/);
+    const sizes = await page.evaluate(() => {
+      const box = (selector: string) => document.querySelector(selector)?.getBoundingClientRect();
+      const [section, arke, explorer] = ['.speed', '[data-racer=arke] .frame', '[data-racer=explorer] .frame'].map(box);
+      return {
+        section: section?.height ?? 0,
+        frames: [arke?.height, explorer?.height],
+        overflow: document.documentElement.scrollWidth - innerWidth,
+      };
+    });
+    expect(sizes.section).toBeLessThanOrEqual(tallest);
+    expect(sizes.frames[0]).toBeLessThan(340);
+    expect(sizes.frames[1]).toBe(sizes.frames[0]);
+    expect(sizes.overflow).toBeLessThanOrEqual(0);
+  });
+}
+
+test('a phone held sideways starts it too', async ({ page }) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await show(page, '.speed');
+  await expect(page.locator('[data-racer=arke] .time')).not.toHaveText('0.0');
 });

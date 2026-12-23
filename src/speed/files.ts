@@ -24,6 +24,13 @@ const ENDINGS: readonly (readonly [string, Kind, number])[] = [
   ['.svg', 'vector', 3000],
 ];
 
+/** What else is in the place of the folder that gets deleted. */
+export const NEIGHBOURS: readonly PouredFile[] = [
+  { name: 'budget.xlsx', kind: 'sheet', size: 18_400 },
+  { name: 'cover.jpg', kind: 'photo', size: 2_340_000 },
+  { name: 'notes.md', kind: 'text', size: 5200 },
+];
+
 /** The files in name order, the way both lists show them. */
 export function makeFiles(count: number, random: Random): PouredFile[] {
   const used = new Set<string>();

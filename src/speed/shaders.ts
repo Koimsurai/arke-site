@@ -1,72 +1,86 @@
 import { COMMON } from '@/home/shaders';
 
-export const SPACE_UNIFORMS = ['uSize', 'uRatio', 'uMoons', 'uLit', 'uTime'] as const;
+export const BACK_UNIFORMS = ['uSize', 'uRatio', 'uWindows', 'uFull', 'uFlow', 'uTime'] as const;
 
-/** The night around the two moons: a few stars, the dark side of each moon and the light around it. */
-export const SPACE = `#version 300 es
-precision highp float;uniform vec2 uSize,uLit;uniform float uRatio,uTime;uniform vec3 uMoons[2];out vec4 o;${COMMON}
+/** Black space, a few stars, and the light the files throw on the edges of the two windows. */
+export const BACK = `#version 300 es
+precision highp float;uniform vec2 uSize,uFull,uFlow;uniform float uRatio,uTime;uniform vec4 uWindows[2];out vec4 o;${COMMON}
 float star(vec2 p){vec2 g=p/40.,i=floor(g),f=fract(g);vec2 o=.2+.6*vec2(h1(i+3.1),h1(i+7.7))-f;return step(.72,h1(i))*exp(-dot(o,o)*1900.)*(.06+.94*pow(h1(i+1.3),5.));}
 void main(){vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio;
-  // The first screen ends in the black of the planet, so this one begins there.
-  float deep=smoothstep(0.,uSize.y*.2,p.y)*smoothstep(uSize.y*.72,uSize.y*.5,p.y);
   vec3 c=vec3(.00018,.00018,.00022);float open=1.;
-  for(int i=0;i<2;i++){vec2 d=(p-uMoons[i].xy)/uMoons[i].z;float r=length(d),lit=uLit[i],px=1./uMoons[i].z;
-    float side=mix(.5+.5*d.x/max(r,1e-3),1.,lit*lit);
-    if(r>1.){float h=r-1.;
-      c+=vec3(.105,.103,.097)*lit*side*exp(-h*8.)+vec3(.0125,.0125,.013)*lit*side*exp(-h*2.6);
-      // A full moon behind thin cloud has a corona: the colours of the bow, red outside.
-      float t=(h-.10)/.34;if(t>0.&&t<1.)c+=spec(1.-t)*pow(lit,6.)*.085*pow(sin(t*3.1416),1.4);
-    }
-    // The dark side is just visible, with the finest line around it.
-    c+=vec3(.0012,.0012,.0015)*smoothstep(1.+px,1.-px,r);
-    c+=vec3(.105,.103,.098)*smoothstep(px*1.1,0.,abs(r-1.))*(.35+.65*lit*side);
-    open*=smoothstep(1.,1.02,r);}
-  c+=vec3(.62,.61,.58)*star(p+vec2(13.,0.))*deep*open;
-  c=pow(c/(1.+c*.35),vec3(1./2.2));
-  o=vec4(c+(h1(gl_FragCoord.xy+fract(uTime)*61.)-.5)/255.,1);}`;
+  for(int i=0;i<2;i++){vec4 w=uWindows[i];vec2 h=w.zw*.5,m=w.xy+h,q=abs(p-m)-h+10.;float d=length(max(q,0.))+min(max(q.x,q.y),0.)-10.;
+    float x=clamp((p.x-w.x)/w.z,0.,1.),top=smoothstep(w.y+w.w*.7,w.y-20.,p.y);vec3 hue=spec(x);
+    // Falling files light the top edge; a full window glows all around.
+    float lit=uFlow[i]*top*exp(-pow((x-.5)/.30,2.))+uFull[i]*.55;
+    if(d>0.)c+=hue*lit*(.10*exp(-d*.055)+.05*exp(-d*.014));
+    c+=(vec3(.018)+hue*lit*.9)*smoothstep(1.1,.0,abs(d));
+    if(d<0.)c+=vec3(.0042,.0043,.0048)*smoothstep(0.,-1.,d);
+    open*=smoothstep(0.,2.,d);}
+  c+=vec3(.62,.61,.58)*star(p+vec2(13.,0.))*open*smoothstep(0.,uSize.y*.2,p.y)*smoothstep(uSize.y*.7,uSize.y*.45,p.y);
+  c=pow(c/(1.+c*.35),vec3(1./2.2));o=vec4(c+(h1(gl_FragCoord.xy+fract(uTime)*61.)-.5)/255.,1);}`;
 
-export const STROKE_UNIFORMS = [
+export const FILE_UNIFORMS = [
   'uSize',
   'uRatio',
-  'uMoon',
+  'uWindow',
+  'uTank',
   'uStroke',
+  'uSide',
+  'uSpread',
   'uElapsed',
   'uDuration',
   'uRemoves',
   'uFlight',
+  'uTime',
+  'uBloom',
+  'uLight',
+  'uTexts',
 ] as const;
 
-/** One stroke for each file. It circles the moon on a tilted ring before it lands, or after it leaves. */
-export const STROKE_VERTEX = `#version 300 es
-precision highp float;layout(location=0) in vec4 aPlace;layout(location=1) in vec2 aTurn;
-uniform vec2 uSize,uStroke;uniform vec3 uMoon;uniform float uRatio,uElapsed,uDuration,uRemoves,uFlight;
+/**
+ * One stroke for each file. All come down together as one band of the bow's colours, part above the title, and fall
+ * into their window, where they settle in layers behind the list. Deleting runs the same way backwards.
+ */
+export const FILE_VERTEX = `#version 300 es
+precision highp float;layout(location=0) in vec4 aFile;
+uniform vec4 uWindow,uTank;uniform vec2 uSize,uStroke;uniform float uRatio,uSide,uSpread,uElapsed,uDuration,uRemoves,uFlight,uTime,uBloom,uLight;uniform vec4 uTexts[3];
 out vec3 vColor;out vec2 vAt;${COMMON}
-const float TURN=6.28318;
-// Where the file is at t (0: far out, 1: landed), and whether that is behind the moon.
-vec3 way(float t){float k=aTurn.y,e=t*t*(3.-2.*t);
-  float r=mix(2.02+.10*sin(k*91.),1.16+.10*k,pow(e,.75)),a=k*TURN*.42+2.5+floor(fract(k*7.)*2.)*3.1416+e*TURN*(.62+.18*fract(k*13.));
-  vec2 q=vec2(cos(a),sin(a)*.21)*r;q=mat2(.951,-.309,.309,.951)*q;
-  float land=smoothstep(.70,1.,t);return vec3(mix(q,aPlace.xy,land),mix(sin(a),1.,step(.70,t)));}
-void main(){float turn=aTurn.x*uDuration,t;
-  if(uRemoves>.5)t=1.-clamp((uElapsed-turn)/uFlight,0.,1.);
-  else{float flight=max(.001,min(uFlight,turn));t=uElapsed<0.?0.:clamp((uElapsed-turn+flight)/flight,0.,1.);}
-  float there=step(1.,t),away=step(t,0.),flying=(1.-there)*(1.-away);
-  vec2 along=normalize(vec2(1.,aPlace.z)),at=aPlace.xy;vec2 size=uStroke*vec2(1.,.16+.92*aPlace.w);
-  vec3 bone=vec3(.93,.915,.87)*(.16+.84*aPlace.w);
-  vec3 col=bone*mix(.055,1.,there);
-  if(flying>.5){vec3 w=way(t),n=way(min(1.,t+.012));at=w.xy;vec2 v=n.xy-w.xy;along=length(v)>1e-5?normalize(v):along;
-    float hidden=step(w.z,0.)*step(length(at),1.);
-    vec3 hue=spec(.08+.84*aTurn.y);hue=pow(hue/max(hue.r,max(hue.g,hue.b)),vec3(.6));
-    float near=smoothstep(.62,1.,t);
-    size=mix(vec2(max(.016,uStroke.x*2.2),.0021),size,near);
-    col=mix(hue*(.34+.5*aTurn.y),bone,near)*smoothstep(0.,.14,t)*(1.-hidden);}
-  if(uRemoves>.5&&away>.5)col=bone*.055;
-  // Strokes thinner than a pixel get dimmer instead of flickering.
-  float px=1./(uMoon.z*uRatio),thin=min(1.,size.y/px);size.y=max(size.y,px);col*=thin;
+// Files dim as they pass behind the title and the clocks.
+float behindText(vec2 p){float open=1.;for(int i=0;i<3;i++){vec4 w=uTexts[i];vec2 q=max(vec2(0.),max(w.xy-p,p-w.xy-w.zw));open*=mix(.10,1.,smoothstep(2.,34.,length(q)));}return open;}
+// In the narrow windows on a phone the names have no room beside the falling files, so these step back there.
+float overList(vec2 p){return mix(1.,.38,smoothstep(uTank.y-12.,uTank.y+14.,p.y)*step(uTank.z,300.));}
+vec2 fall(float t){float u=aFile.x-.5,k=aFile.w,mid=uSize.x*.5,wx=uWindow.x+uWindow.z*.5;
+  // The band sways a little, strand by strand.
+  float lane=u+.05*(fract(k*37.)-.5)+.030*sin(t*9.+k*4.+uTime*.7+uSide)*(1.-t);
+  vec2 a=vec2(mid+lane*uSize.x*.085,-60.),b=vec2(mid+uSide*uSize.x*.045+lane*uSize.x*.080,uSize.y*.115),
+       c=vec2(wx-uSide*uWindow.z*.02+lane*uSpread*1.25,uSize.y*.03),d=vec2(wx+lane*uSpread,uTank.y);
+  float s=min(1.,t/.80);s=s*(.72+.28*s);float r=1.-s;
+  vec2 q=r*r*r*a+3.*r*r*s*b+3.*r*s*s*c+s*s*s*d;
+  // Inside, a file drops onto the pile and runs along its surface to its own place, like water finding its level.
+  vec2 home=uTank.xy+aFile.xy*uTank.zw;float e=clamp((t-.80)/.20,0.,1.);
+  return mix(q,vec2(mix(d.x,home.x,smoothstep(.30,1.,e)),mix(d.y,home.y,pow(min(1.,e/.55),1.4))),step(.80,t));}
+void main(){float turn=aFile.z*uDuration,t;
+  // Deleted files leave at their own pace, or the first ones would rise as one straight edge.
+  if(uRemoves>.5)t=1.-clamp((uElapsed-turn)/(uFlight*(.62+.76*fract(aFile.w*53.))),0.,1.);
+  else{float flight=max(.001,min(uFlight,turn));t=clamp((uElapsed-turn+flight)/flight,0.,1.);if(uElapsed<=0.)t=0.;}
+  float there=step(1.,t);vec2 at=fall(t),v=fall(min(1.,t+.01))-fall(max(0.,t-.01));
+  vec2 along=there>.5||length(v)<1e-4?vec2(1.,0.):normalize(v);
+  float grain=vn(vec2(aFile.x*7.+aFile.y*2.,aFile.y*13.))*.6+vn(vec2(aFile.x*40.,aFile.y*60.))*.4;
+  vec3 hue=spec(.04+.92*aFile.x);vec3 pure=pow(hue/max(hue.r,max(hue.g,hue.b)),vec3(.62));
+  // Settled files keep their colour but step back, so the list in front stays readable.
+  float fresh=uRemoves>.5?0.:exp(-max(0.,uElapsed-turn)*2.2);
+  vec3 rest=mix(pure,vec3(.8),.10)*(.05+.21*smoothstep(.25,.75,grain)+.30*fresh);
+  vec3 moving=mix(pure,vec3(.92,.90,.86),.16)*(.20+.62*aFile.w*aFile.w+.25*step(.97,aFile.w))*uLight*behindText(at)*overList(at);
+  float speed=length(v)*50.;
+  vec2 size=mix(vec2(clamp(speed*.017,2.2,26.),.34+.30*aFile.w),uStroke*vec2(1.12,.30+.62*grain),there);
+  vec3 col=mix(moving,rest,there)*step(1e-5,t);
+  if(uBloom>.5){size=size*vec2(1.5,1.)+vec2(5.,6.);col*=(1.-there)*.022;}
+  float px=1./uRatio,thin=min(1.,size.y/px);size.y=max(size.y,px);col*=thin;
   vec2 corner=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vAt=corner*(size+px)/size;
-  vec2 p=uMoon.xy+uMoon.z*(at+along*corner.x*(size.x+px)+vec2(-along.y,along.x)*corner.y*(size.y+px));
-  vColor=col;gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,0.,1.);}`;
+  vec2 p=at+along*corner.x*(size.x+px)+vec2(-along.y,along.x)*corner.y*(size.y+px);
+  vColor=col;gl_Position=t<=0.?vec4(2.,2.,0.,1.):vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,0.,1.);}`;
 
-export const STROKE_FRAGMENT = `#version 300 es
-precision highp float;in vec3 vColor;in vec2 vAt;out vec4 o;
-void main(){vec2 e=fwidth(vAt),a=smoothstep(1.+e*.7,1.-e*.7,abs(vAt));o=vec4(vColor*a.x*a.y,1);}`;
+export const FILE_FRAGMENT = `#version 300 es
+precision highp float;uniform float uBloom;in vec3 vColor;in vec2 vAt;out vec4 o;
+void main(){if(uBloom>.5){float r=length(vAt);o=vec4(vColor*exp(-r*r*3.)*smoothstep(1.,.7,r),1);return;}
+  vec2 e=fwidth(vAt),a=smoothstep(1.+e*.7,1.-e*.7,abs(vAt));o=vec4(vColor*a.x*a.y,1);}`;

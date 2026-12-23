@@ -2,8 +2,8 @@ import type { Rect } from '@/home/geometry';
 import { attribute, glOf, Program, type GL } from '@/home/gl';
 import { seededRandom } from '@/home/random';
 import { FULLSCREEN } from '@/home/shaders';
-import type { Task } from '@/speed/tasks';
 import { BACK, BACK_UNIFORMS, FILE_FRAGMENT, FILE_UNIFORMS, FILE_VERTEX } from './shaders';
+import type { Task } from './tasks';
 
 /** Seconds from the top of the screen to a file's place in the window. It lands on time; it only starts earlier. */
 export const FLIGHT = 1.7;
