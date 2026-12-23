@@ -1,0 +1,21 @@
+# pnpm blocks install scripts unless they are listed here.
+allowBuilds:
+  # The CLI is a native binary that its own install script puts in place.
+  pnpm: true
+  esbuild: true
+
+# vite-plus ships its own vite; everything that asks for vite or vitest must get that one.
+overrides:
+  vite@*: 'catalog:'
+  vitest@*: 'catalog:'
+catalog:
+  vite: npm:@voidzero-dev/vite-plus-core@1.6.0
+  vitest: 5.1.0
+  vite-plus: 1.6.0
+peerDependencyRules:
+  allowAny:
+    - vite
+    - vitest
+  allowedVersions:
+    vite: '*'
+    vitest: '*'

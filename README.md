@@ -1,0 +1,39 @@
+# arke-site
+
+The website of [Arke](https://github.com/Koimsurai/Arke), a file manager for Windows.
+
+The site is a folder. Everything on the first screen is a file in the window below it: delete `Arke.txt` and the title
+falls into the planet, rename it and the page changes, open the rainbow and there are 100,000 files in it.
+
+## Working on it
+
+Needs Node 24 or later and pnpm.
+
+```sh
+pnpm install
+git config core.hooksPath .githooks   # checks commit messages
+pnpm dev                              # http://localhost:13998
+```
+
+| Command | What it does |
+| --- | --- |
+| `pnpm typecheck` / `pnpm lint` / `pnpm lint:css` | Types, code and CSS checks |
+| `pnpm format` | Formats everything |
+| `pnpm test` | Unit tests |
+| `pnpm build && pnpm e2e` | Builds the site and tests it in a browser (`E2E_CHANNEL=msedge` uses the installed Edge) |
+| `pnpm sync:icons ../Arke` | Copies the icons from an Arke checkout |
+
+## Where things are
+
+- `src/routes`: the pages (TanStack Start, rendered on the server).
+- `src/home`: the first screen. `Hero.tsx` is the markup, `scene.ts` ties the rest together: the sky and the falling
+  pieces are WebGL (`sky.ts`, `shards.ts`, `shaders.ts`), the window is plain HTML (`explorer.ts`, `preview.ts`,
+  `menu.ts`), and the curved text and buttons are SVG (`orbit.ts`).
+- `src/locales`: every text on the page.
+- `src/assets/arke`: icons that belong to Arke.
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org), the same way as in Arke.
+
+## License
+
+[AGPL-3.0](LICENSE), like Arke.
