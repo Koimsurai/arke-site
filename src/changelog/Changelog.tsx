@@ -224,7 +224,7 @@ export function Changelog({ outline, latest }: Props) {
       </div>
 
       <div className="article releases" ref={textRef}>
-        {words.length > 0 && complete && !total && <p className="nothing">{t('changelog.nothing')}</p>}
+        {words.length > 0 && complete && !total && <p className="changelog-none">{t('changelog.nothing')}</p>}
         {outline.map(({ version, date }) => {
           const groups = byVersion.get(version);
           return (

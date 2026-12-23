@@ -108,7 +108,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
             <span>{t('find.close')}</span>
           </button>
         </label>
-        <div className="found" id="docs-found" role="listbox" aria-label={t('find.results')} ref={listRef}>
+        <div className="docs-found" id="docs-found" role="listbox" aria-label={t('find.results')} ref={listRef}>
           {found.map(({ page, id, title, text: passage, keys }, i) => (
             <Link
               key={`${page}#${id} ${title}`}
@@ -139,7 +139,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
             </Link>
           ))}
           {words.length > 0 && texts.length > 0 && !found.length && (
-            <p className="nothing">{t('find.nothing', { text })}</p>
+            <p className="docs-none">{t('find.nothing', { text })}</p>
           )}
         </div>
       </div>

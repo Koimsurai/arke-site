@@ -69,7 +69,7 @@
   white-space: nowrap;
 }
 
-.docs-finder .found {
+.docs-found {
   max-height: min(460px, 56vh);
   padding: 8px;
   overflow-y: auto;
@@ -78,7 +78,7 @@
   scrollbar-color: rgba(var(--chalk), 0.2) transparent;
 }
 
-.docs-finder .found a {
+.docs-found a {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -87,21 +87,21 @@
   border-radius: 6px;
 }
 
-.docs-finder .found a[aria-selected="true"] {
+.docs-found a[aria-selected="true"] {
   background: rgba(var(--chalk), 0.08);
 }
 
-.docs-finder .found b {
+.docs-found b {
   font-weight: 500;
 }
 
-.docs-finder .found a > span {
+.docs-found a > span {
   margin-left: auto;
   color: var(--quiet);
   font-size: 12.5px;
 }
 
-.docs-finder .found p {
+.docs-found p {
   width: 100%;
   color: var(--quiet);
   font-size: 13px;
@@ -113,7 +113,7 @@
   color: var(--color-signal);
 }
 
-.docs-finder .found .nothing {
+.docs-found .docs-none {
   padding: 34px 12px;
   text-align: center;
 }
@@ -136,7 +136,7 @@
     margin-top: 12px;
   }
 
-  .docs-finder .found {
+  .docs-found {
     max-height: 70vh;
   }
 

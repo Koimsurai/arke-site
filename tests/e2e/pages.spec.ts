@@ -177,6 +177,14 @@ test('the first page leads to the others and back', async ({ page }) => {
   await expect(page.locator('#status')).toHaveText(/^7 /);
   await page.locator('.hero').getByRole('link', { name: '說明' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '安裝' })).toBeVisible();
+  // The styles of the first page are still there. They must not reach the results of the search, which are a list.
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('option')).toHaveCount(10);
+  const lefts = await page
+    .getByRole('option')
+    .evaluateAll((options) => options.map((option) => option.getBoundingClientRect().left));
+  expect(new Set(lefts).size).toBe(1);
+  await page.keyboard.press('Escape');
   await page.getByRole('link', { name: '更新紀錄', exact: true }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: '更新紀錄' })).toBeVisible();
   await page.getByRole('link', { name: 'Arke 首頁' }).click();
