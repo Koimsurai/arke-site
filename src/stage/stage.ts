@@ -383,9 +383,8 @@ export class Stage {
 
   /** Both ends go out softly. The one over the changelog ends in the haze over the ground, as real ones do. */
   private fade({ context, shape, circle }: Moment) {
-    const sky = shape.lines * (1 - shape.roll);
-    const reach = mix(0.28, 0.02, sky);
-    const soft = mix(0.26, 0.07, sky);
+    const reach = mix(0.28, 0.02, shape.cut);
+    const soft = mix(0.26, 0.07, shape.cut);
     const first = angleAt(shape, 1 + reach);
     const turn = angleAt(shape, -reach) - first;
     if (turn <= 0 || turn >= 2 * Math.PI) return;

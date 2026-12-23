@@ -51,36 +51,75 @@ test.describe('changelog', () => {
 test.describe('documentation', () => {
   test('every page opens from the list', async ({ page }) => {
     await page.goto('/docs');
-    for (const name of await page.locator('.docs-pages a').allTextContents()) {
-      await page.locator('.docs-pages').getByRole('link', { name, exact: true }).click();
+    const menu = page.getByRole('navigation', { name: '說明的目錄' });
+    const names = await menu.getByRole('link').allTextContents();
+    expect(names.length).toBeGreaterThan(5);
+    for (const name of names) {
+      await menu.getByRole('link', { name, exact: true }).click();
       await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
       await expect(page).toHaveTitle(`${name} — Arke 說明`);
-      expect(await page.locator('.docs h2').count()).toBeGreaterThan(1);
+      await expect(menu.locator('a[aria-current="page"]')).toHaveText(name);
+      expect(await page.locator('.article h2').count()).toBeGreaterThan(1);
     }
+  });
+
+  test('the pages lead on to one another', async ({ page }) => {
+    await page.goto('/docs');
+    await expect(page.locator('.docs-ends a')).toHaveCount(1);
+    await page.locator('.docs-ends .next').click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('設成預設的檔案總管');
+    await page.locator('.docs-ends .previous').click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('安裝');
+    await page.goto('/docs/system');
+    await page.locator('.article').getByRole('link', { name: '更新和移除' }).first().click();
+    await expect(page.getByRole('heading', { level: 2, name: '移除 Arke' })).toBeInViewport();
   });
 
   test('the table of contents leads to a section and follows the reader', async ({ page }) => {
     await page.goto('/docs/faq');
-    const names = page.locator('.bow-toc li');
-    await expect(names).toHaveCount(await page.locator('.docs h2').count());
-    const title = (await names.nth(4).textContent()) ?? '';
-    await names.nth(4).getByRole('link').click();
+    const names = page.locator('.docs-toc li');
+    await expect(names).toHaveCount(await page.locator('.article h2').count());
+    const title = (await names.nth(1).textContent()) ?? '';
+    await names.nth(1).getByRole('link').click();
     await expect(page.getByRole('heading', { level: 2, name: title })).toBeInViewport();
-    await expect(page.locator('.bow-toc li.on')).toHaveText(title);
+    await expect(page.locator('.docs-toc li.on')).toHaveText(title);
     await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
     await expect(names.last()).toHaveClass(/on/);
   });
 
-  test('on a phone the table of contents opens from the edge', async ({ page }) => {
+  test('on a phone the list of pages opens from the bar', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/docs/faq');
-    const last = page.locator('.bow-toc li').last();
+    const last = page.locator('.docs-menu ol li').last();
     await expect(last).toBeHidden();
-    await page.getByRole('button', { name: '這一頁的目錄' }).click();
+    await page.getByRole('button', { name: '說明的目錄' }).click();
     const title = (await last.textContent()) ?? '';
     await last.getByRole('link').click();
     await expect(page.getByRole('heading', { level: 2, name: title })).toBeInViewport();
     await expect(last).toBeHidden();
+  });
+
+  test('the search leads to sections, shortcuts and filters', async ({ page }) => {
+    await page.goto('/docs');
+    // The page listens once it is awake.
+    await expect(page.locator('.docs-toc li.on')).toHaveCount(1);
+    await page.getByRole('button', { name: /搜尋說明/ }).click();
+    const box = page.getByRole('combobox', { name: '搜尋說明' });
+    const found = page.getByRole('option');
+    await expect(found).toHaveCount(10);
+    await box.fill('win+e');
+    await expect(found.first()).toContainText('按 Win+E 也開 Arke');
+    await box.press('Enter');
+    await expect(box).toBeHidden();
+    await expect(page.getByRole('heading', { level: 2, name: '按 Win+E 也開 Arke' })).toBeInViewport();
+
+    await page.keyboard.press('Control+k');
+    await box.fill('重新命名');
+    await expect(found.first()).toContainText('F2');
+    await box.fill('沒有這種東西');
+    await expect(page.getByText('找不到「沒有這種東西」')).toBeVisible();
+    await box.press('Escape');
+    await expect(box).toBeHidden();
   });
 
   test('a page that does not exist says so', async ({ page }) => {
@@ -137,7 +176,7 @@ test('the first page leads to the others and back', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#status')).toHaveText(/^7 /);
   await page.locator('.hero').getByRole('link', { name: '說明' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: '開始使用' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: '安裝' })).toBeVisible();
   await page.getByRole('link', { name: '更新紀錄', exact: true }).first().click();
   await expect(page.getByRole('heading', { level: 1, name: '更新紀錄' })).toBeVisible();
   await page.getByRole('link', { name: 'Arke 首頁' }).click();
@@ -148,7 +187,8 @@ test('the first page leads to the others and back', async ({ page }) => {
 test('all pages share one bow, which moves from page to page', async ({ page }) => {
   await page.goto('/docs');
   const beside = page.locator('.bow-toc.beside');
-  await expect(beside).toBeAttached();
+  // Here it is the line beside the sections.
+  await expect(page.locator('.docs-toc li.on')).toHaveCount(1);
   await page.locator('#bow-stage').evaluate((bow) => bow.setAttribute('data-same', ''));
   await page.locator('.site-header').getByRole('link', { name: '更新紀錄' }).click();
   await expect(page.getByRole('heading', { level: 1, name: '更新紀錄' })).toBeVisible();

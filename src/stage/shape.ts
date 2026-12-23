@@ -19,6 +19,8 @@ export interface Shape {
   roll: number;
   /** 0 is drawn as strands along it, 1 as lines across it, one for each change to Arke. */
   lines: number;
+  /** 0 goes out softly far beyond its ends, 1 right at them. */
+  cut: number;
 }
 
 export const clamp = (x: number, low = 0, high = 1): number => Math.min(high, Math.max(low, x));
@@ -42,6 +44,7 @@ export function mixShapes(a: Shape, b: Shape, t: number): Shape {
     wide: mix(a.wide, b.wide, t),
     roll: mix(a.roll, b.roll, t),
     lines: mix(a.lines, b.lines, t),
+    cut: mix(a.cut, b.cut, t),
   };
 }
 
@@ -72,7 +75,7 @@ export function skyShape(width: number, height: number, scrolled = 0): Shape {
   const radius = BOW_INNER * degree;
   const wide = BOW_WIDTH * degree;
   const y = Math.max(centreY - radius - scrolled, -2 * wide);
-  return { x: width / 2, y, turn: 0, length: 2 * span * radius, bend: 1 / radius, wide, roll: 0, lines: 0 };
+  return { x: width / 2, y, turn: 0, length: 2 * span * radius, bend: 1 / radius, wide, roll: 0, lines: 0, cut: 0 };
 }
 
 /** Half the angle of the bow over the changelog, which is nearly half a circle. */
@@ -92,6 +95,7 @@ export function archShape(centre: number, ground: number, radius: number): Shape
     wide: radius * ARCH_BAND,
     roll: 0,
     lines: 1,
+    cut: 1,
   };
 }
 
@@ -118,5 +122,24 @@ export function railShape(right: number, width: number, height: number, lines: n
     wide,
     roll: 1,
     lines,
+    cut: 0,
+  };
+}
+
+/** How far the middle of a line is from where a straight one would have it. */
+const SAG = 0.5;
+
+/** The bow as a thin line from (x, y): down along a list with its start up, or to the right with its start left. */
+export function lineShape(x: number, y: number, length: number, down: boolean): Shape {
+  return {
+    x: down ? x : x + length / 2,
+    y: down ? y + length / 2 : y,
+    turn: down ? -Math.PI / 2 : -Math.PI,
+    length,
+    bend: (8 * SAG) / length ** 2,
+    wide: down ? 5 : 3,
+    roll: 1,
+    lines: 0,
+    cut: 1,
   };
 }

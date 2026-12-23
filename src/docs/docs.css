@@ -1,92 +1,106 @@
-.docs {
-  min-height: 100vh;
-  padding-bottom: 140px;
-}
-
-.docs .article {
-  padding-top: 40px;
-  counter-reset: section;
-}
-
-/* ---- The other pages ---- */
-
-.docs-pages ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 20px;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-.docs-pages a {
-  position: relative;
-  color: var(--quiet);
-  text-decoration: none;
-  transition: color 0.2s;
-}
-
-.docs-pages a:hover,
-.docs-pages a[aria-current="page"] {
-  color: var(--color-paper);
-}
-
-/* The dot runs along to the page that is opened. It takes no room, so the names stay where they are. */
-.docs-pages .here {
-  position: absolute;
-  top: -9px;
-  left: calc(50% - 2px);
-  display: none;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--color-signal);
-}
-
-.docs-pages [aria-current="page"] .here {
-  display: block;
-  view-transition-name: page-dot;
-}
-
 /* ---- The text ---- */
 
 .docs h1 {
-  margin-top: 26px;
+  margin-top: 6px;
+  font-size: 34px;
 }
 
 .docs .lead {
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
-.docs h2 {
-  margin-top: 60px;
-  counter-increment: section;
+.docs .article h2 {
+  margin-top: 52px;
+  font-size: 22px;
+  scroll-margin-top: calc(var(--bar) + 26px);
 }
 
-.docs h2::before {
-  position: absolute;
-  top: 1em;
-  left: -44px;
+/* A title leads to itself, for those who want to pass it on. */
+.docs .article :is(h2, h3) a {
+  text-decoration: none;
+}
+
+.docs .article h2 a::after {
+  margin-left: 0.4em;
   color: var(--quiet);
-  font: 11px / 1 var(--font-mono);
-  content: counter(section, decimal-leading-zero);
+  font-weight: 400;
+  opacity: 0;
+  content: "#";
+  transition: opacity 0.15s;
 }
 
-.docs .article :is(p, table, pre) {
+.docs .article h2 a:hover::after {
+  opacity: 1;
+}
+
+.docs .article :is(p, .wide, .code, .callout) {
   margin-top: 16px;
 }
 
-.docs pre {
-  padding: 2px 0 2px 18px;
-  border-left: 1px solid var(--edge);
-  font-size: 13.5px;
-  line-height: 1.9;
-  white-space: pre-wrap;
+.docs .article .docs-chapter {
+  margin-top: 0;
 }
 
-.docs pre code {
+.docs .code {
+  position: relative;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: #0b0c0e;
+}
+
+.docs .code pre {
+  padding: 13px 18px;
+  overflow-x: auto;
+  font-size: 13.5px;
+  line-height: 1.8;
+  scrollbar-width: thin;
+  scrollbar-color: var(--hair) transparent;
+}
+
+.docs .code code {
   padding: 0;
   background: none;
   font-size: inherit;
+}
+
+.docs .code button {
+  position: absolute;
+  top: 9px;
+  right: 9px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  /* On a phone the command goes on under it. */
+  background: #0b0c0e;
+  color: var(--quiet);
+  font: 12.5px / 1.6 var(--font-sans);
+  transition:
+    color 0.15s,
+    background 0.15s;
+}
+
+.docs .code button:hover {
+  background: #1f2023;
+  color: var(--color-paper);
+}
+
+.docs .callout {
+  padding: 14px 18px 15px;
+  border: 1px solid var(--hair);
+  border-left: 2px solid var(--edge);
+  border-radius: 4px 8px 8px 4px;
+  background: rgba(var(--chalk), 0.04);
+}
+
+.docs .callout.warning {
+  border-left-color: var(--color-signal);
+}
+
+.docs .article .callout p:first-child {
+  margin-top: 0;
+}
+
+.docs .wide {
+  overflow-x: auto;
 }
 
 .docs table {
@@ -118,26 +132,12 @@
   min-width: 170px;
 }
 
-.docs .docs-next {
-  margin-top: 80px;
-  padding-top: 22px;
-  border-top: 1px solid var(--hair);
-}
-
-.docs-next span {
-  margin-right: 14px;
-  color: var(--quiet);
-  font-size: 13px;
-}
-
 /* ---- The keyboard ---- */
 
 .keyboard {
   --grey: 205, 208, 213;
 
-  /* Wide enough for the texts on its keys: it takes the margin too. */
-  width: calc(100% + 44px);
-  margin: 34px 0 0 -44px;
+  margin-top: 30px;
   font-family: var(--font-sans);
 }
 
@@ -145,7 +145,6 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px 24px;
-  margin-left: 44px;
   font: 500 14px / 1.7 var(--font-text);
 }
 
@@ -253,7 +252,7 @@
   align-items: center;
   gap: 14px;
   height: 40px;
-  margin: 12px 0 0 44px;
+  margin-top: 12px;
   color: var(--color-paper);
   font: 500 16px / 1.5 var(--font-text);
 }
@@ -475,18 +474,8 @@
 }
 
 @media (max-width: 899.98px) {
-  .docs .article {
-    padding-top: 16px;
-  }
-
   .docs h1 {
-    margin-top: 20px;
-  }
-
-  .docs h2::before {
-    position: static;
-    display: block;
-    margin-bottom: 6px;
+    font-size: 29px;
   }
 
   .docs td:first-child {
@@ -498,16 +487,6 @@
   }
 
   /* All keys fit, but their texts only in the line below. */
-  .keyboard {
-    width: auto;
-    margin-left: 0;
-  }
-
-  .layers,
-  .docs .article .board-says {
-    margin-left: 0;
-  }
-
   .layers {
     column-gap: 18px;
   }

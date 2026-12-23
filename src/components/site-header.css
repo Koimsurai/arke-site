@@ -9,6 +9,8 @@
   color: rgb(236 234 226 / 0.8);
   font: 500 15px / 1.5 var(--font-serif);
   letter-spacing: 0.03em;
+  view-transition-name: site-header;
+  view-transition-class: stays;
 }
 
 .site-header .mark {

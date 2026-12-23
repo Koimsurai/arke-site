@@ -1,6 +1,7 @@
-import { Marked } from 'marked';
+import { Lexer, Marked, type Token } from 'marked';
+import docs from '@/locales/zh-TW/docs.json';
 
-interface Section {
+export interface Section {
   id: string;
   title: string;
 }
@@ -15,35 +16,90 @@ export interface Page {
   sections: Section[];
 }
 
+/** A piece of a page as plain text, for the search. The first one is what comes before the sections, with no id. */
+export interface Passage extends Section {
+  text: string;
+}
+
 const idOf = (title: string) => title.replace(/\s+/g, '-');
+
+const CALLOUT = /^\[!(NOTE|WARNING)\]\s*/;
+
+const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 const marked = new Marked({
   renderer: {
     heading({ tokens, depth, text }) {
-      return `<h${depth} id="${idOf(text)}">${this.parser.parseInline(tokens)}</h${depth}>`;
+      const id = idOf(text);
+      return `<h${depth} id="${id}"><a href="#${id}">${this.parser.parseInline(tokens)}</a></h${depth}>`;
+    },
+    // A quote that begins with [!NOTE] or [!WARNING], as on GitHub.
+    blockquote({ tokens, text }) {
+      const kind = CALLOUT.exec(text);
+      if (!kind) return `<blockquote>${this.parser.parse(tokens)}</blockquote>`;
+      const inside = this.parser.parse(Lexer.lex(text.slice(kind[0].length)));
+      return `<div role="note" class="callout ${kind[1].toLowerCase()}">${inside}</div>`;
+    },
+    // Docs.tsx copies the text when the button is clicked.
+    code({ text }) {
+      return `<div class="code"><pre><code>${escape(text)}</code></pre><button type="button">${docs.copy}</button></div>`;
+    },
+    // Wide ones scroll by themselves on a phone.
+    table(token) {
+      const row = (cells: typeof token.header, tag: string) =>
+        `<tr>${cells.map((cell) => `<${tag}>${this.parser.parseInline(cell.tokens)}</${tag}>`).join('')}</tr>`;
+      const head = row(token.header, 'th');
+      return `<div class="wide"><table><thead>${head}</thead><tbody>${token.rows.map((cells) => row(cells, 'td')).join('')}</tbody></table></div>`;
     },
   },
 });
 
-/** Turns a page into HTML. Our own files only: nothing in them is made harmless. */
-export function renderPage(markdown: string): Page {
-  const tokens = marked.lexer(markdown);
-  const [first, ...rest] = tokens;
+const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+
+const plain = (html: string) =>
+  html
+    .replace(/<button.*?<\/button>/g, ' ')
+    .replace(/<\/(?:p|li|td|th|tr|h\d|pre)>/g, ' ')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&(amp|lt|gt|quot|#39);/g, (_, name: string) => ENTITIES[name])
+    .replace(/\s+/g, ' ')
+    .trim();
+
+const isSection = (token: Token) => token.type === 'heading' && token.depth === 2;
+
+const sectionOf = (token: Token): Section => {
+  const text = 'text' in token ? String(token.text) : '';
+  return { id: idOf(text), title: text.replaceAll('`', '') };
+};
+
+function read(markdown: string) {
+  const [first, ...rest] = marked.lexer(markdown);
   if (first.type !== 'heading' || first.depth !== 1) throw new Error('a page starts with its title');
   const start = rest.findIndex((token) => token.type === 'heading');
-  const cut = start < 0 ? rest.length : start;
-  const intro = rest.slice(0, cut);
-  const sections = rest.flatMap((token) =>
-    token.type === 'heading' && token.depth === 2
-      ? [{ id: idOf(token.text as string), title: (token.text as string).replaceAll('`', '') }]
-      : [],
-  );
-  const html = marked.parser(intro);
+  return { title: String(first.text), rest, cut: start < 0 ? rest.length : start };
+}
+
+/** Turns a page into HTML. Our own files only: nothing in them is made harmless. */
+export function renderPage(markdown: string): Page {
+  const { title, rest, cut } = read(markdown);
+  const intro = marked.parser(rest.slice(0, cut));
   return {
-    title: first.text as string,
-    intro: html,
+    title,
+    intro,
     body: marked.parser(rest.slice(cut)),
-    summary: html.replace(/<[^>]+>/g, '').trim(),
-    sections,
+    summary: plain(intro),
+    sections: rest.filter(isSection).map(sectionOf),
   };
+}
+
+/** The same page for the search: its sections as plain text. */
+export function passagesOf(markdown: string): Passage[] {
+  const { title, rest } = read(markdown);
+  const starts = [0, ...rest.flatMap((token, i) => (isSection(token) ? [i] : []))];
+  return starts.map((start, i) => {
+    const tokens = rest.slice(start, starts.at(i + 1));
+    return i === 0
+      ? { id: '', title, text: plain(marked.parser(tokens)) }
+      : { ...sectionOf(tokens[0]), text: plain(marked.parser(tokens.slice(1))) };
+  });
 }

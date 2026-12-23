@@ -1,13 +1,34 @@
 {
-  "label": "說明",
   "contents": "這一頁的目錄",
   "titleOf": "{{page}} — Arke 說明",
   "missing": "沒有這一頁",
+  "missingHint": "它可能換了位置，可以從目錄或搜尋找找看。",
+  "previous": "上一篇",
   "next": "下一篇",
+  "copy": "複製",
+  "copied": "已複製",
+  "menu": "說明的目錄",
+  "find": {
+    "open": "搜尋說明",
+    "placeholder": "搜尋說明，例如 Win+E",
+    "results": "搜尋結果",
+    "nothing": "找不到「{{text}}」",
+    "close": "關閉"
+  },
+  "chapters": {
+    "begin": "開始使用",
+    "use": "使用方法",
+    "help": "遇到問題",
+    "about": "關於 Arke"
+  },
   "pages": {
-    "start": "開始使用",
+    "start": "安裝",
+    "default": "設成預設的檔案總管",
+    "update": "更新和移除",
+    "linux": "Linux 預覽版",
     "keyboard": "快速鍵",
     "search": "搜尋語法",
+    "computer": "搜尋整台電腦",
     "faq": "常見問題",
     "system": "會改動電腦的哪些地方",
     "limits": "Arke 不做的事"

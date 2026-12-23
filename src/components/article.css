@@ -1,5 +1,5 @@
-/* The column of a page to read, laid out like the articles of sora-to-ki: text on the left, the bow of BowToc on its
-   right, and the numbers of the sections in the margin. rail.ts takes its place from this column. */
+/* The column of a page to read, with room for the bow on its right: rail.ts takes its place from this column. The
+   documentation lays it out in its own way, see docs/frame.css. */
 
 .article {
   --chalk: 241, 239, 233;

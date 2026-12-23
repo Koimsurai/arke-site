@@ -1,6 +1,6 @@
 import { expect, test } from 'vite-plus/test';
 import { between, spread, stopsOf } from './marks';
-import { angleAt, archShape, mixShapes, pointOn, railShape, skyShape } from './shape';
+import { angleAt, archShape, lineShape, mixShapes, pointOn, railShape, skyShape } from './shape';
 
 const gapsOf = (at: readonly number[], height: number) => at.slice(1).map((u, i) => (u - at[i]) * height);
 
@@ -68,6 +68,17 @@ test('the bow over the changelog stands on the ground, and rolls to the side in 
     expect(Math.hypot(now.x - before.x, now.y - before.y)).toBeLessThan(20);
     before = now;
   }
+});
+
+test('as a line it begins where one begins to read', () => {
+  const down = lineShape(900, 120, 300, true);
+  expect(pointOn(down, 0).y).toBeCloseTo(120, 0);
+  expect(pointOn(down, 1).y).toBeCloseTo(420, 0);
+  expect(Math.abs(pointOn(down, 0).x - 900)).toBeLessThan(1);
+  const across = lineShape(0, 64, 1200, false);
+  expect(pointOn(across, 0).x).toBeCloseTo(0, 0);
+  expect(pointOn(across, 1).x).toBeCloseTo(1200, 0);
+  expect(Math.abs(pointOn(across, 0).y - 64)).toBeLessThan(1);
 });
 
 test('the bow of the first page is as large as the real one there, and never far above the view', () => {

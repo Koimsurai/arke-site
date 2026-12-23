@@ -2,8 +2,9 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from 'vite-plus/test';
 import texts from '@/locales/zh-TW/docs.json';
+import { excerptOf, find } from './find';
 import { PAGES, pageOf, paramOf } from './pages';
-import { renderPage } from './render';
+import { passagesOf, renderPage } from './render';
 import { comboOf, GROUPS, KEY_OF_CODE, isModifier, ROWS, SHORTCUT_OF } from './shortcuts';
 
 const folder = join(import.meta.dirname, '../locales/zh-TW/docs');
@@ -26,18 +27,42 @@ test('the address of a page leads back to it', () => {
 
 test('links inside the documentation lead somewhere', () => {
   for (const { intro, body } of pages.values()) {
-    for (const [, path] of `${intro}${body}`.matchAll(/href="(\/[^"#]*)/g)) {
+    for (const [, path, section] of `${intro}${body}`.matchAll(/href="(\/[^"#]*)#?([^"]*)/g)) {
       const [, name] = /^\/docs\/(\w+)$/.exec(path) ?? [];
-      expect(path === '/changelog' || (name && pageOf(name)), path).toBeTruthy();
+      const page = name ? pageOf(name) : undefined;
+      expect(path === '/changelog' || page, path).toBeTruthy();
+      const ids = page ? pages.get(page)?.sections.map(({ id }) => id) : [];
+      if (section) expect(ids).toContain(decodeURIComponent(section));
     }
   }
+});
+
+test('a warning and a command come out as such', () => {
+  const { body } = renderPage('# A\n\nB.\n\n## C\n\n> [!WARNING]\n> Look `out`.\n\n```\na > b\n```\n');
+  expect(body).toContain('class="callout warning"><p>Look <code>out</code>.</p>');
+  expect(body).toContain('<code>a &gt; b</code></pre><button type="button">複製</button>');
+});
+
+test('the search finds titles before texts, and the part of a text around a word', () => {
+  const entries = PAGES.flatMap((page) =>
+    passagesOf(readFileSync(join(folder, `${page}.md`), 'utf8')).map((passage) => ({ page, ...passage })),
+  );
+  const [first] = find(entries, ['win+e']);
+  expect(first.title).toBe('按 Win+E 也開 Arke');
+  expect(find(entries, ['快速鍵'])[0]).toMatchObject({ page: 'keyboard', id: '' });
+  const [command] = find(entries, ['restore-explorer']);
+  expect(command.page).toBe('default');
+  expect(excerptOf(command, ['restore-explorer'])).toContain('arke --restore-explorer');
+  expect(excerptOf(first, ['win+e'])).toMatch(/^這是/);
+  expect(command.text).not.toContain('複製');
+  expect(find(entries, ['沒有這種東西'])).toEqual([]);
 });
 
 test('a page is split before its first section', () => {
   const page = renderPage('# Title\n\nFirst `code`.\n\n## One two\n\nText.\n\n### Small\n\n## Three\n');
   expect(page.title).toBe('Title');
   expect(page.summary).toBe('First code.');
-  expect(page.body).toMatch(/^<h2 id="One-two">One two<\/h2>/);
+  expect(page.body).toMatch(/^<h2 id="One-two"><a href="#One-two">One two<\/a><\/h2>/);
   expect(page.sections.map(({ id }) => id)).toEqual(['One-two', 'Three']);
 });
 
