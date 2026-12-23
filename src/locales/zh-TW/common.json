@@ -6,7 +6,23 @@
   "nav": {
     "docs": "說明",
     "changelog": "更新紀錄",
+    "download": "下載",
+    "home": "Arke 首頁",
     "language": "繁體中文"
+  },
+  "changelog": {
+    "title": "更新紀錄 — Arke",
+    "description": "Arke 每一版的新功能和修正，可以搜尋。",
+    "facts": "{{releases}} 個版本，{{changes}} 項改動",
+    "hint": "彩虹上的每條線都是一項改動",
+    "search": "搜尋更新紀錄",
+    "placeholder": "搜尋改動，例如 縮圖 或 #515",
+    "found": "找到 {{total}} 項",
+    "nothing": "沒有符合的改動",
+    "versions": "所有版本",
+    "files": "GitHub 發行頁面",
+    "more": "再看 {{total}} 項修正",
+    "kinds": { "highlights": "重點", "features": "新功能", "fixes": "修正" }
   },
   "hero": {
     "title": "Arke",

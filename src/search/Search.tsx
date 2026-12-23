@@ -1,8 +1,8 @@
+import { Link } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import logo from '@/assets/arke/logo.svg?url';
 import { Icon } from '@/components/Icon';
-import { LINKS } from '@/lib/release';
 import { Finder } from './finder';
 import './search.css';
 
@@ -76,7 +76,10 @@ export function Search() {
         ))}
       </div>
       <p className="finder-note">
-        {t('search.note')} <a href={LINKS.syntax}>{t('search.syntax')}</a>
+        {t('search.note')}{' '}
+        <Link to="/docs/{-$page}" params={{ page: 'search' }}>
+          {t('search.syntax')}
+        </Link>
       </p>
     </section>
   );

@@ -1,0 +1,278 @@
+.changelog {
+  --chalk: 241, 239, 233;
+  /* The bow is half a circle: its height is also its radius. */
+  --arch: min(47vw, calc(94vh - 64px), 780px);
+
+  min-height: 100vh;
+  padding-bottom: 140px;
+}
+
+/* ---- The bow and what is under it ---- */
+
+.changelog-head {
+  position: relative;
+  height: calc(var(--arch) + 40px);
+}
+
+.changelog-head canvas {
+  position: relative;
+  top: -64px;
+  display: block;
+  width: 100%;
+  height: calc(var(--arch) + 64px);
+  margin-bottom: -64px;
+  /* It ends in the haze over the ground, as real ones do. */
+  mask-image: linear-gradient(#000 86%, transparent);
+}
+
+.changelog-title {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(var(--arch) * 1.2);
+  color: rgba(var(--chalk), 0.65);
+  font: 500 15px / 1.6 var(--font-text);
+  text-align: center;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.changelog-title h1 {
+  color: var(--color-paper);
+  font: 500 clamp(40px, 5vw, 72px) / 1.1 var(--font-serif);
+  letter-spacing: 0.04em;
+}
+
+.changelog-facts {
+  margin-top: 14px;
+}
+
+.changelog-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(360px, 100%);
+  height: 42px;
+  margin-top: 26px;
+  border-bottom: 1px solid rgba(var(--chalk), 0.3);
+  transition: border-color 0.2s;
+  pointer-events: auto;
+}
+
+.changelog-search:focus-within {
+  border-color: var(--color-paper);
+}
+
+.changelog-search input {
+  flex: 1;
+  min-width: 0;
+  outline: 0;
+  color: var(--color-paper);
+}
+
+.changelog-search input::placeholder {
+  color: rgba(var(--chalk), 0.45);
+}
+
+.changelog-search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.changelog-title output {
+  height: 21px;
+  margin-top: 10px;
+  font-size: 13px;
+}
+
+/* What the line under the pointer stands for. Two lines are always kept free for it. */
+.changelog-pointed {
+  display: -webkit-box;
+  height: 48px;
+  margin-top: 10px;
+  overflow: hidden;
+  font-size: 13.5px;
+  line-height: 24px;
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.changelog-pointed b {
+  margin-right: 10px;
+  color: var(--color-paper);
+  font:
+    400 19px / 1 "Instrument Serif",
+    serif;
+}
+
+.changelog-pointed code {
+  font-family: var(--font-mono);
+  font-size: 0.88em;
+}
+
+/* ---- The releases ---- */
+
+.releases section {
+  padding-top: 40px;
+}
+
+.releases section + section {
+  margin-top: 56px;
+  border-top: 1px solid var(--hair);
+}
+
+.releases section > header {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  color: var(--quiet);
+  font-size: 13.5px;
+}
+
+.releases h2 {
+  font:
+    400 58px / 1 "Instrument Serif",
+    serif;
+  letter-spacing: -0.01em;
+}
+
+.releases h2 a {
+  text-decoration: none;
+}
+
+.releases section > header > a {
+  margin-left: auto;
+  color: inherit;
+}
+
+.releases section > header > a:hover {
+  color: var(--color-paper);
+}
+
+.changes {
+  margin-top: 36px;
+}
+
+.changes h3 {
+  color: var(--color-paper);
+  font: 500 19px / 1.5 var(--font-text);
+}
+
+.changes h3 span {
+  margin-left: 10px;
+  color: var(--quiet);
+  font: 11.5px / 1 var(--font-mono);
+}
+
+.changes ul {
+  padding-left: 22px;
+  list-style: disc;
+}
+
+.changes li {
+  margin-top: 9px;
+  font-size: 15px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.changes li::marker {
+  color: rgba(var(--chalk), 0.4);
+}
+
+.changelog mark {
+  background: none;
+  color: var(--color-signal);
+}
+
+.article .issue {
+  margin-left: 8px;
+  color: rgba(var(--chalk), 0.45);
+  font: 11.5px / 1 var(--font-mono);
+  text-decoration: none;
+}
+
+.article .issue:hover {
+  color: var(--color-paper);
+}
+
+.changes > button {
+  margin: 14px 0 0 22px;
+  color: var(--color-paper);
+  font-size: 15px;
+  text-decoration: underline;
+  text-decoration-color: var(--edge);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.changes > button:hover {
+  text-decoration-color: currentcolor;
+}
+
+/* The big news of a release. */
+.highlights h3 {
+  display: none;
+}
+
+.highlights ul {
+  padding: 0;
+  list-style: none;
+}
+
+.highlights li {
+  margin-top: 22px;
+  font-size: 16px;
+}
+
+.changes h4 {
+  color: var(--color-paper);
+}
+
+.highlights h4 {
+  font-size: 19px;
+  line-height: 1.6;
+}
+
+.nothing {
+  padding-top: 60px;
+}
+
+@media (max-width: 899.98px) {
+  .changelog {
+    --arch: 50vw;
+  }
+
+  .changelog-head {
+    height: auto;
+  }
+
+  .changelog-title {
+    position: static;
+    width: auto;
+    margin-top: -12vw;
+    padding: 0 20px;
+    transform: none;
+  }
+
+  .changelog-title h1 {
+    font-size: 34px;
+  }
+
+  .changelog-search input {
+    font-size: 16px;
+  }
+
+  .changelog-pointed {
+    display: none;
+  }
+
+  .releases section > header {
+    flex-wrap: wrap;
+    gap: 6px 14px;
+  }
+}
