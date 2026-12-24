@@ -26,9 +26,23 @@ pnpm dev                              # http://localhost:13998
 
 With each Arke release, run `sync:changelog` and update `src/lib/release.ts`; a test checks that both name the same one.
 
+## Going live
+
+The site is at [arke.page](https://arke.page): a container on a server that runs nginx, with Cloudflare in front.
+Nothing is deployed by itself. On the server:
+
+```sh
+git pull && docker compose build --pull && docker compose up -d   # http://127.0.0.1:13590
+sudo bash deploy/nginx/setup.sh   # only once, and after a change to arke.page.conf
+```
+
+`setup.sh` gets the certificate and adds the site to nginx, so the domain has to lead to the server before it runs.
+Cloudflare's SSL mode has to be "Full (strict)"; with "Flexible" the site would send visitors in circles.
+
 ## Where things are
 
 - `src/routes`: the pages (TanStack Start, rendered on the server).
+- `server/routes`: `robots.txt` and the sitemap.
 - `src/home`: the first screen. `Hero.tsx` is the markup, `scene.ts` ties the rest together: the sky and the falling
   pieces are WebGL (`sky.ts`, `shards.ts`, `shaders.ts`), the window is plain HTML (`explorer.ts`, `preview.ts`,
   `menu.ts`), and the curved text and buttons are SVG (`orbit.ts`).

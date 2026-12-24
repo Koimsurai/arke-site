@@ -11,6 +11,38 @@ test('the licenses of the packages and fonts come with the site', async ({ reque
   }
 });
 
+test('search engines find every page in every language', async ({ request }) => {
+  expect(await (await request.get('/robots.txt', { maxRedirects: 0 })).text()).toContain(
+    'Sitemap: https://arke.page/sitemap.xml',
+  );
+  const response = await request.get('/sitemap.xml', { maxRedirects: 0 });
+  expect(response.headers()['content-type']).toContain('application/xml');
+  const addresses = [...(await response.text()).matchAll(/<loc>https:\/\/arke\.page(.*?)<\/loc>/g)].map(([, at]) => at);
+  expect(addresses).toHaveLength(14 * 10);
+  expect(addresses).toEqual(expect.arrayContaining(['/en', '/zh-TW/docs', '/ru/docs/linux', '/ja/changelog']));
+  const statuses = await Promise.all(
+    addresses.map(async (at) => (await request.get(at, { maxRedirects: 0 })).status()),
+  );
+  expect(new Set(statuses)).toEqual(new Set([200]));
+});
+
+test('a link to the site shows a picture', async ({ page, request }) => {
+  await page.goto('/en/docs/faq');
+  const picture = await page.locator('meta[property="og:image"]').getAttribute('content');
+  const response = await request.get(new URL(picture ?? '').pathname, { maxRedirects: 0 });
+  expect(response.headers()['content-type']).toBe('image/jpeg');
+});
+
+test('pages and files come with the security headers', async ({ page, request }) => {
+  await page.goto('/en');
+  const script = await page.locator('link[rel=modulepreload]').first().getAttribute('href');
+  for (const at of ['/en', script ?? '', '/robots.txt']) {
+    const headers = (await request.get(at)).headers();
+    expect(headers['x-content-type-options'], at).toBe('nosniff');
+    expect(headers['content-security-policy'], at).toContain("default-src 'self'");
+  }
+});
+
 test.describe('changelog', () => {
   test('all releases are there, and an old one can be linked to', async ({ page }) => {
     await page.goto('/changelog#0.13.0');
