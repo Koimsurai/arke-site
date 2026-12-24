@@ -147,8 +147,9 @@
 .get-commands b {
   flex: none;
   width: 128px;
-  padding-right: 14px;
+  padding: 9px 14px 9px 0;
   font-size: 13px;
+  line-height: 1.4;
 }
 
 .get-commands a {
@@ -260,6 +261,7 @@
     flex: 1;
     order: -2;
     width: auto;
+    padding: 0 14px 0 0;
   }
 
   .get-commands button {
