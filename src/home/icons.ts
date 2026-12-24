@@ -36,14 +36,20 @@ const PAPER = { deep: '#b07a3a', body: '#e6bd80', ink: '#7d5423', pale: '#f8e6c6
 export const kindIcon = (kind: Kind): string =>
   kind === 'folder' ? folderIcon : sized(paint(read(fileArt, 'files', `${kind}-s`), PAPER), 16);
 
-/** The large version for the preview pane; only the kinds found in ordinary folders have one. */
-export const largeKindIcon = (kind: Kind): string => paint(read(fileArt, 'files', `${kind}-l`), PAPER);
+/** The large version, for the preview pane and the views with pictures. */
+export const largeKindIcon = (kind: Kind): string =>
+  kind === 'folder' ? sized(folderIcon, 48) : paint(read(fileArt, 'files', `${kind}-l`), PAPER);
 
+/** The colours of Arke's dark theme, from place_colors() in its theme.rs. */
 const PLACES = {
-  desktop: { light: '#7fd0e8', deep: '#2ba3c4' },
-  downloads: { light: '#8fd6a0', deep: '#3da35d' },
-  documents: { light: '#a9c8ff', deep: '#5b8def' },
+  home: { light: '#feb992', deep: '#ce6f33' },
+  user: { light: '#cec0ff', deep: '#9379d7' },
+  desktop: { light: '#77d9ff', deep: '#089ac3' },
+  download: { light: '#98dfa2', deep: '#46a359' },
+  documents: { light: '#adccfe', deep: '#588be0' },
+  drive: { light: '#b5cde7', deep: '#738fad' },
 };
+export type PlaceArt = keyof typeof PLACES;
 
-export const placeIcon = (name: keyof typeof PLACES, px = 22): string =>
+export const placeIcon = (name: PlaceArt, px = 20): string =>
   sized(paint(read(placeArt, 'places', name), PLACES[name]), px);

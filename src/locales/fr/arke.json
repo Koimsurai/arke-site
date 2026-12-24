@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "Dossier utilisateur",
+    "desktop": "Bureau",
+    "downloads": "Téléchargements",
+    "documents": "Documents"
+  },
+  "col": {
+    "location": "Emplacement"
+  },
+  "search": {
+    "results_in": "Résultats de la recherche dans {{place}}"
+  },
+  "filter": {
+    "computer_placeholder": "Rechercher dans ce PC"
+  },
+  "menu": {
+    "cut": "Couper",
+    "copy": "Copier",
+    "paste": "Coller",
+    "paste_into": "Coller dans le dossier",
+    "rename": "Renommer",
+    "delete": "Supprimer",
+    "open": "Ouvrir",
+    "open_in_new_tab": "Ouvrir dans un nouvel onglet",
+    "open_in_split": "Ouvrir dans le volet divisé",
+    "move_to_new_folder": "Déplacer vers un nouveau dossier",
+    "compress": "Compresser en « {{name}} »",
+    "extract_here": "Extraire ici",
+    "add_to_shelf": "Ajouter à l'étagère",
+    "copy_path": "Copier le chemin",
+    "properties": "Propriétés",
+    "new": "Nouveau",
+    "new_sub_folder": "Dossier",
+    "new_text_file": "Nouveau document texte",
+    "view": "Affichage",
+    "refresh": "Actualiser",
+    "undo": "Annuler",
+    "select_all": "Tout sélectionner"
+  },
+  "ctx": {
+    "view_details": "Détails",
+    "view_list": "Liste",
+    "view_icons": "Grandes icônes",
+    "view_photos": "Photos",
+    "new_folder": "Nouveau dossier",
+    "split_on": "Diviser en deux volets"
+  },
+  "window": {
+    "minimize": "Réduire",
+    "maximize": "Agrandir",
+    "close": "Fermer la fenêtre"
+  },
+  "drive": {
+    "local": "Disque local"
+  },
+  "recycle": {
+    "title": "Corbeille",
+    "empty": "La Corbeille est vide",
+    "restore": "Restaurer",
+    "purge": "Supprimer définitivement",
+    "restore_all": "Tout restaurer",
+    "empty_bin": "Vider la Corbeille",
+    "col_from": "Emplacement d'origine",
+    "col_deleted": "Date de suppression"
+  },
+  "shelf": {
+    "title": "Étagère",
+    "empty": "Faites glisser ici des fichiers de différents dossiers, puis copiez-les ou déplacez-les ensemble. Les fichiers eux-mêmes restent où ils sont.",
+    "copy_here": "Copier ici",
+    "move_here": "Déplacer ici",
+    "clear": "Vider l'étagère",
+    "remove": "Retirer de l'étagère"
+  },
+  "ops": {
+    "new_folder_name": "Nouveau dossier",
+    "new_text_file_name": "Nouveau document texte"
+  },
+  "settings": {
+    "title": "Paramètres",
+    "appearance": "Apparence",
+    "show_extensions": "Afficher les extensions de noms de fichiers",
+    "sort_by": "Trier par",
+    "ascending": "Croissant",
+    "descending": "Décroissant",
+    "folders": "Dossiers",
+    "folders_first": "Suivre le sens du tri",
+    "folders_always_first": "Toujours en premier",
+    "folders_mixed": "Mêlés aux fichiers"
+  },
+  "home": {
+    "title": "Accueil",
+    "recent": "Fichiers récents",
+    "drives": "Lecteurs",
+    "space": "{{free}} libres sur {{total}}"
+  },
+  "sidebar": {
+    "this_pc": "Ce PC",
+    "network": "Réseau",
+    "network_hint": "Les dossiers partagés que vous ouvrez apparaissent ici",
+    "favorites": "Favoris",
+    "tabs": "Onglets",
+    "new_tab": "Nouvel onglet"
+  },
+  "cmd": {
+    "refresh": "Actualiser",
+    "quick_look": "Aperçu rapide",
+    "toggle_sidebar": "Réduire ou développer la barre latérale"
+  }
+}

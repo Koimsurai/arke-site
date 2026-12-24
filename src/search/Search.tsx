@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import logo from '@/assets/arke/logo.svg?url';
+import { Crumbs, Sidebar, StillTab, TitleBar, Tools } from '@/arke/Chrome';
 import { Icon } from '@/components/Icon';
 import { counted } from '@/home/format';
 import { useLocale } from '@/i18n/locale-context';
@@ -39,10 +39,9 @@ export function Search() {
     <section className="finder" ref={sectionRef}>
       <canvas aria-hidden="true" />
       <h2>{t('search.title')}</h2>
-      <div className="finder-window">
-        <div className="finder-bar">
-          <img src={logo} alt="" />
-          <label>
+      <div className="finder-window arke">
+        <TitleBar>
+          <label className="search">
             <Icon name="search" />
             <input spellCheck={false} autoComplete="off" aria-label={t('search.title')} />
             <button type="button" aria-label={t('search.clear')} onClick={() => finderRef.current?.ask('')}>
@@ -53,32 +52,38 @@ export function Search() {
               {t('search.scope')}
             </span>
           </label>
-          <span className="controls">
-            {['win-min', 'win-max', 'win-close'].map((name) => (
-              <Icon key={name} name={name} />
-            ))}
-          </span>
+        </TitleBar>
+        <Sidebar>
+          <StillTab name={t('search.scope')} />
+        </Sidebar>
+        <div className="main">
+          <div className="path-bar">
+            <Tools names={['arrow-up']} className="faint" />
+            <Crumbs names={[t('arke:search.results_in', { place: t('search.scope') })]} />
+            <Tools names={['copy-path', 'open', 'sort', 'view-list', 'preview']} />
+          </div>
+          <div className="finder-heads">
+            <span>{t('window.columns.name')}</span>
+            <span>{t('search.location')}</span>
+            <span>{t('window.columns.time')}</span>
+            <span>{t('window.columns.size')}</span>
+          </div>
+          <div className="finder-list" tabIndex={-1}>
+            <div className="finder-rows" />
+            <p className="prompt">{t('search.prompt')}</p>
+            <p className="nothing-found">{t('window.noMatch')}</p>
+          </div>
+          <output className="finder-status" />
         </div>
-        <div className="finder-heads">
-          <span>{t('window.columns.name')}</span>
-          <span>{t('search.location')}</span>
-          <span>{t('window.columns.time')}</span>
-          <span>{t('window.columns.size')}</span>
-        </div>
-        <div className="finder-list" tabIndex={-1}>
-          <div className="finder-rows" />
-          <p className="prompt">{t('search.prompt')}</p>
-          <p className="nothing-found">{t('window.noMatch')}</p>
-        </div>
-        <output className="finder-status" />
       </div>
-      <div className="examples">
+      <div className="examples tries">
         {EXAMPLES.map((example) => (
           <button
             key={example}
             type="button"
             onClick={() => finderRef.current?.ask(t(`search.examples.${example}.query`))}
           >
+            <Icon name="search" />
             <code>{t(`search.examples.${example}.query`)}</code>
             <span>{t(`search.examples.${example}.meaning`)}</span>
           </button>

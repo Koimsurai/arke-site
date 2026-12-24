@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "User folder",
+    "desktop": "Desktop",
+    "downloads": "Downloads",
+    "documents": "Documents"
+  },
+  "col": {
+    "location": "Location"
+  },
+  "search": {
+    "results_in": "Search results in {{place}}"
+  },
+  "filter": {
+    "computer_placeholder": "Search this PC"
+  },
+  "menu": {
+    "cut": "Cut",
+    "copy": "Copy",
+    "paste": "Paste",
+    "paste_into": "Paste into folder",
+    "rename": "Rename",
+    "delete": "Delete",
+    "open": "Open",
+    "open_in_new_tab": "Open in new tab",
+    "open_in_split": "Open in split pane",
+    "move_to_new_folder": "Move to new folder",
+    "compress": "Compress to “{{name}}”",
+    "extract_here": "Extract here",
+    "add_to_shelf": "Add to shelf",
+    "copy_path": "Copy path",
+    "properties": "Properties",
+    "new": "New",
+    "new_sub_folder": "Folder",
+    "new_text_file": "New text document",
+    "view": "View",
+    "refresh": "Refresh",
+    "undo": "Undo",
+    "select_all": "Select all"
+  },
+  "ctx": {
+    "view_details": "Details",
+    "view_list": "List",
+    "view_icons": "Large icons",
+    "view_photos": "Photos",
+    "new_folder": "New folder",
+    "split_on": "Split into two panes"
+  },
+  "window": {
+    "minimize": "Minimize",
+    "maximize": "Maximize",
+    "close": "Close window"
+  },
+  "drive": {
+    "local": "Local Disk"
+  },
+  "recycle": {
+    "title": "Recycle Bin",
+    "empty": "The Recycle Bin is empty",
+    "restore": "Restore",
+    "purge": "Delete permanently",
+    "restore_all": "Restore all",
+    "empty_bin": "Empty Recycle Bin",
+    "col_from": "Original location",
+    "col_deleted": "Date deleted"
+  },
+  "shelf": {
+    "title": "Shelf",
+    "empty": "Drag files here from different folders, then copy or move them all at once. The files themselves stay where they are.",
+    "copy_here": "Copy here",
+    "move_here": "Move here",
+    "clear": "Clear shelf",
+    "remove": "Remove from shelf"
+  },
+  "ops": {
+    "new_folder_name": "New folder",
+    "new_text_file_name": "New Text Document"
+  },
+  "settings": {
+    "title": "Settings",
+    "appearance": "Appearance",
+    "show_extensions": "Show file name extensions",
+    "sort_by": "Sort by",
+    "ascending": "Ascending",
+    "descending": "Descending",
+    "folders": "Folders",
+    "folders_first": "Follow the sort direction",
+    "folders_always_first": "Always first",
+    "folders_mixed": "Mixed with files"
+  },
+  "home": {
+    "title": "Home",
+    "recent": "Recent files",
+    "drives": "Drives",
+    "space": "{{free}} free of {{total}}"
+  },
+  "sidebar": {
+    "this_pc": "This PC",
+    "network": "Network",
+    "network_hint": "Shared folders you open show up here",
+    "favorites": "Favorites",
+    "tabs": "Tabs",
+    "new_tab": "New tab"
+  },
+  "cmd": {
+    "refresh": "Refresh",
+    "quick_look": "Quick Look",
+    "toggle_sidebar": "Collapse or expand the sidebar"
+  }
+}

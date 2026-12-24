@@ -1,0 +1,405 @@
+/* What every Arke window on the site looks like. The sizes and colours are those of Arke's dark theme. */
+.arke {
+  /* The greys of the window, all one colour at different strengths. */
+  --grey: 205, 208, 213;
+  --signal: 251, 146, 60;
+  --bright: #e6e8eb;
+  --muted: rgba(var(--grey), 0.77);
+  --subtle: rgba(var(--grey), 0.62);
+  --faint: rgba(var(--grey), 0.34);
+  --rule: rgba(var(--grey), 0.085);
+  --wash: rgba(var(--grey), 0.05);
+  --wash-strong: rgba(var(--grey), 0.09);
+  --selected: rgba(var(--signal), 0.2);
+  --ground: #101012;
+  --panel: #18191b;
+  --panel-edge: rgba(255, 255, 255, 0.08);
+
+  display: grid;
+  grid-template-rows: 48px minmax(0, 1fr);
+  grid-template-columns: 232px minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--ground);
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.17);
+  color: var(--color-ink);
+  font: 14px / 1.5 var(--font-sans);
+  letter-spacing: 0;
+  user-select: none;
+}
+
+/* ---- The top ---- */
+
+.title-bar {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 0 8px 0 16px;
+}
+
+.title-bar .logo {
+  width: 18px;
+  height: 18px;
+  margin-right: 8px;
+}
+
+.tool {
+  display: grid;
+  flex: none;
+  width: 32px;
+  height: 30px;
+  place-items: center;
+  border-radius: 6px;
+  color: var(--muted);
+}
+
+.tool.on {
+  background: rgba(var(--grey), 0.11);
+  color: var(--bright);
+}
+
+button.tool:hover:not(:disabled) {
+  background: var(--wash-strong);
+  color: var(--bright);
+}
+
+.tool.faint,
+.tool:disabled {
+  color: var(--faint);
+  cursor: default;
+}
+
+.search {
+  display: flex;
+  flex: 0 1 428px;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  height: 32px;
+  margin: 0 auto;
+  padding: 0 11px;
+  border-radius: 8px;
+  background: rgba(var(--grey), 0.055);
+  color: var(--subtle);
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.search > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+label.search {
+  cursor: text;
+}
+
+.search:focus-within {
+  background: rgba(var(--grey), 0.09);
+  box-shadow: inset 0 0 0 1px rgba(var(--signal), 0.75);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  outline: 0;
+  color: var(--bright);
+}
+
+.search input::placeholder {
+  color: var(--subtle);
+}
+
+/* ---- The sidebar ---- */
+
+.side {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 8px 6px 9px;
+}
+
+.nav-row {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 8px;
+  color: var(--muted);
+  text-align: left;
+}
+
+.nav-row > span:not(.contents) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nav-row.heading {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+
+/* The plus at the end of a heading. */
+.nav-row.heading > span:last-child.contents svg {
+  margin-left: auto;
+  color: var(--subtle);
+}
+
+button.nav-row:hover {
+  background: var(--wash);
+}
+
+.nav-row.on {
+  background: rgba(var(--grey), 0.085);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  color: var(--bright);
+}
+
+/* How full the disk is, as a line below its name. */
+.disk {
+  position: relative;
+}
+
+.disk::after {
+  position: absolute;
+  right: 9px;
+  bottom: 1px;
+  left: 61px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--color-signal) 38%, var(--wash-strong) 38%);
+  content: "";
+}
+
+.disk small {
+  margin-left: auto;
+  color: var(--subtle);
+  font-size: 12.5px;
+}
+
+:is(.disk, .branch) .contents:first-child svg {
+  width: 12px;
+  height: 12px;
+  margin-right: -2px;
+  color: var(--subtle);
+}
+
+.separator {
+  height: 1px;
+  margin: 6px 9px;
+  background: var(--rule);
+}
+
+.favorites {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.favorites > * {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 7px 2px 5px;
+  border-radius: 8px;
+  background: rgba(var(--grey), 0.03);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.favorites > * > span:not(.contents) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.favorites button:hover {
+  background: var(--wash);
+}
+
+.favorites button.on {
+  background: rgba(var(--grey), 0.1);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
+  color: var(--bright);
+}
+
+.side-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  margin-top: auto;
+  padding-top: 6px;
+  color: var(--muted);
+}
+
+.side-foot i {
+  flex: 1;
+}
+
+/* ---- The folder ---- */
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 8px 8px 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 0 0 0.5px var(--panel-edge);
+}
+
+.path-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 44px;
+  padding: 0 8px;
+}
+
+.path-bar hr {
+  width: 1px;
+  height: 16px;
+  margin: 0 4px;
+  border: 0;
+  background: rgba(var(--grey), 0.13);
+}
+
+.path {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 32px;
+  margin: 0 6px 0 4px;
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(var(--grey), 0.05);
+  color: var(--subtle);
+  white-space: nowrap;
+}
+
+.path .crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* When it gets tight, the way there goes first and the folder itself last. */
+.path .crumb:last-child {
+  flex: none;
+  max-width: 100%;
+}
+
+.path svg {
+  width: 12px;
+  height: 12px;
+  opacity: 0.8;
+}
+
+.path b {
+  overflow: hidden;
+  color: var(--bright);
+  font-weight: 600;
+  text-overflow: ellipsis;
+}
+
+.status {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 30px;
+  padding: 0 20px;
+  overflow: hidden;
+  color: var(--subtle);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+/* ---- What there is to try, below a window ---- */
+
+.tries {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.tries button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
+  gap: 1px 13px;
+  min-height: 58px;
+  padding: 8px 15px;
+  border-radius: 8px;
+  background: #18191b;
+  box-shadow: inset 0 0 0 1px rgba(205, 208, 213, 0.13);
+  color: rgba(205, 208, 213, 0.66);
+  font: 12.5px / 1.45 var(--font-sans);
+  text-align: left;
+  transition:
+    background 0.15s,
+    box-shadow 0.15s;
+}
+
+.tries button:hover {
+  background: #222326;
+  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.6);
+}
+
+.tries button:active {
+  background: #2b241f;
+}
+
+.tries svg {
+  grid-row: 1 / 3;
+  width: 18px;
+  height: 18px;
+  color: var(--color-signal);
+}
+
+.tries :is(b, code) {
+  grid-column: 2;
+  overflow: hidden;
+  color: #e6e8eb;
+  font: 600 13.5px / 1.45 var(--font-sans);
+  text-overflow: ellipsis;
+}
+
+.tries button > span:not(.contents) {
+  grid-column: 2;
+}
+
+@media (max-width: 899.98px) {
+  .tries {
+    grid-auto-flow: row;
+    gap: 8px;
+    width: 100%;
+  }
+}

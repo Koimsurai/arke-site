@@ -1,23 +1,20 @@
 import type { TFunction } from 'i18next';
+import type { Item } from './disk';
 import { kindIndex, type Kind } from './library';
 
 /** The page is a folder: each of these files is one thing you can see on it. */
 export type PartId = 'title' | 'tagline' | 'download' | 'nav' | 'rainbow' | 'night' | 'window';
 
-export interface SiteFile {
+export interface SiteFile extends Item {
   part: PartId;
-  /** Position in the folder; also its id in a selection. */
-  id: number;
-  name: string;
-  kind: number;
-  time: number;
-  size: number;
+  /** Its part of the page is not shown. scene.ts sets this once the file has left the folder. */
   gone: boolean;
 }
 
 const MB = 1048576;
 
-export function siteFiles(t: TFunction): SiteFile[] {
+/** The files get the numbers from `first` on. */
+export function siteFiles(t: TFunction, first: number): SiteFile[] {
   const files: [PartId, string, Kind, number][] = [
     ['title', `${t('hero.title')}.txt`, 'text', 9],
     ['tagline', `${t('hero.tagline')}.txt`, 'text', 36],
@@ -27,13 +24,16 @@ export function siteFiles(t: TFunction): SiteFile[] {
     ['night', `${t('site.night')}.theme`, 'config', 731],
     ['window', 'Arke.exe', 'app', 61 * MB],
   ];
-  return files.map(([part, name, kind, size], id) => ({
+  return files.map(([part, name, kind, size], i) => ({
     part,
-    id,
+    id: first + i,
     name,
     kind: kindIndex(kind),
-    time: Date.UTC(2026, 11, 23, 11, 40 - id * 3),
+    time: Date.UTC(2026, 11, 23, 11, 40 - i * 3),
     size,
+    place: 'site',
+    from: null,
+    opens: part === 'rainbow' ? 'rainbow' : undefined,
     gone: false,
   }));
 }

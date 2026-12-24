@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import logo from '@/assets/arke/logo.svg?url';
+import { Art, Crumbs, TitleBar, Tools, WindowButtons } from '@/arke/Chrome';
 import { Icon } from '@/components/Icon';
 import { counted, formatCount, formatSeconds } from '@/home/format';
 import { eyePath } from '@/home/geometry';
 import { folderIcon } from '@/home/icons';
+import type { Kind } from '@/home/library';
 import { useLocale } from '@/i18n/locale-context';
 import { LINKS } from '@/lib/release';
 import { Pour, type Phase } from './pour';
@@ -19,6 +20,15 @@ const KEYS: Record<Task['id'], 'paste' | 'delete' | 'erase'> = {
   erase: 'erase',
   recycleFolder: 'delete',
   recycleFiles: 'delete',
+};
+
+const ICONS: Record<Task['id'], string> = {
+  copy: 'copy',
+  move: 'cut',
+  extract: 'zip',
+  erase: 'close',
+  recycleFolder: 'trash',
+  recycleFiles: 'trash',
 };
 
 /** All bars in the table have the same scale, which ends with the longest time. */
@@ -47,6 +57,25 @@ function Percent() {
   );
 }
 
+/** The files in either window. pour.ts writes them. */
+function Listing() {
+  const { t } = useTranslation();
+  return (
+    <>
+      <div className="heads">
+        <span>{t('window.columns.name')}</span>
+        <span>{t('window.columns.kind')}</span>
+        <span>{t('window.columns.size')}</span>
+      </div>
+      <div className="list">
+        <div className="rows" />
+        <p>{t('window.empty')}</p>
+      </div>
+      <div className="foot" />
+    </>
+  );
+}
+
 /** The second screen: the same files go into Arke and into File Explorer, side by side and in real time. */
 export function Speed() {
   const { t } = useTranslation();
@@ -60,7 +89,11 @@ export function Speed() {
   useEffect(() => {
     if (!sectionRef.current) return;
     const life = new AbortController();
-    const texts = { items: (total: number) => t('window.items', counted(total, locale)), folder: t('speed.source') };
+    const texts = {
+      items: (total: number) => t('window.items', counted(total, locale)),
+      kind: (kind: Kind) => t(`kinds.${kind}`),
+      folder: t('speed.source'),
+    };
     const pour = new Pour(sectionRef.current, locale, texts, setPhase, life.signal);
     pourRef.current = pour;
     window.addEventListener(
@@ -87,6 +120,7 @@ export function Speed() {
   const keys = KEYS[chosen.id];
   const from = t(chosen.asFolder ? 'speed.parent' : 'speed.source');
   const folder = chosen.removes ? from : t('speed.target');
+  const path = ['D:', ...(chosen.removes && !chosen.asFolder ? [t('speed.parent')] : []), folder];
   const total = formatCount(chosen.files, locale);
 
   return (
@@ -124,30 +158,43 @@ export function Speed() {
                 <span className="files">0</span> / {total}
               </p>
             </div>
-            <div className="frame">
-              <div className="bar">
-                {racer === 'arke' ? (
-                  <img src={logo} alt="" />
-                ) : (
-                  // oxlint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- our own SVG
-                  <span className="contents" dangerouslySetInnerHTML={{ __html: folderIcon }} />
-                )}
-                <b>{folder}</b>
-                <i />
-                {['win-min', 'win-max', 'win-close'].map((name) => (
-                  <Icon key={name} name={name} />
-                ))}
+            {racer === 'arke' ? (
+              <div className="frame arke">
+                <TitleBar search={t('window.searchIn', { folder })} />
+                <div className="main">
+                  <div className="path-bar">
+                    <Tools names={['arrow-up']} />
+                    <Crumbs names={path} />
+                    <Tools names={['cut', 'copy', 'trash', 'sort', 'view-list']} />
+                  </div>
+                  <Listing />
+                </div>
               </div>
-              <div className="heads">
-                <span>{t('window.columns.name')}</span>
-                <span>{t('window.columns.size')}</span>
+            ) : (
+              <div className="frame windows">
+                <div className="windows-tabs">
+                  <span className="windows-tab">
+                    <Art svg={folderIcon} />
+                    <b>{folder}</b>
+                    <Icon name="win-close" />
+                  </span>
+                  <Icon name="plus" />
+                  <i />
+                  <WindowButtons />
+                </div>
+                <div className="windows-path">
+                  {['arrow-left', 'arrow-right', 'arrow-up', 'refresh'].map((name) => (
+                    <Icon key={name} name={name} />
+                  ))}
+                  <Crumbs names={path} />
+                  <span className="windows-search">
+                    <span>{t('window.searchIn', { folder })}</span>
+                    <Icon name="search" />
+                  </span>
+                </div>
+                <Listing />
               </div>
-              <div className="list">
-                <div className="rows" />
-                <p>{t('window.empty')}</p>
-              </div>
-              <div className="foot" />
-            </div>
+            )}
             {racer === 'explorer' && (
               <div className="dialog" hidden>
                 <div className="bar">
@@ -188,9 +235,7 @@ export function Speed() {
             onClick={() => choose(task)}
           >
             <span>
-              <svg viewBox="0 0 8 10" aria-hidden="true">
-                <path d="M.5 .8v8.4L7.5 5z" />
-              </svg>
+              <Icon name={ICONS[task.id]} />
               {nameOf(task)}
             </span>
             <span className="lanes" aria-hidden="true">

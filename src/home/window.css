@@ -1,0 +1,996 @@
+/* The window of the first screen. Its glass and its lit edge are drawn in shaders.ts, what all Arke windows share is in
+   chrome.css; this is the rest. */
+.hero .window {
+  --wide: max(74%, min(1200px, 100% - 160px));
+  --panel: rgba(20, 21, 23, 0.72);
+
+  position: absolute;
+  top: calc(28px + 13.1 * var(--degree));
+  bottom: 26px;
+  left: calc((100% - var(--wide)) / 2);
+  width: var(--wide);
+  z-index: 4;
+  grid-template-columns: 232px minmax(0, 1fr) 280px;
+  background: none;
+  box-shadow: none;
+}
+
+/* Without WebGL there is no glass, and a maximized window covers the title and the line. */
+.hero.flat .window,
+.hero .window.large {
+  background: #101113;
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+}
+
+.hero .window:is(.slim, .no-preview) {
+  grid-template-columns: 232px minmax(0, 1fr);
+}
+
+.hero .window.no-side {
+  grid-template-columns: minmax(0, 1fr) 280px;
+}
+
+.hero .window.no-side:is(.slim, .no-preview) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.hero .window.split {
+  grid-template-columns: 232px minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.hero .window.split.no-side {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.no-side .side,
+.window:is(.slim, .no-preview, .split) .preview,
+.window:is(.slim, .split) .preview-toggle {
+  display: none;
+}
+
+.no-side .main:not(.main ~ .main) {
+  margin-left: 8px;
+}
+
+/* Too narrow for the preview, and scene.ts has not said so yet. */
+@media (max-width: 1199.98px) {
+  .hero .window:not([style]) {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .window:not([style]) :is(.preview, .preview-toggle) {
+    display: none;
+  }
+}
+
+/* ---- The sidebar ---- */
+
+.side-top {
+  flex: 1;
+  min-height: 0;
+  margin-right: -6px;
+  padding-right: 6px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+
+.tabs-head {
+  display: flex;
+  align-items: center;
+}
+
+.tabs-head .nav-row {
+  flex: 1;
+}
+
+.workspace {
+  display: grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 4.5px;
+  color: #17181a;
+}
+
+.workspace svg {
+  width: 13px;
+  height: 13px;
+}
+
+.tab {
+  position: relative;
+}
+
+.tab .nav-row {
+  gap: 6px;
+}
+
+/* A divided tab shows both of its folders. */
+.half {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.half > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.half + .half {
+  padding-left: 8px;
+  border-left: 1px solid var(--rule);
+}
+
+.half:not(.on):has(~ .half.on),
+.half.on ~ .half {
+  opacity: 0.62;
+}
+
+/* The tabs that can be closed leave room for the button. */
+.tab .nav-row:not(:last-child) {
+  padding-right: 32px;
+}
+
+.tab .close {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--muted);
+}
+
+.tab .close svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+}
+
+.tab:hover .close svg,
+.nav-row.on + .close svg,
+.tab .close:focus-visible svg {
+  opacity: 1;
+}
+
+.tab .close:hover {
+  background: var(--wash-strong);
+  color: var(--bright);
+}
+
+#workspaces {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+}
+
+#workspaces button {
+  display: grid;
+  width: 28px;
+  height: 30px;
+  place-items: center;
+  border-radius: 7px;
+}
+
+#workspaces button:hover {
+  background: var(--wash);
+}
+
+#workspaces button.on {
+  background: rgba(var(--grey), 0.1);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.09);
+}
+
+/* There is something on the shelf. */
+#shelf.holds {
+  color: var(--color-signal);
+}
+
+/* ---- The folder ---- */
+
+.window .main {
+  container-type: inline-size;
+}
+
+.window .main.active {
+  background: linear-gradient(rgba(var(--signal), 0.035), rgba(var(--signal), 0.035)) var(--panel);
+  box-shadow: 0 0 0 1px rgba(var(--signal), 0.7);
+}
+
+/* Only there while something can be pasted. */
+.window [data-do="paste"]:disabled {
+  display: none;
+}
+
+.path button:hover {
+  color: var(--bright);
+}
+
+.bin-bar {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding: 2px 12px 8px;
+}
+
+.bin-bar button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 7px;
+  background: var(--wash);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bin-bar button:hover {
+  background: var(--wash-strong);
+  color: var(--bright);
+}
+
+.columns,
+[data-view="details"] .row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--time, 124px) var(--kind, 84px) var(--size, 78px);
+  align-items: center;
+  column-gap: 14px;
+}
+
+/* Longer words: "Data de modificação", "Carpeta de archivos", "100 000 elementos". */
+.window:lang(es),
+.window:lang(pt) {
+  --time: 148px;
+  --kind: 112px;
+}
+
+.window:lang(ko) {
+  --time: 132px;
+}
+
+.window:lang(de),
+.window:lang(es),
+.window:lang(fr),
+.window:lang(ko) {
+  --size: 108px;
+}
+
+.columns {
+  flex: none;
+  height: 32px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--subtle);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.columns button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+}
+
+.columns button:first-child {
+  padding-left: 27px;
+}
+
+.columns button:last-child {
+  flex-direction: row-reverse;
+}
+
+.columns svg {
+  opacity: 0;
+  transition: transform 0.15s;
+}
+
+.columns .descending svg {
+  transform: rotate(180deg);
+}
+
+.columns .on svg {
+  opacity: 1;
+}
+
+.columns button.on {
+  color: var(--bright);
+  font-weight: 600;
+}
+
+.columns button:hover {
+  color: var(--bright);
+}
+
+.window .list {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin-top: 4px;
+  overflow: hidden auto;
+  outline: 0;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--grey), 0.24) transparent;
+}
+
+.window .rows {
+  position: relative;
+  min-height: 100%;
+  margin: 0 6px;
+}
+
+.row {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--bright);
+  font-size: 13px;
+}
+
+[data-view="details"] .row {
+  right: 0;
+  left: 0;
+}
+
+.row:hover,
+.row.hover {
+  background-color: var(--wash);
+}
+
+.row.selected {
+  background-color: rgba(var(--signal), 0.17);
+  --subtle: var(--muted);
+}
+
+.row.cut > * {
+  opacity: 0.45;
+}
+
+.row .name {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.row span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row mark {
+  background: none;
+  color: var(--color-signal);
+}
+
+.row .cell {
+  overflow: hidden;
+  color: var(--subtle);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row .cell:last-child {
+  color: var(--muted);
+  text-align: right;
+}
+
+.row input {
+  flex: 1;
+  min-width: 0;
+  height: 24px;
+  margin-left: -7px;
+  padding: 0 6px;
+  border-radius: 4px;
+  outline: 1px solid var(--color-signal);
+  background: rgba(var(--grey), 0.1);
+  color: var(--bright);
+}
+
+/* The views with pictures. The clear border keeps the cells apart. */
+:is([data-view="icons"], [data-view="photos"]) .row {
+  flex-direction: column;
+  gap: 6px;
+  height: 118px;
+  padding: 8px 4px 4px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  text-align: center;
+}
+
+[data-view="photos"] .row {
+  height: 134px;
+  padding: 5px;
+}
+
+.row .art {
+  display: grid;
+  flex: none;
+  width: 100%;
+  height: 62px;
+  place-items: center;
+}
+
+[data-view="photos"] .art {
+  height: 94px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: rgba(4, 4, 5, 0.45);
+}
+
+.art :is(svg, img) {
+  width: 52px;
+  height: 52px;
+}
+
+.art img {
+  width: 88px;
+  height: 58px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+[data-view="photos"] .art img {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+:is([data-view="icons"], [data-view="photos"]) .row :is(span, input) {
+  flex: none;
+  width: 100%;
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+[data-view="icons"] .row span {
+  display: -webkit-box;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.nothing {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  padding: 20px;
+  place-items: center;
+  color: var(--subtle);
+  text-align: center;
+}
+
+/* ---- The page called Home ---- */
+
+.home {
+  padding: 6px 14px 18px;
+}
+
+.home h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 12px 0 9px;
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.home .cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.home button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  border-radius: 8px;
+  color: var(--bright);
+  text-align: left;
+}
+
+.home .cards button {
+  min-height: 48px;
+  padding: 8px 12px;
+  background: rgba(var(--grey), 0.045);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+}
+
+.home button:hover {
+  background: var(--wash-strong);
+}
+
+.home button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.home em {
+  color: var(--subtle);
+  font-size: 12.5px;
+  font-style: normal;
+  white-space: nowrap;
+}
+
+.home .space {
+  grid-column: span 2;
+}
+
+.home .space span {
+  flex: 1;
+}
+
+.home .space i {
+  display: block;
+  height: 4px;
+  margin: 6px 0 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--color-signal) 38%, var(--wash-strong) 38%);
+}
+
+.home .recent button {
+  width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.home .recent span {
+  flex: 1;
+}
+
+/* ---- What is selected ---- */
+
+.window .preview {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  margin: 0 8px 8px 0;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 0 0 0.5px var(--panel-edge);
+}
+
+.picture {
+  display: grid;
+  flex: none;
+  height: 150px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 6px;
+  background: rgba(4, 4, 5, 0.72);
+  box-shadow: inset 0 0 0 0.5px var(--panel-edge);
+}
+
+.picture canvas,
+.large-icon img {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+}
+
+.large-icon:has(img) {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.large-icon svg {
+  width: 88px;
+  height: 88px;
+}
+
+.preview-name {
+  display: flex;
+  gap: 10px;
+  margin: 14px 4px 16px;
+  line-height: 1.4;
+}
+
+.preview-name b {
+  color: var(--bright);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.preview-name svg {
+  margin-top: 2px;
+}
+
+:is(.preview, #look) h2 {
+  margin: 0 4px 9px;
+  color: var(--subtle);
+  font-size: 12.5px;
+  font-weight: 400;
+}
+
+:is(.preview, #look) dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 9px 14px;
+  margin: 0 4px;
+  font-size: 12.5px;
+}
+
+:is(.preview, #look) dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--subtle);
+}
+
+:is(.preview, #look) dt svg {
+  width: 14px;
+  height: 14px;
+}
+
+:is(.preview, #look) dd {
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- Quick Look, and Properties with it ---- */
+
+#look {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  background: rgba(6, 6, 8, 0.6);
+  color: var(--color-ink);
+  font: 14px / 1.5 var(--font-sans);
+  animation: appear 0.14s;
+}
+
+#look .card {
+  position: relative;
+  width: min(760px, 100% - 40px);
+  padding: 52px 14px 16px;
+  border-radius: 10px;
+  background: #18191c;
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.2),
+    0 26px 80px rgba(0, 0, 0, 0.7);
+  animation: arrive 0.24s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+#look .picture {
+  height: min(440px, 58vh);
+}
+
+#look .preview-name {
+  position: absolute;
+  top: 0;
+  right: 56px;
+  left: 14px;
+  align-items: center;
+  height: 52px;
+  margin: 0 4px;
+}
+
+#look .preview-name svg {
+  margin: 0;
+}
+
+#look .tool {
+  position: absolute;
+  top: 11px;
+  right: 10px;
+}
+
+#look.photo:not(.details) :is(h2, dl) {
+  display: none;
+}
+
+/* Properties, and files without a picture: small, because what matters is the list. */
+#look:is(.details, :not(.photo)) .card {
+  width: min(400px, 100% - 40px);
+}
+
+#look:is(.details, :not(.photo)) .picture {
+  height: 170px;
+}
+
+#look h2 {
+  margin-top: 16px;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes arrive {
+  from {
+    transform: scale(0.965);
+  }
+}
+
+/* ---- Menus ---- */
+
+#menu {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9;
+}
+
+.menu {
+  position: absolute;
+  width: max-content;
+  min-width: 232px;
+  max-width: 340px;
+  padding: 5px;
+  border-radius: 10px;
+  background: #222326;
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.17),
+    0 18px 50px rgba(0, 0, 0, 0.6);
+  color: var(--color-ink);
+  font: 13px / 1.4 var(--font-sans);
+  user-select: none;
+}
+
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  outline: 0;
+  white-space: nowrap;
+}
+
+.menu button:disabled {
+  opacity: 0.36;
+  cursor: default;
+}
+
+.menu button:focus-visible,
+.menu button.open,
+.menu button:hover:not(:disabled) {
+  background: rgba(var(--grey), 0.1);
+  color: var(--bright);
+}
+
+.menu button > span:not(.workspace) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.menu i {
+  flex: none;
+  width: 16px;
+}
+
+.menu em {
+  display: flex;
+  margin-left: auto;
+  padding-left: 18px;
+  color: var(--subtle);
+  font-size: 12px;
+  font-style: normal;
+}
+
+.menu em svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* The tick of the choice that is in force. */
+.menu [aria-checked] > svg:last-child {
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  color: var(--color-signal);
+}
+
+.menu em + svg:last-child {
+  margin-left: 0;
+}
+
+.menu .icons {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.menu .icons button {
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 58px;
+  height: 48px;
+  padding: 0 4px;
+  font-size: 12px;
+}
+
+.menu .with-extra {
+  display: flex;
+}
+
+.menu [data-extra] {
+  flex: none;
+  justify-content: center;
+  width: 30px;
+  padding: 0;
+  color: var(--subtle);
+}
+
+.menu [data-extra] svg {
+  width: 13px;
+  height: 13px;
+}
+
+.menu p {
+  max-width: 260px;
+  padding: 5px 10px;
+  color: var(--subtle);
+  font-size: 12.5px;
+}
+
+.menu hr {
+  height: 1px;
+  margin: 4px;
+  border: 0;
+  background: var(--rule);
+}
+
+/* ---- Dragging files ---- */
+
+#ghost {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  max-width: 280px;
+  color: var(--color-ink);
+  font: 13px / 1.4 var(--font-sans);
+  pointer-events: none;
+}
+
+#ghost div {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: #222326;
+  box-shadow:
+    0 0 0 0.5px rgba(255, 255, 255, 0.2),
+    0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+#ghost span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#ghost em {
+  padding: 0 6px;
+  border-radius: 8px;
+  background: var(--color-signal);
+  color: #1a0f0a;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+#ghost p {
+  width: max-content;
+  max-width: 100%;
+  margin-top: 5px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  background: rgba(16, 16, 18, 0.92);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.hero .drop {
+  background-color: rgba(var(--signal), 0.13);
+  box-shadow: inset 0 0 0 1px rgba(var(--signal), 0.75);
+}
+
+/* ---- Narrow folders: a divided window, and phones ---- */
+
+@container (max-width: 560px) {
+  .columns,
+  [data-view="details"] .row {
+    grid-template-columns: minmax(0, 1fr) var(--time, 124px) var(--size, 78px);
+  }
+
+  .columns > :nth-child(3),
+  [data-view="details"] .row > :nth-child(3),
+  .home .recent em:last-child {
+    display: none;
+  }
+}
+
+@container (max-width: 460px) {
+  .columns,
+  [data-view="details"] .row {
+    grid-template-columns: minmax(0, 1fr) var(--size, 84px);
+  }
+
+  .columns > :nth-child(2),
+  [data-view="details"] .row > :nth-child(2),
+  .path-bar .roomy {
+    display: none;
+  }
+}
+
+@container (max-width: 310px) {
+  .path-bar .edit {
+    display: none;
+  }
+
+  .home .space {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 899.98px) {
+  .window .preview,
+  .window .side,
+  .window .title-bar .tool,
+  .window .divide,
+  .window .preview-toggle {
+    display: none;
+  }
+
+  .hero .window {
+    --wide: calc(100% - 20px);
+
+    bottom: 12px;
+  }
+
+  .hero .window,
+  .hero .window:is(.slim, .no-preview, .no-side, .split),
+  .hero .window:not([style]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* There is room for the side that has the keys only. */
+  .split .main:not(.active) {
+    display: none;
+  }
+
+  .window .main,
+  .no-side .main:not(.main ~ .main) {
+    margin: 0 6px 6px;
+  }
+}

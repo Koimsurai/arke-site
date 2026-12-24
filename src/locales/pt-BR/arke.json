@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "Pasta do usuário",
+    "desktop": "Área de Trabalho",
+    "downloads": "Downloads",
+    "documents": "Documentos"
+  },
+  "col": {
+    "location": "Local"
+  },
+  "search": {
+    "results_in": "Resultados da pesquisa em {{place}}"
+  },
+  "filter": {
+    "computer_placeholder": "Pesquisar neste computador"
+  },
+  "menu": {
+    "cut": "Recortar",
+    "copy": "Copiar",
+    "paste": "Colar",
+    "paste_into": "Colar na pasta",
+    "rename": "Renomear",
+    "delete": "Excluir",
+    "open": "Abrir",
+    "open_in_new_tab": "Abrir em nova guia",
+    "open_in_split": "Abrir no painel dividido",
+    "move_to_new_folder": "Mover para nova pasta",
+    "compress": "Compactar em “{{name}}”",
+    "extract_here": "Extrair aqui",
+    "add_to_shelf": "Adicionar à prateleira",
+    "copy_path": "Copiar caminho",
+    "properties": "Propriedades",
+    "new": "Novo",
+    "new_sub_folder": "Pasta",
+    "new_text_file": "Novo documento de texto",
+    "view": "Exibir",
+    "refresh": "Atualizar",
+    "undo": "Desfazer",
+    "select_all": "Selecionar tudo"
+  },
+  "ctx": {
+    "view_details": "Detalhes",
+    "view_list": "Lista",
+    "view_icons": "Ícones grandes",
+    "view_photos": "Fotos",
+    "new_folder": "Nova pasta",
+    "split_on": "Dividir em dois painéis"
+  },
+  "window": {
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "close": "Fechar janela"
+  },
+  "drive": {
+    "local": "Disco Local"
+  },
+  "recycle": {
+    "title": "Lixeira",
+    "empty": "A Lixeira está vazia",
+    "restore": "Restaurar",
+    "purge": "Excluir permanentemente",
+    "restore_all": "Restaurar tudo",
+    "empty_bin": "Esvaziar Lixeira",
+    "col_from": "Local original",
+    "col_deleted": "Data de exclusão"
+  },
+  "shelf": {
+    "title": "Prateleira",
+    "empty": "Arraste para cá arquivos de pastas diferentes e depois copie ou mova todos juntos. Os arquivos originais ficam onde estão.",
+    "copy_here": "Copiar para cá",
+    "move_here": "Mover para cá",
+    "clear": "Limpar prateleira",
+    "remove": "Remover da prateleira"
+  },
+  "ops": {
+    "new_folder_name": "Nova pasta",
+    "new_text_file_name": "Novo Documento de Texto"
+  },
+  "settings": {
+    "title": "Configurações",
+    "appearance": "Aparência",
+    "show_extensions": "Mostrar extensões de nomes de arquivos",
+    "sort_by": "Ordenar por",
+    "ascending": "Crescente",
+    "descending": "Decrescente",
+    "folders": "Pastas",
+    "folders_first": "Seguir a direção da ordem",
+    "folders_always_first": "Sempre primeiro",
+    "folders_mixed": "Misturadas com os arquivos"
+  },
+  "home": {
+    "title": "Página Inicial",
+    "recent": "Arquivos recentes",
+    "drives": "Unidades",
+    "space": "{{free}} livres de {{total}}"
+  },
+  "sidebar": {
+    "this_pc": "Este Computador",
+    "network": "Rede",
+    "network_hint": "As pastas compartilhadas que você abrir aparecem aqui",
+    "favorites": "Favoritos",
+    "tabs": "Guias",
+    "new_tab": "Nova guia"
+  },
+  "cmd": {
+    "refresh": "Atualizar",
+    "quick_look": "Visualização rápida",
+    "toggle_sidebar": "Recolher ou expandir a barra lateral"
+  }
+}

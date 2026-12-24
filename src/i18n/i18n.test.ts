@@ -57,12 +57,13 @@ function flat(value: unknown, path = ''): [string, string][] {
 const holesIn = (text: string) => (text.match(/\{\{\w+\}\}/g) ?? []).toSorted();
 
 describe.each(LOCALES)('the texts in %s', (locale) => {
-  const { common, docs, names } = textsIn(locale);
+  const { arke, common, docs, names } = textsIn(locale);
   const { t } = createI18n(locale);
 
   it('are the same ones as in the other languages, with the same things to fill in', () => {
-    const texts = new Map(flat({ common, docs }).filter(([path]) => !/_(?:one|few)$/.test(path)));
-    const others = new Map(flat({ common: textsIn('zh-TW').common, docs: textsIn('zh-TW').docs }));
+    const texts = new Map(flat({ arke, common, docs }).filter(([path]) => !/_(?:one|few)$/.test(path)));
+    const { names: _, ...inChinese } = textsIn('zh-TW');
+    const others = new Map(flat(inChinese));
     expect([...texts.keys()].toSorted()).toEqual([...others.keys()].toSorted());
     for (const [path, text] of texts) {
       expect(text, path).not.toBe('');
