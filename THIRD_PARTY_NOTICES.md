@@ -1,0 +1,38 @@
+# Third-party notices
+
+The packages and fonts the website is made with are listed in `package.json`. Each build writes the
+license texts of everything that ends up in the browser to `licenses.txt`, which is served with the
+site. The fonts are Instrument Serif, Source Serif 4 and Noto Serif (TC, SC, JP and KR), all under the
+SIL Open Font License 1.1.
+
+The pictures in `src/assets/photos` are not photographs. `scripts/photos/render.mjs` draws them with
+`scene.glsl`; no other pictures are used in them.
+
+## Hash without Sine
+
+The function `h2` in `scripts/photos/scene.glsl` is `hash12` from
+[Hash without Sine](https://www.shadertoy.com/view/4djSRW).
+
+```text
+MIT License
+
+Copyright (c) 2014 David Hoskins
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```

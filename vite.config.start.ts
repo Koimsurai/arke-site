@@ -10,5 +10,10 @@ export default defineConfig({
   resolve: {
     alias: [{ find: '@', replacement: path.resolve(import.meta.dirname, './src') }],
   },
+  build: {
+    // The license texts of the packages and fonts have to come with the site.
+    license: { fileName: 'licenses.txt' },
+    rolldownOptions: { output: { postBanner: '/* Licenses of the packages in this file: /licenses.txt */' } },
+  },
   plugins: [tailwindcss(), tanstackStart(), viteReact(), nitro({ compressPublicAssets: { gzip: true, brotli: true } })],
 });

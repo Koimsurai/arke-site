@@ -2,6 +2,15 @@ import { expect, test, type Page } from '@playwright/test';
 
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
+test('the licenses of the packages and fonts come with the site', async ({ request }) => {
+  const response = await request.get('/licenses.txt', { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  const text = await response.text();
+  for (const name of ['react-dom', 'i18next', '@fontsource/instrument-serif', '@fontsource/noto-serif-tc']) {
+    expect(text).toContain(`## ${name} - `);
+  }
+});
+
 test.describe('changelog', () => {
   test('all releases are there, and an old one can be linked to', async ({ page }) => {
     await page.goto('/changelog#0.13.0');
