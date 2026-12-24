@@ -21,6 +21,9 @@ const KEYS: Record<Task['id'], 'paste' | 'delete' | 'erase'> = {
   recycleFiles: 'delete',
 };
 
+/** All bars in the table have the same scale, which ends with the longest time. */
+const LONGEST = Math.max(...TASKS.map((task) => task.explorer));
+
 /** A straight piece of the line from the first screen, opened up around the text. */
 const FLAT = { width: 236, centreY: 100_022 };
 const EYE = { angle: 0, radius: 100_000, half: 58, height: 19, tip: 56 };
@@ -67,7 +70,7 @@ export function Speed() {
         if (!pour.hasKeys || !keys) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        if (keys === keysRef.current) pour.start();
+        if (keys === keysRef.current) pour.press();
       },
       { capture: true, signal: life.signal },
     );
@@ -79,6 +82,7 @@ export function Speed() {
     setChosen(task);
     keysRef.current = KEYS[task.id];
     pourRef.current?.choose(task);
+    pourRef.current?.startOver();
   };
   const keys = KEYS[chosen.id];
   const from = t(chosen.asFolder ? 'speed.parent' : 'speed.source');
@@ -92,7 +96,7 @@ export function Speed() {
       <button
         type="button"
         className="go"
-        onClick={() => (phase === 'ready' ? pourRef.current?.start() : pourRef.current?.reset())}
+        onClick={() => (phase === 'ready' ? pourRef.current?.start() : pourRef.current?.startOver())}
       >
         <svg viewBox="0 0 236 44" aria-hidden="true">
           <path className="rim" d={eyePath(FLAT, EYE)} />
@@ -170,6 +174,7 @@ export function Speed() {
       <div className="tasks">
         <div className="task head">
           <span>{t('speed.task')}</span>
+          <span className="lanes" />
           <span>{t('speed.arke')}</span>
           <span>{t('speed.explorer')}</span>
         </div>
@@ -178,10 +183,21 @@ export function Speed() {
             key={task.id}
             type="button"
             className="task"
+            data-task={task.id}
             aria-pressed={task === chosen}
             onClick={() => choose(task)}
           >
-            <span>{nameOf(task)}</span>
+            <span>
+              <svg viewBox="0 0 8 10" aria-hidden="true">
+                <path d="M.5 .8v8.4L7.5 5z" />
+              </svg>
+              {nameOf(task)}
+            </span>
+            <span className="lanes" aria-hidden="true">
+              {RACERS.map((racer) => (
+                <i key={racer} data-lane={racer} style={{ width: `${(task[racer] / LONGEST) * 100}%` }} />
+              ))}
+            </span>
             {RACERS.map((racer) => (
               <span key={racer}>{t('speed.took', { time: formatSeconds(task[racer], locale) })}</span>
             ))}

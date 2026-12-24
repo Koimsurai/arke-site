@@ -2,12 +2,11 @@ import type { TFunction } from 'i18next';
 import type { Locale } from '@/i18n/locales';
 import { find, type Listen } from './dom';
 import { counted, escapeHtml, formatSize, formatTime } from './format';
-import { folderIcon, kindIcon, placeIcon } from './icons';
+import { folderIcon, kindIcon, lineIcon, placeIcon } from './icons';
 import { FILE_COUNT, KINDS, NEWEST, kindIndex, kindOfName, type Library, type SortKey } from './library';
 import type { NameBook } from './names';
 import type { SiteFile } from './site-files';
-
-export type Place = 'site' | 'rainbow' | keyof NameBook['folders'];
+import { makeWorkspaces, tabOn, type Place, type Tab, type Workspace, type WorkspaceId } from './workspaces';
 
 export interface Entry {
   id: number;
@@ -33,11 +32,32 @@ interface Setup {
   /** The selection, the folder or the list changed. */
   onChange: () => void;
   onScroll: () => void;
+  /** The list of all workspaces is asked for at `button`, above or below it. */
+  onWorkspaces: (button: HTMLElement, above: boolean) => void;
 }
 
-/** The file list of the small Arke in the page: folders, search, sorting and selection. */
+/** A row in the list of workspaces. */
+export interface WorkspaceRow {
+  id: WorkspaceId;
+  name: string;
+  icon: string;
+  tabs: string;
+  now: boolean;
+}
+
+const FAVORITES = ['desktop', 'downloads', 'documents'] as const;
+const isFavorite = (place: Place): place is (typeof FAVORITES)[number] => FAVORITES.some((name) => name === place);
+
+const tile = ({ icon, color }: Workspace) =>
+  `<span class="workspace" style="background:${color}">${lineIcon(icon)}</span>`;
+
+/** The buttons of the sidebar are written anew; this is how to find the one that had the focus again. */
+const FOCUSABLE = ['place', 'tab', 'workspace'];
+
+/** The small Arke in the page: workspaces, tabs, folders, search, sorting and selection. */
 export class Explorer {
-  place: Place = 'site';
+  private readonly workspaces = makeWorkspaces();
+  private here: Workspace = this.workspaces[0];
   readonly selection = new Set<number>();
   /** The row keyboard moves and Shift selections start from. */
   anchor = 0;
@@ -52,8 +72,6 @@ export class Explorer {
   private query = '';
   private small: Entry[] = [];
   private view: Int32Array = new Int32Array(0);
-  private readonly before: Place[] = [];
-  private readonly after: Place[] = [];
   private readonly sorts = new Map<Place, [SortKey, boolean]>();
 
   constructor(private readonly setup: Setup) {
@@ -63,13 +81,10 @@ export class Explorer {
     this.search = find<HTMLInputElement>(root, '#search');
     this.selection.add(0);
 
-    listen(find(root, '#back'), 'click', () => this.travel(this.before, this.after));
-    listen(find(root, '#forward'), 'click', () => this.travel(this.after, this.before));
+    listen(find(root, '#back'), 'click', () => this.travel(this.tab.before, this.tab.after));
+    listen(find(root, '#forward'), 'click', () => this.travel(this.tab.after, this.tab.before));
     listen(find(root, '#up'), 'click', () => this.go('site'));
-    listen<MouseEvent>(root, 'click', (e) => {
-      const target = (e.target as Element).closest<HTMLElement>('[data-place]');
-      if (target) this.go(target.dataset.place as Place);
-    });
+    this.wireSidebar(find(root, '.side'));
     listen<MouseEvent>(find(root, '#columns'), 'click', (e) => {
       const button = (e.target as Element).closest('button');
       if (button) this.sortBy(button.dataset.key as SortKey);
@@ -82,6 +97,42 @@ export class Explorer {
     listen(this.list, 'scroll', () => this.renderRows(), { passive: true });
     listen<MouseEvent>(this.list, 'mousedown', (e) => this.press(e));
     listen<KeyboardEvent>(this.list, 'keydown', (e) => this.key(e));
+  }
+
+  /** Clicks do what they do in Arke; with the middle button or Ctrl a favourite opens in a tab of its own. */
+  private wireSidebar(side: HTMLElement) {
+    const { listen } = this.setup;
+    const buttonOf = (e: Event) => (e.target as Element).closest<HTMLElement>('button');
+    listen<MouseEvent>(side, 'click', (e) => {
+      const button = buttonOf(e);
+      const { place, tab, close, workspace } = button?.dataset ?? {};
+      if (place && (e.ctrlKey || e.metaKey)) this.openBeside(place as Place, e.shiftKey);
+      else if (place) this.go(place as Place);
+      else if (tab) this.show(this.here, Number(tab));
+      else if (close) this.close(this.here.tabs[Number(close)]);
+      else if (button?.id === 'workspace') this.setup.onWorkspaces(button, false);
+      else if (button && workspace === this.here.id) this.setup.onWorkspaces(button, true);
+      else if (workspace) this.openWorkspace(workspace as WorkspaceId);
+    });
+    listen<MouseEvent>(side, 'auxclick', (e) => {
+      const { place, tab } = buttonOf(e)?.dataset ?? {};
+      if (e.button !== 1) return;
+      if (place) this.openBeside(place as Place, e.shiftKey);
+      if (tab) this.close(this.here.tabs[Number(tab)]);
+    });
+    // Otherwise the middle button starts to scroll the page.
+    listen<MouseEvent>(side, 'mousedown', (e) => {
+      if (e.button === 1) e.preventDefault();
+    });
+  }
+
+  private get tab(): Tab {
+    return this.here.tabs[this.here.active];
+  }
+
+  /** The folder that is shown. */
+  get place(): Place {
+    return this.tab.place;
   }
 
   get length(): number {
@@ -115,11 +166,89 @@ export class Explorer {
     return total;
   }
 
+  /** Goes to a folder in the tab that is shown. */
   go(place: Place) {
-    if (place === this.place) return;
-    this.before.push(this.place);
-    this.after.length = 0;
+    const { tab } = this;
+    if (place === tab.place) return;
+    tab.before.push(tab.place);
+    tab.after.length = 0;
     this.open(place);
+  }
+
+  /** Shows the page as a folder, in the tab that already has it if there is one. */
+  goToSite() {
+    const at = this.here.tabs.findIndex((tab) => tab.place === 'site');
+    if (at < 0) this.go('site');
+    else this.show(this.here, at);
+  }
+
+  openWorkspace(id: WorkspaceId) {
+    const next = this.workspaces.find((workspace) => workspace.id === id);
+    if (next) this.show(next, next.active);
+  }
+
+  workspaceRows(): WorkspaceRow[] {
+    const { t } = this.setup;
+    return this.workspaces.map((workspace) => ({
+      id: workspace.id,
+      name: t(`window.workspaces.${workspace.id}`),
+      icon: tile(workspace),
+      tabs: t('window.tabs', counted(this.tabsOf(workspace).length, this.setup.locale)),
+      now: workspace === this.here,
+    }));
+  }
+
+  /** The rainbow can be deleted while a tab or a way back still leads to it. */
+  private exists(place: Place): boolean {
+    return place !== 'rainbow' || this.setup.files.some((file) => file.part === 'rainbow' && !file.gone);
+  }
+
+  private tabsOf(workspace: Workspace): Tab[] {
+    return workspace.tabs.filter((tab) => this.exists(tab.place));
+  }
+
+  private openBeside(place: Place, show: boolean) {
+    const at = this.here.active + 1;
+    this.here.tabs.splice(at, 0, tabOn(place));
+    if (show) this.show(this.here, at);
+    else this.renderChrome();
+  }
+
+  /** The last tab stays: closing it would close Arke. */
+  private close(tab: Tab) {
+    const { here } = this;
+    const shown = this.tabsOf(here);
+    if (shown.length < 2) return;
+    const at = shown.indexOf(tab);
+    const next = tab === this.tab ? (shown[at + 1] ?? shown[at - 1]) : this.tab;
+    if (next !== this.tab) this.show(here, here.tabs.indexOf(next));
+    here.tabs.splice(here.tabs.indexOf(tab), 1);
+    here.active = here.tabs.indexOf(next);
+    this.renderChrome();
+  }
+
+  /** Changes the tab or the workspace. What is shown now will be there again on the way back. */
+  private show(workspace: Workspace, active: number) {
+    if (workspace === this.here && active === this.here.active) return;
+    this.tab.selected = [...this.selection];
+    this.tab.anchor = this.anchor;
+    this.tab.scroll = this.list.scrollTop;
+    this.keepOrder();
+    this.here = workspace;
+    workspace.active = active;
+    if (!this.exists(this.place)) {
+      const other = workspace.tabs.findIndex((tab) => this.exists(tab.place));
+      if (other < 0) this.tab.place = 'site';
+      else workspace.active = other;
+    }
+    const { selected, anchor, scroll } = this.tab;
+    this.enter();
+    const { library } = this.setup;
+    this.select(selected.filter((id) => (this.place === 'rainbow' ? !library.removed[id] : this.rowOf(id) >= 0)));
+    this.anchor = Math.max(0, Math.min(anchor, this.length - 1));
+    this.list.scrollTop = scroll;
+    this.renderRows();
+    this.showStatus();
   }
 
   select(ids: Iterable<number>) {
@@ -165,24 +294,54 @@ export class Explorer {
   }
 
   renderChrome() {
-    const { window: root, t, files } = this.setup;
-    const tab = (place: Place, icon: string, className: string) =>
-      `<button data-place="${place}" class="${className}${place === this.place ? ' on' : ''}">${icon}<span>${escapeHtml(this.titleOf(place))}</span></button>`;
-    find(root, '#favorites').innerHTML =
-      tab('desktop', placeIcon('desktop'), '') +
-      tab('downloads', placeIcon('download'), '') +
-      tab('documents', placeIcon('documents'), '');
-    const rainbow = files.some((f) => f.part === 'rainbow' && !f.gone);
-    find(root, '#tabs').innerHTML = (['site', ...(rainbow ? ['rainbow'] : []), 'design'] as Place[])
-      .map((place) => tab(place, folderIcon, 'nav-row'))
+    const { window: root, t } = this.setup;
+    const { focused } = this;
+    const name = (place: Place) => `<span>${escapeHtml(this.titleOf(place))}</span>`;
+    find(root, '#favorites').innerHTML = FAVORITES.map(
+      (place) =>
+        `<button data-place="${place}"${this.lit(place === this.place)}>${placeIcon(place)}${name(place)}</button>`,
+    ).join('');
+    const tabs = this.tabsOf(this.here);
+    find(root, '#tabs').innerHTML = tabs
+      .map((tab) => {
+        const at = this.here.tabs.indexOf(tab);
+        const icon = isFavorite(tab.place) ? placeIcon(tab.place, 16) : folderIcon;
+        const close =
+          tabs.length > 1
+            ? `<button data-close="${at}" class="close" aria-label="${t('window.closeTab')}">${lineIcon('close')}</button>`
+            : '';
+        return `<div class="tab"><button data-tab="${at}"${this.lit(tab === this.tab, 'nav-row')}>${icon}${name(tab.place)}</button>${close}</div>`;
+      })
       .join('');
+    const rows = this.workspaceRows();
+    find(root, '#workspace').innerHTML = rows
+      .filter(({ now }) => now)
+      .map((row) => `${row.icon}<span>${row.name}</span>`)
+      .join('');
+    find(root, '#workspaces').innerHTML = rows
+      .map((row) => `<button data-workspace="${row.id}"${this.lit(row.now)} title="${row.name}">${row.icon}</button>`)
+      .join('');
+    if (focused) root.querySelector<HTMLElement>(focused)?.focus({ preventScroll: true });
     const here = `<b>${escapeHtml(this.title)}</b>`;
     find(root, '#path').innerHTML =
       this.place === 'rainbow' ? `<span>${escapeHtml(this.titleOf('site'))}</span><span>›</span>${here}` : here;
     this.search.placeholder = t('window.searchIn', { folder: this.title });
-    find<HTMLButtonElement>(root, '#back').disabled = !this.before.length;
-    find<HTMLButtonElement>(root, '#forward').disabled = !this.after.length;
-    find<HTMLButtonElement>(root, '#up').disabled = this.place === 'site';
+    const leads = (places: Place[]) => places.some((place) => this.exists(place));
+    find<HTMLButtonElement>(root, '#back').disabled = !leads(this.tab.before);
+    find<HTMLButtonElement>(root, '#forward').disabled = !leads(this.tab.after);
+    find<HTMLButtonElement>(root, '#up').disabled = this.place !== 'rainbow';
+  }
+
+  private lit(on: boolean, className = ''): string {
+    return ` class="${className}${on ? ' on' : ''}" aria-pressed="${on}"`;
+  }
+
+  /** The button of the sidebar that has the focus, as a selector. */
+  private get focused(): string | null {
+    const { activeElement } = document;
+    if (!(activeElement instanceof HTMLElement) || !this.setup.window.contains(activeElement)) return null;
+    const key = FOCUSABLE.find((name) => activeElement.dataset[name]);
+    return key ? `[data-${key}="${activeElement.dataset[key]}"]` : null;
   }
 
   renderRows() {
@@ -294,16 +453,26 @@ export class Explorer {
   }
 
   private travel(from: Place[], to: Place[]) {
-    const place = from.pop();
+    let place = from.pop();
+    while (place && (!this.exists(place) || place === this.place)) place = from.pop();
     if (!place) return;
     to.push(this.place);
     this.open(place);
   }
 
   private open(place: Place) {
+    this.keepOrder();
+    this.tab.place = place;
+    this.enter();
+  }
+
+  private keepOrder() {
     this.sorts.set(this.place, [this.sortKey, this.descending]);
-    [this.sortKey, this.descending] = this.sorts.get(place) ?? ['time', true];
-    this.place = place;
+  }
+
+  /** Reads and draws the folder of the tab that is shown now. */
+  private enter() {
+    [this.sortKey, this.descending] = this.sorts.get(this.place) ?? ['time', true];
     this.query = '';
     this.search.value = '';
     this.selection.clear();

@@ -2,6 +2,7 @@
   --grey: 205, 208, 213;
   --chalk: 236, 234, 226;
   --pane: min(37vw, 620px);
+  --gap: clamp(12px, 5vw, 88px);
   --list: clamp(182px, 22.5vh, 340px);
 
   position: relative;
@@ -93,20 +94,20 @@
   opacity: 0.7;
 }
 
-/* The same rows as the list in the window on the first screen. */
+/* Each row starts its task, and its bars grow while that runs. */
 .tasks {
-  width: min(720px, 100%);
+  width: calc(2 * var(--pane) + var(--gap));
   margin-top: auto;
   padding-top: 20px;
 }
 
 .task {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 96px 96px;
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr) 72px 84px;
   align-items: center;
-  column-gap: 14px;
+  column-gap: 16px;
   width: 100%;
-  height: 30px;
+  min-height: 32px;
   padding: 0 14px;
   border-radius: 6px;
   color: rgba(var(--grey), 0.77);
@@ -114,13 +115,48 @@
   text-align: left;
 }
 
-.task > :not(:first-child) {
+.task > :nth-child(n + 3) {
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
-.task > :nth-child(2) {
+.task > :nth-child(3) {
   color: #e6e8eb;
+}
+
+button.task > :first-child {
+  display: flex;
+  gap: 11px;
+  color: #e6e8eb;
+}
+
+.task svg {
+  flex: none;
+  width: 8px;
+  height: 10px;
+  margin-top: 5px;
+  fill: rgba(var(--grey), 0.36);
+}
+
+.task:hover svg,
+.task[aria-pressed="true"] svg {
+  fill: var(--color-signal);
+}
+
+.lanes {
+  display: grid;
+  gap: 4px;
+}
+
+.lanes i {
+  height: 5px;
+  border-radius: 2.5px;
+  background: rgba(var(--grey), 0.3);
+  clip-path: inset(0 calc(100% - 100% * var(--done, 1)) 0 0 round 2.5px);
+}
+
+.lanes [data-lane="arke"] {
+  background: var(--color-signal);
 }
 
 .task.head {
@@ -129,14 +165,11 @@
   border-radius: 0;
   color: rgba(var(--grey), 0.56);
   font-size: 12.5px;
+  line-height: 1.2;
 }
 
-.task.head > :nth-child(2) {
-  color: inherit;
-}
-
-button.task > :first-child {
-  color: #e6e8eb;
+.task.head > :nth-child(3) {
+  color: var(--color-signal);
 }
 
 button.task:hover {
@@ -168,7 +201,7 @@ button.task[aria-pressed="true"] {
 .panes {
   display: flex;
   justify-content: center;
-  gap: clamp(12px, 5vw, 88px);
+  gap: var(--gap);
   margin-top: -34px;
 }
 
@@ -434,19 +467,47 @@ button.task[aria-pressed="true"] {
   font-size: 12px;
 }
 
+/* Here the bow of the next screen comes out from under the right window and runs down beside the table: ribbon.ts */
+@media (min-width: 1260px) {
+  .tasks {
+    width: calc(1.6 * var(--pane) + var(--gap) - 4vw);
+  }
+}
+
 @media (max-width: 899.98px) {
   .speed {
-    --pane: calc(50vw - 16px);
-    --list: 208px;
+    --gap: 12px;
+    --pane: calc(50vw - 18px);
+    --list: 182px;
 
     padding: 96px 12px 18px;
   }
 
   .task {
-    grid-template-columns: minmax(0, 1fr) 58px 58px;
-    column-gap: 6px;
-    height: 38px;
+    grid-template-columns: minmax(0, 1fr) 58px 64px;
+    align-content: center;
+    gap: 5px 6px;
+    min-height: 46px;
+    padding: 6px 10px;
+  }
+
+  .task.head {
+    min-height: 30px;
     padding: 0 10px;
+  }
+
+  .task .lanes {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    gap: 3px;
+  }
+
+  .lanes i {
+    height: 3px;
+  }
+
+  .head .lanes {
+    display: none;
   }
 
   .speed h2 {

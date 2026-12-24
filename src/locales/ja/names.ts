@@ -54,6 +54,9 @@ export const names: NameBook = {
       files: ['契約書_青葉_Webサイト（締結済）.pdf', '海風_企画_初稿.docx', '収支_2026年12月.xlsx', 'theme.json'],
     },
     design: { title: 'デザイン', files: ['トップページ_v3.png', 'トップページ_v2.png', '書体メモ.pdf', '素材.zip'] },
+    trip: { title: '京都_2026-11', files: ['DSC02417.jpg', 'DSC02431.jpg', 'DSC02466.jpg', '旅程.pdf'] },
+    family: { title: '家族', files: ['IMG_0815.jpg', 'IMG_0816.jpg', '誕生日ケーキ.jpg', '卒業式.jpg'] },
+    recipes: { title: 'レシピ', files: ['肉じゃが.docx', '祖母の餃子.pdf', '買い物リスト.xlsx'] },
   },
   places: [
     { share: 24, kinds: ['photo'], folder: (_, { year, month }) => `D:\\写真\\${year}\\${month}` },

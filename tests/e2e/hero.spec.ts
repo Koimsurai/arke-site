@@ -81,6 +81,81 @@ test('folders open and close', async ({ page }) => {
   await expect(page.locator('#delete')).toBeDisabled();
 });
 
+test('favourites open in the tab that is shown', async ({ page }) => {
+  const tabs = page.locator('#tabs [data-tab]');
+  const lit = page.locator('#tabs .on');
+  await page.click('[data-place="downloads"]');
+  await expect(page.locator('#favorites .on')).toHaveText('下載');
+  await expect(lit).toHaveText('下載');
+  await expect(tabs).toHaveText(['下載', '彩虹', '設計稿']);
+
+  // Each tab has its own way back.
+  await tabs.nth(2).click();
+  await expect(page.locator('#back')).toBeDisabled();
+  await tabs.nth(0).click();
+  await page.click('#back');
+  await expect(status(page)).toHaveText(/^7 /);
+  await expect(page.locator('#favorites .on')).toHaveCount(0);
+
+  await page.click('[data-place="desktop"]', { modifiers: ['Control'] });
+  await expect(tabs).toHaveText(['首頁', '桌面', '彩虹', '設計稿']);
+  await expect(lit).toHaveText('首頁');
+  await page.click('[data-place="documents"]', { button: 'middle' });
+  await expect(tabs).toHaveCount(5);
+  await tabs.nth(1).click({ button: 'middle' });
+  await expect(tabs).toHaveText(['首頁', '桌面', '彩虹', '設計稿']);
+  // Closing the tab that is shown brings up the next one; the last one cannot be closed.
+  for (const next of ['桌面', '彩虹', '設計稿']) {
+    await page.locator('#tabs .on + .close').click();
+    await expect(lit).toHaveText(next);
+  }
+  await expect(page.locator('#tabs .close')).toHaveCount(0);
+});
+
+test('a workspace has its own tabs and is left as it was', async ({ page }) => {
+  const tabs = page.locator('#tabs [data-tab]');
+  const heading = page.locator('#workspace');
+  const menu = page.locator('#menu');
+  await expect(heading).toHaveText('工作');
+  await tabs.nth(1).click();
+  await page.locator('#list').evaluate((list) => list.scrollTo(0, 30 * 400));
+  await page.locator('.row[data-row="402"]').click();
+  const selected = (await page.locator('.row.selected .name').textContent()) ?? '';
+
+  await page.click('[data-workspace="photos"]');
+  await expect(heading).toHaveText('照片');
+  await expect(tabs).toHaveText(['京都 2026-11', '家人']);
+  await expect(status(page)).toHaveText('4 個項目');
+  await page.click('[data-workspace="work"]');
+  await expect(page.locator('#tabs .on')).toHaveText('彩虹');
+  await expect(page.locator('.row.selected .name')).toHaveText(selected);
+
+  // On the workspace that is open, a click brings up the list of all.
+  await page.click('[data-workspace="work"]');
+  await expect(menu.locator('button')).toHaveText(['工作3 個分頁', '照片2 個分頁', '個人2 個分頁']);
+  await page.click('[data-workspace="work"]');
+  await expect(menu).toBeHidden();
+  await heading.click();
+  await menu.getByText('個人').click();
+  await expect(menu).toBeHidden();
+  await expect(tabs).toHaveText(['食譜', '下載']);
+  // Whoever takes hold of the title gets to see its file.
+  await dragBy(page, title(page), 20, -10);
+  await page.mouse.up();
+  await expect(status(page)).toHaveText(/^7 /);
+});
+
+test('a deleted folder leaves the tabs of all workspaces', async ({ page }) => {
+  await page.click('[data-workspace="photos"]');
+  await expect(status(page)).toHaveText('4 個項目');
+  await page.click('[data-workspace="work"]');
+  await row(page, 4).click();
+  await page.click('#delete');
+  await expect(page.locator('#tabs [data-tab]')).toHaveText(['首頁', '設計稿']);
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('#tabs [data-tab]')).toHaveText(['首頁', '彩虹', '設計稿']);
+});
+
 test('renaming a file changes the page while typing', async ({ page }) => {
   await page.click('#rename');
   await page.keyboard.type('Hello, 世界');

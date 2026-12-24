@@ -71,6 +71,8 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio,uv=
   // Dawn comes from behind the rim and turns deep blue higher up.
   vec3 dw=vec3(0);if(uDawn>0.){float h=max(0.,ri-RIM);dw=mix(vec3(.400,.150,.048),vec3(.120,.052,.064),smoothstep(.3,5.5,h));dw=mix(dw,vec3(.0190,.0215,.0620),smoothstep(3.,11.,h));dw=mix(dw,vec3(.0050,.0085,.0290),smoothstep(9.,18.,h));
     dw*=(.42+.58*exp(-pow((ai+.22)/.42,2.)))*(.88+.24*vn(vec2(ai*5.+uTime*.01,h*.5)))*smoothstep(0.,1.,uDawn*1.8-h*.05);c+=dw*outside;}
+  // Towards the bottom it all turns into the black of the next screen, so that nobody sees where this one ends.
+  c=mix(c,vec3(.00018,.00018,.00022),smoothstep(.70,.98,p.y/uSize.y));
   // The window: light from behind comes through blurred, and the bow lights its edge.
   vec2 hw=uWindow.zw*.5,cc=uWindow.xy+hw,q=abs(p-cc)-hw+10.;float sd=length(max(q,0.))+min(max(q.x,q.y),0.)-10.;
   float in_=clamp(.5-sd*uRatio,0.,1.);

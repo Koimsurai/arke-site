@@ -127,22 +127,19 @@ export function Hero() {
           </div>
           <div className="favorites" id="favorites" />
           <div className="separator" />
-          <div className="nav-row heading">
-            <span className="workspace">
-              <Icon name="workspaces" />
-            </span>
-            <span>{t('window.workspace')}</span>
-          </div>
+          <button type="button" className="nav-row heading" id="workspace" aria-haspopup="menu">
+            {t('window.workspaces.work')}
+          </button>
           <div id="tabs" />
-          <div className="side-foot" aria-hidden="true">
-            <span className="tool">
+          <div className="side-foot">
+            <span className="tool" aria-hidden="true">
               <Icon name="settings" />
             </span>
-            <i />
-            <span className="tool">
+            <div id="workspaces" />
+            <span className="tool" aria-hidden="true">
               <Icon name="shelf" />
             </span>
-            <span className="tool">
+            <span className="tool" aria-hidden="true">
               <Icon name="trash" />
             </span>
           </div>

@@ -16,6 +16,7 @@ import { isDaytime, labelOf, siteFiles, type PartId, type SiteFile } from './sit
 import { Sky, seconds } from './sky';
 import { IconImages, trace } from './trace';
 import { graphicsAwake } from './wake';
+import { tellWindowGone } from './window-gone';
 
 /** Pixels the pointer moves before a press becomes a drag. */
 const DRAG_START = 6;
@@ -110,6 +111,7 @@ class HeroScene {
       listen: this.listen,
       onChange: () => this.selectionChanged(),
       onScroll: () => this.placeDot(),
+      onWorkspaces: (button, above) => this.menu.openWorkspaces(button, above, this.explorer.workspaceRows()),
     });
     this.preview = new Preview(this.panel, t, locale, this.explorer, this.files);
     this.menu = new ContextMenu({
@@ -117,6 +119,7 @@ class HeroScene {
       t,
       listen: this.listen,
       run: (command) => this.run(command),
+      openWorkspace: (id) => this.explorer.openWorkspace(id),
       onEscape: () => this.explorer.focus(),
     });
 
@@ -344,7 +347,10 @@ class HeroScene {
     const { part } = file;
     this.sky?.feed();
     if (this.parts[part]) this.shatter(part);
-    if (part === 'window') this.sky?.glass.jump(0);
+    if (part === 'window') {
+      this.sky?.glass.jump(0);
+      tellWindowGone(true);
+    }
     if (part === 'rainbow') this.sky?.dropAll();
     file.gone = true;
   }
@@ -355,6 +361,7 @@ class HeroScene {
     if (this.parts[part] && !this.shards?.gather(part)) this.showPart(part, true);
     if (part === 'rainbow') this.sky?.bringAllBack();
     if (part === 'window') {
+      tellWindowGone(false);
       // The glass comes back when the dots have almost landed.
       setTimeout(
         () => {
@@ -570,7 +577,7 @@ class HeroScene {
     const elements = this.parts[part] ?? [];
     const drag = new AbortController();
     let moving = false;
-    explorer.go('site');
+    explorer.goToSite();
     explorer.selectRow(explorer.rowOf(this.file(part).id));
 
     const lift = (x: number, y: number) => {

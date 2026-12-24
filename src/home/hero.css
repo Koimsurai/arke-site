@@ -371,7 +371,7 @@
   color: var(--bright);
 }
 
-.tool:hover:not(:disabled) {
+button.tool:hover:not(:disabled) {
   background: var(--wash-strong);
   color: var(--bright);
 }
@@ -443,24 +443,67 @@
   font-weight: 600;
 }
 
-.nav-row:hover:not(.heading) {
+button.nav-row:hover {
   background: var(--wash);
 }
 
-.nav-row.on {
+button.nav-row.on {
   background: rgba(var(--grey), 0.085);
   box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.09);
   color: var(--bright);
 }
 
-.nav-row .workspace {
+.workspace {
   display: grid;
+  flex: none;
   width: 18px;
   height: 18px;
   place-items: center;
-  border-radius: 5px;
-  background: #c39bf0;
+  border-radius: 4.5px;
   color: #17181a;
+}
+
+.workspace svg {
+  width: 13px;
+  height: 13px;
+}
+
+.tab {
+  position: relative;
+}
+
+/* The tabs that can be closed leave room for the button. */
+.tab .nav-row:not(:last-child) {
+  padding-right: 32px;
+}
+
+.tab .close {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 5px;
+  color: var(--muted);
+}
+
+.tab .close svg {
+  width: 14px;
+  height: 14px;
+  opacity: 0;
+}
+
+.tab:hover .close svg,
+.nav-row.on + .close svg,
+.tab .close:focus-visible svg {
+  opacity: 1;
+}
+
+.tab .close:hover {
+  background: var(--wash-strong);
+  color: var(--bright);
 }
 
 .separator {
@@ -505,8 +548,27 @@
   color: var(--muted);
 }
 
-.side-foot i {
+#workspaces {
+  display: flex;
   flex: 1;
+  gap: 2px;
+}
+
+#workspaces button {
+  display: grid;
+  width: 28px;
+  height: 30px;
+  place-items: center;
+  border-radius: 7px;
+}
+
+#workspaces button:hover {
+  background: var(--wash);
+}
+
+#workspaces button.on {
+  background: rgba(var(--grey), 0.1);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.09);
 }
 
 .main,

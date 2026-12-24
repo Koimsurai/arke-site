@@ -67,6 +67,9 @@ export const names: NameBook = {
       files: ['Contrato Aroeira site (assinado).pdf', 'Rascunho proposta.docx', 'Despesas 2026-12.xlsx', 'theme.json'],
     },
     design: { title: 'Design', files: ['Home v3.png', 'Home v2.png', 'Notas sobre fontes.pdf', 'Materiais.zip'] },
+    trip: { title: 'Kyoto 2026-11', files: ['DSC02417.jpg', 'DSC02431.jpg', 'DSC02466.jpg', 'Roteiro.pdf'] },
+    family: { title: 'Família', files: ['IMG_0815.jpg', 'IMG_0816.jpg', 'Bolo de aniversário.jpg', 'Formatura.jpg'] },
+    recipes: { title: 'Receitas', files: ['Feijoada.docx', 'Pão de queijo (vó).pdf', 'Lista de compras.xlsx'] },
   },
   places: [
     { share: 24, kinds: ['photo'], folder: (_, { year, month }) => `D:\\Fotos\\${year}\\${month}` },

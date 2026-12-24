@@ -16,6 +16,8 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio;
     float x=clamp((p.x-w.x)/w.z,0.,1.),top=smoothstep(w.y+w.w*.7,w.y-20.,p.y);vec3 hue=spec(x);
     // Falling files light the top edge; a full window glows all around.
     float lit=uFlow[i]*top*exp(-pow((x-.5)/.30,2.))+uFull[i]*.55;
+    // Nothing of it reaches the first screen, or one would see where that ends.
+    lit*=smoothstep(0.,uSize.y*.12,p.y);
     if(d>0.)c+=hue*lit*(.10*exp(-d*.055)+.05*exp(-d*.014));
     c+=(vec3(.018)+hue*lit*.9)*smoothstep(1.1,.0,abs(d));
     if(d<0.)c+=vec3(.0042,.0043,.0048)*smoothstep(0.,-1.,d);
@@ -40,6 +42,8 @@ export const FILE_UNIFORMS = [
   'uLight',
   'uTexts',
   'uReach',
+  'uRise',
+  'uFade',
   'uLoop',
   'uHead',
 ] as const;
@@ -49,13 +53,16 @@ export const FILE_UNIFORMS = [
  * the title, and fall into their window, where they settle in layers behind the list. Deleting runs the same way
  * backwards.
  *
+ * They come into view `uRise` above the screen, where the window of the first screen covers their beginning. Without
+ * that window they come from further up and get brighter over a length of `uFade`, out of the dark of the planet.
+ *
  * With `uLoop` the task has not begun: the files that will land first go round and round on the same way, at the same
  * speed, and can be seen as far as `uHead`. When the clock gets to 0 exactly these are in the air, each in its place,
  * so that nobody can see the task begin.
  */
 export const FILE_VERTEX = `#version 300 es
 precision highp float;layout(location=0) in vec4 aFile;
-uniform vec4 uWindow,uTank;uniform vec2 uSize,uStroke;uniform float uRatio,uSide,uSpread,uElapsed,uDuration,uRemoves,uFlight,uTime,uBloom,uLight,uReach,uLoop,uHead;uniform vec4 uTexts[3];
+uniform vec4 uWindow,uTank;uniform vec2 uSize,uStroke;uniform float uRatio,uSide,uSpread,uElapsed,uDuration,uRemoves,uFlight,uTime,uBloom,uLight,uReach,uRise,uFade,uLoop,uHead;uniform vec4 uTexts[3];
 out vec3 vColor;out vec2 vAt;${COMMON}
 // Files dim as they pass behind the title and the clocks.
 float behindText(vec2 p){float open=1.;for(int i=0;i<3;i++){vec4 w=uTexts[i];vec2 q=max(vec2(0.),max(w.xy-p,p-w.xy-w.zw));open*=mix(.10,1.,smoothstep(2.,34.,length(q)));}return open;}
@@ -64,7 +71,7 @@ float overList(vec2 p){return mix(1.,.38,smoothstep(uTank.y-12.,uTank.y+14.,p.y)
 vec2 fall(float t){float u=aFile.x-.5,k=aFile.w,mid=uSize.x*.5,wx=uWindow.x+uWindow.z*.5;
   // The band sways a little, strand by strand.
   float lane=u+.05*(fract(k*37.)-.5)+.030*sin(t*9.+k*4.+uTime*.7+uSide)*(1.-t);
-  vec2 a=vec2(mid+lane*uSize.x*.085,-60.-uReach),b=vec2(mid+uSide*uSize.x*.045+lane*uSize.x*.080,uSize.y*.115),
+  vec2 a=vec2(mid+lane*uSize.x*.085,-60.-uRise),b=vec2(mid+uSide*uSize.x*.045+lane*uSize.x*.080,uSize.y*.115),
        c=vec2(wx-uSide*uWindow.z*.02+lane*uSpread*1.25,uSize.y*.03),d=vec2(wx+lane*uSpread,uTank.y);
   float s=min(1.,t/.80);s=s*(.72+.28*s);float r=1.-s;
   vec2 q=r*r*r*a+3.*r*r*s*b+3.*r*s*s*c+s*s*s*d;
@@ -84,7 +91,8 @@ void main(){float turn=aFile.z*uDuration,t;
   // Settled files keep their colour but step back, so the list in front stays readable.
   float fresh=uRemoves>.5?0.:exp(-max(0.,uElapsed-turn)*2.2);
   vec3 rest=mix(pure,vec3(.8),.10)*(.05+.21*smoothstep(.25,.75,grain)+.30*fresh);
-  vec3 moving=mix(pure,vec3(.92,.90,.86),.16)*(.20+.62*aFile.w*aFile.w+.25*step(.97,aFile.w))*uLight*behindText(at)*overList(at);
+  vec3 moving=mix(pure,vec3(.92,.90,.86),.16)*(.20+.62*aFile.w*aFile.w+.25*step(.97,aFile.w))*uLight*behindText(at)*overList(at)
+    *smoothstep(-uRise-1.,-uRise+uFade,at.y);
   // Strand by strand the head ends at another height, until it lands.
   float seen=1.;if(uLoop>.5){float end=mix(uHead*(.74+.26*vn(vec2(aFile.x*14.+uTime*.12,uTime*.2+uSide))),1.2,smoothstep(.85,1.,uHead));seen=smoothstep(end,end-.18,t);moving*=seen;}
   float speed=length(v)*50.;

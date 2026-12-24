@@ -11,7 +11,10 @@ interface FileDate {
 export interface NameBook {
   /** One maker per kind of file, in the order of `SPREAD` in library.ts. */
   makers: ((random: Random, date: FileDate) => string)[];
-  folders: Record<'desktop' | 'downloads' | 'documents' | 'design', { title: string; files: string[] }>;
+  folders: Record<
+    'desktop' | 'downloads' | 'documents' | 'design' | 'trip' | 'family' | 'recipes',
+    { title: string; files: string[] }
+  >;
   /** Where the files of the made-up computer on the search screen are, the biggest place first. */
   places: {
     share: number;

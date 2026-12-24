@@ -65,6 +65,9 @@ export const names: NameBook = {
       files: ['Contract Harlow website (signed).pdf', 'Proposal draft.docx', 'Budget 2026-12.xlsx', 'theme.json'],
     },
     design: { title: 'Design', files: ['Home v3.png', 'Home v2.png', 'Type notes.pdf', 'Assets.zip'] },
+    trip: { title: 'Kyoto 2026-11', files: ['DSC02417.jpg', 'DSC02431.jpg', 'DSC02466.jpg', 'Itinerary.pdf'] },
+    family: { title: 'Family', files: ['IMG_0815.jpg', 'IMG_0816.jpg', 'Birthday cake.jpg', 'Graduation.jpg'] },
+    recipes: { title: 'Recipes', files: ['Apple pie.docx', 'Dumplings (Grandma).pdf', 'Shopping list.xlsx'] },
   },
   places: [
     { share: 24, kinds: ['photo'], folder: (_, { year, month }) => `D:\\Photos\\${year}\\${month}` },

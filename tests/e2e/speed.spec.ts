@@ -38,20 +38,45 @@ test('pasting starts by itself, runs at its real speed and leaves a list that wo
   await expect(list.locator('.selected')).toHaveCount(1);
 });
 
-test('a task waits for its own keys', async ({ page }) => {
+/** How much of its bar in the table a program has. */
+const barOf = (page: Page, task: string, racer: string) =>
+  page
+    .locator(`[data-task=${task}] [data-lane=${racer}]`)
+    .evaluate((bar) => Number(getComputedStyle(bar).getPropertyValue('--done') || 1));
+
+test('a row of the table starts its task, and its bars grow meanwhile', async ({ page }) => {
   await show(page, '.speed');
+  // From down here the windows are out of sight, so the page goes back to them.
+  await page.locator('.note').evaluate((note) => note.scrollIntoView({ block: 'start' }));
   await page.locator('button.task').nth(3).click();
-  await expect(page.locator('.go')).toContainText('Shift+Delete');
-  await expect(page.locator('[data-racer=arke] .selected')).toHaveText('原始碼');
-  await page.keyboard.press('Control+v');
-  await page.keyboard.press('Delete');
-  await page.waitForTimeout(1200);
-  await expect(page.locator('[data-racer=arke] .time')).toHaveText('0.0');
-  await page.keyboard.press('Shift+Delete');
+  await expect(page.locator('.speed h2')).toBeInViewport();
   await expect(page.locator('[data-racer=arke]')).toHaveClass(/done/);
   // Arke's folder is gone and what was beside it stays; File Explorer still has its folder.
   await expect(page.locator('[data-racer=arke] .foot')).toHaveText('3 個項目');
   await expect(page.locator('[data-racer=explorer] .foot')).toHaveText('4 個項目');
+  expect(await barOf(page, 'erase', 'arke')).toBe(1);
+  expect(await barOf(page, 'erase', 'explorer')).toBeLessThan(0.9);
+  // Only the row of the task that runs changes.
+  expect(await barOf(page, 'copy', 'explorer')).toBe(1);
+  await page.locator('button.task').nth(4).click();
+  await expect(page.locator('[data-racer=explorer]')).toHaveClass(/done/);
+  expect(await barOf(page, 'erase', 'explorer')).toBe(1);
+});
+
+test('a finished task starts again with its own keys only', async ({ page }) => {
+  await show(page, '.speed');
+  await page.locator('button.task').nth(4).click();
+  const time = page.locator('[data-racer=explorer] .time');
+  await expect(time).toHaveText('1.5');
+  // The files that rose are out of the way three seconds later.
+  await page.waitForTimeout(5500);
+  await page.keyboard.press('Control+v');
+  await page.keyboard.press('Shift+Delete');
+  await page.waitForTimeout(400);
+  await expect(time).toHaveText('1.5');
+  await page.keyboard.press('Delete');
+  await expect(time).not.toHaveText('1.5');
+  await expect(time).toHaveText('1.5');
   // None of these keys reached the first screen.
   await expect(page.locator('#status')).toHaveText(/^7 /);
 });
@@ -78,7 +103,7 @@ test('reduced motion shows the result at once', async ({ page }) => {
 
 for (const [width, height, tallest] of [
   [1440, 900, 900],
-  [390, 844, 1000],
+  [390, 844, 1040],
 ]) {
   test(`the windows keep their size at ${width}×${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });

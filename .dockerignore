@@ -1,5 +1,6 @@
-# Only what the build reads.
+# Only what the build reads, and what starts the site.
 *
+!deploy/start.sh
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml

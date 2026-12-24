@@ -7,6 +7,7 @@ import { Pacer } from '@/home/pacer';
 import { seededRandom } from '@/home/random';
 import { seconds } from '@/home/sky';
 import { graphicsAwake } from '@/home/wake';
+import { onWindowGone } from '@/home/window-gone';
 import type { Locale } from '@/i18n/locales';
 import { makeFiles, NEIGHBOURS, type PouredFile } from './files';
 import { FLIGHT, Stream, type Pane } from './stream';
@@ -34,6 +35,8 @@ interface Side {
   time: HTMLElement;
   count: HTMLElement;
   status: HTMLElement;
+  /** Its bar in the row of the chosen task. */
+  lane: HTMLElement | null;
   selected: number | null;
   /** What the list shows now, so it is only written again when that changes. */
   shown: string;
@@ -86,6 +89,13 @@ export class Pour {
   /** Where the windows and texts are; null after something changed its size. Asking on every frame is slow. */
   private places: { panes: Pane[]; texts: Rect[] } | null = null;
   private readonly dialog: HTMLElement;
+  /** The window of the first screen covers where the stream begins, until someone deletes it. */
+  private windowGone = false;
+  /** 0 while it does, 1 when the stream begins in the open. */
+  private uncovered = 0;
+  /** Pixels between that window and this screen, and how much further up the stream begins without it. */
+  private gap = 0;
+  private above = 0;
   private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(
@@ -108,7 +118,8 @@ export class Pour {
       const root = find(section, `[data-racer=${racer}]`);
       const [frame, list, rows] = ['.frame', '.list', '.rows'].map((selector) => find(root, selector));
       const [time, count, status] = ['.time', '.files', '.foot'].map((selector) => find(root, selector));
-      const side: Side = { root, frame, list, rows, time, count, status, selected: null, shown: '', filledAt: null };
+      const parts = { root, frame, list, rows, time, count, status, lane: null };
+      const side: Side = { ...parts, selected: null, shown: '', filledAt: null };
       listen(list, 'scroll', () => this.schedule());
       listen(rows, 'click', (e) => {
         const row = (e.target as Element).closest<HTMLElement>('.poured');
@@ -122,6 +133,10 @@ export class Pour {
       this.schedule();
     });
     listen(window, 'resize', () => this.layout());
+    onWindowGone(listen, (gone) => {
+      this.windowGone = gone;
+      this.layout();
+    });
 
     const seen = new IntersectionObserver(
       ([entry]) => {
@@ -162,9 +177,13 @@ export class Pour {
     return this.visible >= 0.6;
   }
 
+  /** Shows both windows as they are before the task. Whoever picks a task also starts it. */
   choose(task: Task) {
+    for (const { lane } of this.sides) lane?.style.removeProperty('--done');
     this.task = task;
-    // Whoever picks a task also starts it.
+    this.sides.forEach((side, i) => {
+      side.lane = this.section.querySelector(`[data-task=${task.id}] [data-lane=${RACERS[i]}]`);
+    });
     if (this.autoStart) {
       clearTimeout(this.autoStart);
       this.autoStart = -1;
@@ -174,7 +193,7 @@ export class Pour {
     this.layout();
   }
 
-  reset() {
+  private reset() {
     if (this.startedAt !== null) {
       // What is in the air stays there and becomes the files that wait.
       const elapsed = seconds() - this.startedAt;
@@ -191,6 +210,22 @@ export class Pour {
     this.finished = false;
     this.onPhase('ready');
     this.schedule();
+  }
+
+  /** Starts the chosen task from the beginning, a moment later so that one sees what it starts with. */
+  startOver() {
+    this.reset();
+    clearTimeout(this.autoStart);
+    const heading = find(this.section, 'h2').getBoundingClientRect();
+    const away = heading.top < 0;
+    if (away) this.section.scrollIntoView({ behavior: this.reduced ? 'instant' : 'smooth' });
+    this.autoStart = window.setTimeout(() => this.start(), away ? 700 : 250);
+  }
+
+  /** The keys of the task were pressed. They do nothing while it runs. */
+  press() {
+    if (this.finished) this.startOver();
+    else this.start();
   }
 
   start() {
@@ -213,7 +248,9 @@ export class Pour {
     this.places = null;
     this.top = this.section.getBoundingClientRect().top + scrollY;
     const { tank } = this.measured().panes[0];
-    const reach = gapBelow(this.section.clientWidth);
+    this.gap = gapBelow(this.section.clientWidth);
+    this.above = window.innerHeight * 0.4;
+    const reach = this.gap + (this.windowGone || this.uncovered ? this.above : 0);
     this.section.style.setProperty('--reach', `${reach}px`);
     this.stream?.prepare(this.task.files, this.section.clientWidth, this.section.clientHeight, reach, tank);
     for (const side of this.sides) side.shown = '';
@@ -269,10 +306,14 @@ export class Pour {
     }
     if (this.inView && stream?.ready) {
       if (stream.sharpness.lower(now)) this.layout();
-      this.moveHeads(elapsed, reduced ? 1e4 : Math.min(0.1, now - this.drawnAt));
+      const passed = reduced ? 1e4 : Math.min(0.1, now - this.drawnAt);
+      this.moveHeads(elapsed, passed);
+      this.uncover(passed);
       this.drawnAt = now;
       const clock = reduced ? 0 : now - this.epoch;
-      const moment = { elapsed, clock, time: reduced ? 0 : now % 1000, heads: this.heads };
+      const fade = smooth(this.uncovered) * this.above;
+      const place = { heads: this.heads, rise: this.gap + fade, fade };
+      const moment = { elapsed, clock, time: reduced ? 0 : now % 1000, ...place };
       const { panes, texts } = this.measured();
       stream.sharpness.measure(() => stream.draw(task, panes, texts, moment));
     }
@@ -284,10 +325,21 @@ export class Pour {
     if (this.inView && (running || (stream && !(reduced && stream.ready)))) this.nextFrame();
   };
 
+  /** The beginning of the stream moves up when the window over it is deleted, and back under it afterwards. */
+  private uncover(passed: number) {
+    const goal = this.windowGone ? 1 : 0;
+    if (this.uncovered === goal) return;
+    const way = goal - this.uncovered;
+    this.uncovered += Math.sign(way) * Math.min(Math.abs(way), passed / 1.2);
+    if (this.uncovered === 0) this.layout();
+  }
+
   private moveHeads(elapsed: number, passed: number) {
     const { task, heads, startedAt } = this;
     const scrolled = 1 - (this.top - scrollY) / window.innerHeight;
-    const waiting = HIDDEN + (ABOVE_WINDOW - HIDDEN) * smooth(scrolled / 0.8);
+    // Without a window to hide under, the head stays out of sight until someone scrolls.
+    const hidden = HIDDEN * (1 - smooth(this.uncovered));
+    const waiting = hidden + (ABOVE_WINDOW - hidden) * smooth(scrolled / 0.8);
     RACERS.forEach((racer, i) => {
       const running = startedAt !== null && elapsed >= 0;
       // Now they land, which is not a matter of the head any more. Deleted files go up where these would come down.
@@ -315,6 +367,7 @@ export class Pour {
     write(side.time, formatSeconds(done * duration, this.locale));
     write(side.count, formatCount(handled, this.locale));
     write(side.status, this.texts.items(there));
+    side.lane?.style.setProperty('--done', String(done));
     side.root.classList.toggle('done', done === 1);
     side.root.classList.toggle('empty', there === 0);
     side.rows.style.height = `${there * ROW}px`;
