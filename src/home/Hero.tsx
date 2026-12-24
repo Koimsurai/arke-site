@@ -3,7 +3,9 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import logo from '@/assets/arke/logo.svg?url';
 import { Icon } from '@/components/Icon';
+import { LanguageMenu } from '@/components/LanguageMenu';
 import { Mark } from '@/components/Mark';
+import { useLocale } from '@/i18n/locale-context';
 import { LINKS, RELEASE } from '@/lib/release';
 import { stageNow } from '@/stage/current';
 import { startHero } from './scene';
@@ -25,12 +27,13 @@ function EyeShape() {
 /** The markup only. Everything that moves is in scene.ts, so React never draws this again. */
 export function Hero() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const heroRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!heroRef.current) return;
     stageNow()?.enterHome();
-    return startHero(heroRef.current, t);
-  }, [t]);
+    return startHero(heroRef.current, t, locale);
+  }, [t, locale]);
 
   return (
     <section className="hero" ref={heroRef}>
@@ -39,14 +42,14 @@ export function Hero() {
       <div id="marker" aria-hidden="true" />
       <nav>
         <Mark />
-        <Link className="optional" to="/docs/{-$page}">
+        <Link className="optional" to="/$locale/docs/{-$page}" params={{ locale }}>
           {t('nav.docs')}
         </Link>
-        <Link className="optional" to="/changelog">
+        <Link className="optional" to="/$locale/changelog" params={{ locale }}>
           {t('nav.changelog')}
         </Link>
         <a href={LINKS.repository}>GitHub</a>
-        <a href="/">{t('nav.language')}</a>
+        <LanguageMenu />
       </nav>
 
       <svg id="orbit">

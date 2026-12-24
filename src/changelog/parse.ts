@@ -33,9 +33,14 @@ export interface Outline {
 
 /** The headings in Arke's changelogs, as `cargo xtask version` writes them. */
 const HEADINGS = new Map<string, Kind>([
+  ['Highlights', 'highlights'],
+  ['Features', 'features'],
+  ['Fixes', 'fixes'],
   ['重點', 'highlights'],
   ['新功能', 'features'],
   ['修正', 'fixes'],
+  ['重点', 'highlights'],
+  ['修复', 'fixes'],
 ]);
 
 const ISSUES = /(?:\s*\(#\d+(?:[,\s]+#\d+)*\))+$/;
@@ -48,14 +53,19 @@ function readChange(line: string): Change {
 
 function splitTitle({ text, issues }: Change): Change {
   const [, title, rest] = /^\*\*(.+?)\*\*[：:]?\s*(.*)$/s.exec(text) ?? [];
-  return title ? { title: title.replace(/。$/, ''), text: rest, issues } : { text, issues };
+  return title ? { title: title.replace(/[。.]$/, ''), text: rest, issues } : { text, issues };
 }
+
+/** In the oldest English release the lines were wrapped: one that ends in the middle of a sentence goes on. */
+const isWrapped = (line: string) => /[a-z,]$/i.test(line);
 
 /** Reads a changelog of Arke, newest release first. */
 export function parseChangelog(markdown: string): Release[] {
   const releases: Release[] = [];
   let group: Group | undefined;
-  for (const line of markdown.split(/\r?\n/)) {
+  const lines = markdown.split(/\r?\n/);
+  for (const [i, line] of lines.entries()) {
+    const previous = lines[i - 1];
     const release = releases.at(-1);
     if (line.startsWith('## ')) {
       const [, version, date = null] = /^## (\S+)(?: \((.+)\))?$/.exec(line) ?? [];
@@ -76,8 +86,10 @@ export function parseChangelog(markdown: string): Release[] {
     } else if (line.startsWith('  ') && group?.changes.length) {
       const last = group.changes[group.changes.length - 1];
       const more = readChange(line);
-      last.text += `\n${more.text}`;
+      last.text += `${isWrapped(previous) ? ' ' : '\n'}${more.text}`;
       last.issues = [...new Set([...last.issues, ...more.issues])];
+    } else if (group?.lead && !group.changes.length && isWrapped(previous)) {
+      group.lead += ` ${line.trim()}`;
     } else {
       group = { kind: 'other', lead: line.trim(), changes: [] };
       release.groups.push(group);

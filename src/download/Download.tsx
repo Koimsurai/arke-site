@@ -6,6 +6,7 @@ import { lengthDownTo, lengthToButton } from '@/bow/course';
 import { Icon } from '@/components/Icon';
 import { eyePath } from '@/home/geometry';
 import { seconds } from '@/home/sky';
+import { useLocale } from '@/i18n/locale-context';
 import { DOWNLOADS, LINKS, RELEASE } from '@/lib/release';
 import './download.css';
 
@@ -29,6 +30,7 @@ const SCOOP = ['scoop bucket add arke https://github.com/Koimsurai/scoop-bucket'
 /** The last screen. The bow comes to an end here, and there is a button at it. */
 export function Download() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const sectionRef = useRef<HTMLElement>(null);
   const clickedRef = useRef(-1e6);
   const hoverRef = useRef(false);
@@ -130,8 +132,12 @@ export function Download() {
       </p>
 
       <footer>
-        <Link to="/docs/{-$page}">{t('nav.docs')}</Link>
-        <Link to="/changelog">{t('nav.changelog')}</Link>
+        <Link to="/$locale/docs/{-$page}" params={{ locale }}>
+          {t('nav.docs')}
+        </Link>
+        <Link to="/$locale/changelog" params={{ locale }}>
+          {t('nav.changelog')}
+        </Link>
         <a href={LINKS.repository}>GitHub</a>
         <a href={LINKS.license}>AGPL-3.0</a>
       </footer>

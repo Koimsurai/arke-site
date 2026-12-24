@@ -3,6 +3,8 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import logo from '@/assets/arke/logo.svg?url';
 import { Icon } from '@/components/Icon';
+import { counted } from '@/home/format';
+import { useLocale } from '@/i18n/locale-context';
 import { stageNow } from '@/stage/current';
 import { Finder } from './finder';
 import './search.css';
@@ -13,6 +15,7 @@ const EXAMPLES = ['name', 'ending', 'recent', 'big'] as const;
 /** The third screen: a made-up computer with 100,000 files, searched while typing. */
 export function Search() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const sectionRef = useRef<HTMLElement>(null);
   const finderRef = useRef<Finder | null>(null);
 
@@ -20,16 +23,17 @@ export function Search() {
     if (!sectionRef.current) return;
     const life = new AbortController();
     const texts = {
-      ready: (total: string) => t('search.ready', { total }),
-      matched: (total: string) => t('search.matched', { total }),
+      ready: (total: number) => t('search.ready', counted(total)),
+      matched: (total: number) => t('search.matched', counted(total)),
+      greeting: t('search.greeting'),
     };
     const section = sectionRef.current;
     // Making up a computer takes a while. A bow that comes from another page goes first.
     void Promise.resolve(stageNow()?.still()).then(() => {
-      if (!life.signal.aborted) finderRef.current = new Finder(section, texts, t('search.greeting'), life.signal);
+      if (!life.signal.aborted) finderRef.current = new Finder(section, locale, texts, life.signal);
     });
     return () => life.abort();
-  }, [t]);
+  }, [t, locale]);
 
   return (
     <section className="finder" ref={sectionRef}>
@@ -82,7 +86,7 @@ export function Search() {
       </div>
       <p className="finder-note">
         {t('search.note')}{' '}
-        <Link to="/docs/{-$page}" params={{ page: 'search' }}>
+        <Link to="/$locale/docs/{-$page}" params={{ locale, page: 'search' }}>
           {t('search.syntax')}
         </Link>
       </p>

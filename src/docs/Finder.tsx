@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { wordsOf } from '@/changelog/parse';
 import { Icon } from '@/components/Icon';
 import { Marked } from '@/components/Rich';
-import { FILTERS } from './filters';
+import { useLocale } from '@/i18n/locale-context';
+import { filtersOf } from './filters';
 import { excerptOf, find, type Entry } from './find';
 import { readEntries } from './load';
 import { paramOf } from './pages';
@@ -18,6 +19,7 @@ const SHOWN = 30;
 /** The search over all pages, with every shortcut and filter of Arke in it as well. */
 export function Finder({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('docs');
+  const locale = useLocale();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const [texts, setTexts] = useState<Entry[]>([]);
@@ -26,7 +28,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
 
   useEffect(() => {
     let gone = false;
-    void readEntries().then((entries) => {
+    void readEntries(locale).then((entries) => {
       if (!gone) setTexts(entries);
     });
     const dialog = dialogRef.current;
@@ -38,7 +40,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
       gone = true;
       life.abort();
     };
-  }, []);
+  }, [locale]);
 
   const entries = useMemo(
     () => [
@@ -52,7 +54,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
           keys: keys[0],
         })),
       ),
-      ...FILTERS.map(({ id, examples }): Entry => ({
+      ...filtersOf(t).map(({ id, examples }): Entry => ({
         page: 'search',
         id: 'filters',
         title: examples[0],
@@ -116,8 +118,8 @@ export function Finder({ onClose }: { onClose: () => void }) {
               role="option"
               aria-selected={i === at}
               tabIndex={-1}
-              to="/docs/{-$page}"
-              params={{ page: paramOf(page) }}
+              to="/$locale/docs/{-$page}"
+              params={{ locale, page: paramOf(page) }}
               hash={id || undefined}
               onPointerMove={() => setAt(i)}
               onClick={() => dialogRef.current?.close()}

@@ -21,7 +21,7 @@ const FOLDER = -1;
 
 /** The texts that change while a task runs. */
 export interface PourTexts {
-  items: (count: string) => string;
+  items: (count: number) => string;
   folder: string;
 }
 
@@ -312,7 +312,7 @@ export class Pour {
     if (task.asFolder) there = NEIGHBOURS.length + (done < 1 ? 1 : 0);
     write(side.time, (done * duration).toFixed(1));
     write(side.count, formatCount(handled));
-    write(side.status, this.texts.items(formatCount(there)));
+    write(side.status, this.texts.items(there));
     side.root.classList.toggle('done', done === 1);
     side.root.classList.toggle('empty', there === 0);
     side.rows.style.height = `${there * ROW}px`;

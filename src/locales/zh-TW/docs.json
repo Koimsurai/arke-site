@@ -115,7 +115,8 @@
     "note": "這是一台假的電腦，裡面有 100,000 個檔案。",
     "found": "找到 {{total}} 個",
     "filters": "篩選條件",
-    "example": "寫法",
+    "path": "2025\\發票",
+    "content": "content:\"交貨日期\"",
     "kinds": {
       "type": "檔案種類。有 folder、document、image、audio、video、archive、code、app",
       "ext": "副檔名，可以一次寫好幾個",

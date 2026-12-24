@@ -1,0 +1,188 @@
+{
+  "meta": {
+    "title": "Arke — 永远不卡的 Windows 文件管理器",
+    "description": "用 Rust 写的 Windows 文件管理器，免费、开源。复制两万个小文件只要 7 秒，打开十万个文件的文件夹也不会卡。"
+  },
+  "nav": {
+    "docs": "说明",
+    "changelog": "更新日志",
+    "download": "下载",
+    "home": "Arke 首页",
+    "languages": "语言"
+  },
+  "changelog": {
+    "title": "更新日志 — Arke",
+    "description": "Arke 每一版的新功能和修复，可以搜索。",
+    "facts": "{{releases}} 个版本，{{changes}} 项改动",
+    "hint": "彩虹上的每条线都是一项改动",
+    "search": "搜索更新日志",
+    "placeholder": "搜索改动，例如 缩略图 或 #515",
+    "found": "找到 {{total}} 项",
+    "nothing": "没有匹配的改动",
+    "versions": "所有版本",
+    "files": "GitHub 发布页面",
+    "more": "再看 {{total}} 项修复",
+    "kinds": { "highlights": "重点", "features": "新功能", "fixes": "修复" }
+  },
+  "hero": {
+    "title": "Arke",
+    "tagline": "永远不卡的 Windows 文件管理器",
+    "download": "下载 Arke",
+    "hint": "把 Arke.txt 删掉试试",
+    "undo": "撤销"
+  },
+  "speed": {
+    "arke": "Arke",
+    "explorer": "文件资源管理器",
+    "seconds": "秒",
+    "took": "{{time}} 秒",
+    "task": "操作",
+    "tasks": {
+      "copy": "复制 {{total}} 个文件",
+      "move": "移动 {{total}} 个文件",
+      "extract": "解压 {{total}} 个文件",
+      "erase": "永久删除装了 {{total}} 个文件的文件夹",
+      "recycleFolder": "把装了 {{total}} 个文件的文件夹扔进回收站",
+      "recycleFiles": "把 {{total}} 个文件一个个扔进回收站"
+    },
+    "parent": "项目",
+    "source": "源代码",
+    "target": "新建文件夹",
+    "paste": "粘贴",
+    "delete": "删除",
+    "erase": "永久删除",
+    "again": "重来",
+    "keys": { "paste": "Ctrl+V", "delete": "Delete", "erase": "Shift+Delete" },
+    "percent": "已完成 {{done}}%",
+    "more": "详细信息",
+    "close": "关闭",
+    "doing": {
+      "copy": "正在将 {{total}} 个项目从 {{from}} 复制到 {{to}}",
+      "move": "正在将 {{total}} 个项目从 {{from}} 移动到 {{to}}",
+      "extract": "正在将 {{total}} 个项目从 {{from}}.zip 复制到 {{to}}",
+      "erase": "正在从 {{from}} 删除 {{total}} 个项目",
+      "recycleFolder": "正在从 {{from}} 回收 {{total}} 个项目",
+      "recycleFiles": "正在从 {{from}} 回收 {{total}} 个项目"
+    },
+    "note": "秒数是在同一台 Windows 11 电脑上测的，Arke 0.14，杀毒软件只开了 Microsoft Defender。",
+    "how": "测试方法"
+  },
+  "search": {
+    "title": "搜索整台电脑",
+    "scope": "整台电脑",
+    "clear": "清除搜索",
+    "location": "位置",
+    "prompt": "输入名称搜索整台电脑",
+    "ready": "整台电脑 {{total}} 项 · 实时更新",
+    "matched": "匹配 {{total}} 个",
+    "greeting": "禾光",
+    "examples": {
+      "name": { "query": "会议 2025", "meaning": "文件名里同时有这两个词" },
+      "ending": { "query": "禾光*.pdf", "meaning": "禾光开头的 PDF" },
+      "recent": { "query": "type:image dm:7d", "meaning": "最近 7 天的图片" },
+      "big": { "query": "size:>100mb", "meaning": "大于 100 MB 的文件" }
+    },
+    "note": "这里的文件是假的，随便搜。在 Arke 里，这个功能要先到设置里打开。",
+    "syntax": "全部搜索语法"
+  },
+  "desk": {
+    "title": "两个文件夹并排整理",
+    "folders": { "photos": "照片", "picks": "精选", "wallpaper": "壁纸" },
+    "photos": {
+      "lake": "秋天的湖",
+      "meadow": "草原",
+      "mountains": "雪山",
+      "dunes": "沙丘",
+      "sea": "外海",
+      "night": "月虹"
+    },
+    "split": "拆分为两个窗格",
+    "unsplit": "取消拆分",
+    "dropHere": "松开即可并排打开“{{name}}”",
+    "moveTo": "移动到“{{name}}”",
+    "copyTo": "复制到“{{name}}”",
+    "noTarget": "拖到文件夹上",
+    "empty": "把文件拖进来",
+    "look": "快速预览",
+    "step": "上一个/下一个",
+    "previous": "上一个",
+    "next": "下一个",
+    "tricks": {
+      "split": { "how": "把标签页拖到右半边", "what": "并排打开" },
+      "move": { "how": "把照片拖到另一边", "what": "移动文件" },
+      "look": { "how": "选一张按空格键", "what": "快速预览" }
+    },
+    "note": "风景照是用程序画的，不是实拍。"
+  },
+  "download": {
+    "free": "免费、开源",
+    "needs": "x64 安装版，支持 Windows 10 1809 以上和 Windows 11",
+    "others": "其他下载",
+    "files": {
+      "portable": { "name": "便携版", "for": "只有一个 exe" },
+      "setupArm": { "name": "ARM64 安装版", "for": "骁龙笔记本" },
+      "portableArm": { "name": "ARM64 便携版", "for": "只有一个 exe" }
+    },
+    "copied": "已复制",
+    "signature": "Arke 还没有代码签名，第一次打开时 Windows 可能会弹出 SmartScreen 警告。",
+    "official": "我只在 GitHub 和 Scoop 发布 Arke，SourceForge 有镜像。其他下载站都不是我放的，",
+    "why": "已经有假文件带木马"
+  },
+  "site": {
+    "folder": "主页",
+    "nav": "菜单",
+    "rainbow": "彩虹",
+    "night": "夜晚"
+  },
+  "window": {
+    "label": "Arke 试用",
+    "back": "后退",
+    "forward": "前进",
+    "up": "上一级",
+    "search": "搜索",
+    "searchIn": "搜索“{{folder}}”",
+    "favorites": "收藏夹",
+    "workspace": "工作",
+    "rename": "重命名",
+    "renameTip": "重命名（F2）",
+    "delete": "删除",
+    "deleteTip": "删除（Delete）",
+    "previewPane": "预览窗格",
+    "newName": "新名字",
+    "columns": { "name": "名称", "time": "修改日期", "kind": "类型", "size": "大小" },
+    "items": "{{total}} 个项目",
+    "selected": "已选择 {{total}} 个",
+    "selectedItems": "已选择 {{total}} 个项目",
+    "folderSize": "{{total}} 个",
+    "noMatch": "没有匹配的项目",
+    "empty": "此文件夹为空",
+    "info": "信息",
+    "contents": "内容",
+    "folderKind": "文件夹"
+  },
+  "menu": {
+    "cut": "剪切",
+    "copy": "复制",
+    "rename": "重命名",
+    "delete": "删除",
+    "open": "打开",
+    "selectAll": "全选",
+    "undo": "撤销"
+  },
+  "kinds": {
+    "pdf": "PDF 文档",
+    "archive": "压缩包",
+    "code": "代码",
+    "sheet": "电子表格",
+    "audio": "音频",
+    "doc": "Word 文档",
+    "photo": "图片",
+    "text": "文本文档",
+    "installer": "应用程序",
+    "app": "应用程序",
+    "link": "网址",
+    "vector": "矢量图",
+    "config": "主题",
+    "folder": "文件夹"
+  }
+}

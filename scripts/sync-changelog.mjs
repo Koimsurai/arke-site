@@ -1,4 +1,4 @@
-// Copies the changelog of a release from an Arke checkout: pnpm sync:changelog <path to the Arke repository> <tag>
+// Copies the changelogs of a release from an Arke checkout: pnpm sync:changelog <path to the Arke repository> <tag>
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,9 +9,11 @@ if (!checkout || !tag) {
   process.exit(1);
 }
 
-for (const locale of ['zh-TW']) {
+const FILES = { en: 'CHANGELOG.md', 'zh-TW': 'CHANGELOG.zh-TW.md', 'zh-CN': 'CHANGELOG.zh-CN.md' };
+
+for (const [locale, file] of Object.entries(FILES)) {
   // From the tag and not from the working tree, which may be ahead of the release.
-  const text = execFileSync('git', ['-C', checkout, 'show', `${tag}:CHANGELOG.${locale}.md`], {
+  const text = execFileSync('git', ['-C', checkout, 'show', `${tag}:${file}`], {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });

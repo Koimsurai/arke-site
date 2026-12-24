@@ -45,4 +45,4 @@ export const labelOf = (file: { name: string; kind: number }): string =>
   file.kind === FOLDER ? file.name : file.name.replace(/\.[^.]*$/, '');
 
 /** Naming the night after daytime makes the sun come up. */
-export const isDaytime = (label: string): boolean => /[日晨晝昼]|day|dawn/i.test(label);
+export const isDaytime = (label: string): boolean => /[日晨晝昼]|白天|day|dawn|morning/i.test(label);

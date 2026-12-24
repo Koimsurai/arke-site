@@ -216,6 +216,12 @@
   animation: key-light 0.3s calc(var(--at) * 0.22s) both;
 }
 
+/* Words with an alphabet are longer. */
+.key small:not(:lang(zh)) {
+  font-size: 10.5px;
+  letter-spacing: -0.03em;
+}
+
 .key.used {
   color: #f0f1f3;
 }
@@ -365,7 +371,7 @@
 
 .try li {
   display: grid;
-  grid-template-columns: 16px minmax(0, 1.4fr) minmax(0, 1fr) 112px 56px;
+  grid-template-columns: 16px minmax(0, 1.4fr) minmax(0, 1fr) 126px 56px;
   align-items: center;
   gap: 12px;
   height: 30px;

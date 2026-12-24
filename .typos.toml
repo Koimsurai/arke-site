@@ -1,2 +1,2 @@
 [files]
-extend-exclude = ["pnpm-lock.yaml", "src/routeTree.gen.ts", "*.svg", "LICENSE"]
+extend-exclude = ["pnpm-lock.yaml", "src/routeTree.gen.ts", "*.svg", "LICENSE", "src/locales/*/changelog.md"]

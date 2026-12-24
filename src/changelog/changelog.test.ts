@@ -1,8 +1,9 @@
 import { expect, test } from 'vite-plus/test';
+import { LOCALES } from '@/i18n/locales';
 import { RELEASE } from '@/lib/release';
 import { arcOf, changeAt } from './arc';
 import { isFound, outlineOf, parseChangelog, wordsOf } from './parse';
-import { releases } from './releases';
+import { releasesIn } from './releases';
 
 test('a release is read with its groups, titles and issues', () => {
   const [release] = parseChangelog(
@@ -36,10 +37,27 @@ test('a heading nobody knows is an error, not a silent gap', () => {
   expect(() => parseChangelog('## 1.0.0 (2026-01-01)\n\n### 其他\n')).toThrow('其他');
 });
 
-test('the changelog belongs to the release that can be downloaded', () => {
+test('wrapped lines are one text', () => {
+  const [{ groups }] = parseChangelog(
+    '## 0.1.0\n\nFirst release.\n\n- **Never freezes.** Listing and sorting run\n  off the UI thread.\n\nNot widely\nused yet:\n\n- SFTP\n',
+  );
+  expect(groups).toEqual([
+    {
+      kind: 'other',
+      lead: 'First release.',
+      changes: [{ title: 'Never freezes', text: 'Listing and sorting run off the UI thread.', issues: [] }],
+    },
+    { kind: 'other', lead: 'Not widely used yet:', changes: [{ text: 'SFTP', issues: [] }] },
+  ]);
+});
+
+test.each(LOCALES)('the changelog in %s belongs to the release that can be downloaded', async (locale) => {
+  const releases = await releasesIn(locale);
   expect(releases[0].version).toBe(RELEASE.version);
   expect(releases.at(-1)?.version).toBe('0.1.0');
   expect(releases.every(({ groups }) => groups.length > 0)).toBe(true);
+  // The lines on the bow are the same in every language.
+  expect(releases.map(outlineOf)).toEqual((await releasesIn('zh-TW')).map(outlineOf));
   const texts = releases.flatMap(({ groups }) => groups.flatMap(({ changes }) => changes.map(({ text }) => text)));
   expect(texts.length).toBeGreaterThan(1200);
   expect(texts.filter((text) => /<!--|\(#\d+\)$/.test(text))).toEqual([]);
@@ -53,8 +71,8 @@ test('a search wants every word, in any case, and knows issue numbers', () => {
   expect(isFound(change, wordsOf('#116'))).toBe(false);
 });
 
-test('every change has its own place on the bow, the first release on the left', () => {
-  const outline = releases.map(outlineOf);
+test('every change has its own place on the bow, the first release on the left', async () => {
+  const outline = (await releasesIn('zh-TW')).map(outlineOf);
   const arc = arcOf(outline, 1.4);
   const total = outline.reduce((sum, { kinds }) => sum + kinds.length, 0);
   expect(arc.angles).toHaveLength(total);

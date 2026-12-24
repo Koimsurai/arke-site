@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { SiteHeader } from '@/components/SiteHeader';
+import { useLocale } from '@/i18n/locale-context';
 import { stageNow } from '@/stage/current';
 import { glideTo } from '@/stage/glide';
 import { Finder } from './Finder';
@@ -46,6 +47,7 @@ interface MenuProps {
 /** The list of all pages: on the left, or on a phone behind a button in a bar. */
 function Menu({ id, sections, onFind, onGo }: MenuProps) {
   const { t } = useTranslation('docs');
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
@@ -78,7 +80,7 @@ function Menu({ id, sections, onFind, onGo }: MenuProps) {
         </button>
       </div>
       <div className="docs-menu">
-        <button type="button" className="docs-find" onClick={find} onPointerEnter={() => void readEntries()}>
+        <button type="button" className="docs-find" onClick={find} onPointerEnter={() => void readEntries(locale)}>
           <Icon name="search" />
           <span>{t('find.open')}</span>
           <kbd>Ctrl K</kbd>
@@ -91,8 +93,8 @@ function Menu({ id, sections, onFind, onGo }: MenuProps) {
                 {pages.map((page) => (
                   <li key={page}>
                     <Link
-                      to="/docs/{-$page}"
-                      params={{ page: paramOf(page) }}
+                      to="/$locale/docs/{-$page}"
+                      params={{ locale, page: paramOf(page) }}
                       activeOptions={{ exact: true, includeHash: false }}
                       onClick={() => setOpen(false)}
                     >
@@ -225,6 +227,7 @@ function Frame({ id, sections, children }: { id?: PageId; sections: readonly Sec
 
 export function Docs({ id, page }: { id: PageId; page: Page }) {
   const { t } = useTranslation('docs');
+  const locale = useLocale();
   const part = PARTS[id];
   const sections = useMemo(
     () => (part ? [{ id: part.id, title: t(part.title) }, ...page.sections] : page.sections),
@@ -248,7 +251,7 @@ export function Docs({ id, page }: { id: PageId; page: Page }) {
         {ends.map(
           ({ name, page: other }) =>
             other && (
-              <Link key={name} className={name} to="/docs/{-$page}" params={{ page: paramOf(other) }}>
+              <Link key={name} className={name} to="/$locale/docs/{-$page}" params={{ locale, page: paramOf(other) }}>
                 <span>{t(name)}</span>
                 {t(`pages.${other}`)}
               </Link>

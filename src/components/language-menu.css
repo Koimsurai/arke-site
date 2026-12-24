@@ -1,0 +1,78 @@
+/* In the header of every page. Both headers style their own links, so these rules have to be a little stronger. */
+
+.languages {
+  position: relative;
+}
+
+.languages > button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 100%;
+  padding: 4px 0;
+  transition: color 0.15s;
+}
+
+.languages > button:is(:hover, [aria-expanded="true"]) {
+  color: #fff;
+}
+
+.languages > button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.languages ul {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: -12px;
+  z-index: 5;
+  min-width: 136px;
+  padding: 5px;
+  border: 1px solid rgb(236 234 226 / 0.16);
+  border-radius: 8px;
+  background: #121214;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.75);
+  font: 400 14px / 1.5 var(--font-sans);
+  letter-spacing: 0;
+  animation: arrive 0.18s ease-out;
+}
+
+nav .languages li a {
+  display: block;
+  padding: 6px 12px;
+  border-radius: 5px;
+  background: none;
+  white-space: nowrap;
+}
+
+nav .languages li a:is(:hover, [aria-current]) {
+  background: rgb(236 234 226 / 0.09);
+}
+
+nav .languages li a[aria-current] {
+  color: #fff;
+}
+
+@media (max-width: 899.98px) {
+  .languages ul {
+    right: 0;
+  }
+
+  nav .languages li a {
+    padding: 10px 14px;
+  }
+}
+
+/* On a phone the header of a page has no room for the name. The one in the sky has. */
+@media (max-width: 599.98px) {
+  /* A finger needs more than the picture. */
+  .site-header .languages > button {
+    margin-inline: -10px;
+    padding-inline: 10px;
+  }
+
+  .site-header .languages > button > span:last-child {
+    display: none;
+  }
+}

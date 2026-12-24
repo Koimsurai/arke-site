@@ -8,7 +8,7 @@
     "changelog": "更新紀錄",
     "download": "下載",
     "home": "Arke 首頁",
-    "language": "繁體中文"
+    "languages": "語言"
   },
   "changelog": {
     "title": "更新紀錄 — Arke",
@@ -53,7 +53,7 @@
     "erase": "永久刪除",
     "again": "重來",
     "keys": { "paste": "Ctrl+V", "delete": "Delete", "erase": "Shift+Delete" },
-    "percent": "% 已完成",
+    "percent": "{{done}}% 已完成",
     "more": "更多詳細資料",
     "close": "關閉",
     "doing": {

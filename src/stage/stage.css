@@ -27,6 +27,24 @@
   animation: page-in 0.42s 0.14s ease-out both;
 }
 
+/* The first page in another language: everything but the words is the same, so it must not go dark in between. */
+:root:active-view-transition-type(words)::view-transition-old(root) {
+  animation: page-out 0.35s linear both;
+}
+
+:root:active-view-transition-type(words)::view-transition-new(root) {
+  animation: page-in 0.35s linear both;
+}
+
+:root:active-view-transition-type(words)::view-transition-image-pair(root) {
+  isolation: isolate;
+}
+
+:root:active-view-transition-type(words)::view-transition-old(root),
+:root:active-view-transition-type(words)::view-transition-new(root) {
+  mix-blend-mode: plus-lighter;
+}
+
 ::view-transition-group(*.here) {
   animation-duration: 0.45s;
   animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);

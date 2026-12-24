@@ -1,0 +1,192 @@
+{
+  "meta": {
+    "title": "Arke — A file explorer for Windows that never freezes",
+    "description": "A file explorer for Windows, written in Rust. Free and open source. It copies 20,000 small files in 7 seconds and opens a folder of 100,000 without freezing."
+  },
+  "nav": {
+    "docs": "Docs",
+    "changelog": "Changelog",
+    "download": "Download",
+    "home": "Arke home page",
+    "languages": "Language"
+  },
+  "changelog": {
+    "title": "Changelog — Arke",
+    "description": "New features and fixes in every release of Arke, with a search.",
+    "facts": "{{releases}} releases, {{changes}} changes",
+    "hint": "Every line on the rainbow is a change",
+    "search": "Search the changelog",
+    "placeholder": "Try thumbnails or #515",
+    "found": "{{total}} changes",
+    "found_one": "1 change",
+    "nothing": "No matching changes",
+    "versions": "All releases",
+    "files": "Release on GitHub",
+    "more": "Show {{total}} more fixes",
+    "kinds": { "highlights": "Highlights", "features": "Features", "fixes": "Fixes" }
+  },
+  "hero": {
+    "title": "Arke",
+    "tagline": "A file explorer for Windows that never freezes",
+    "download": "Download Arke",
+    "hint": "Try deleting Arke.txt",
+    "undo": "Undo"
+  },
+  "speed": {
+    "arke": "Arke",
+    "explorer": "File Explorer",
+    "seconds": "s",
+    "took": "{{time}} s",
+    "task": "Task",
+    "tasks": {
+      "copy": "Copy {{total}} files",
+      "move": "Move {{total}} files",
+      "extract": "Extract {{total}} files",
+      "erase": "Permanently delete a folder of {{total}} files",
+      "recycleFolder": "Recycle a folder of {{total}} files",
+      "recycleFiles": "Recycle {{total}} files one by one"
+    },
+    "parent": "Projects",
+    "source": "Source",
+    "target": "New folder",
+    "paste": "Paste",
+    "delete": "Delete",
+    "erase": "Delete",
+    "again": "Again",
+    "keys": { "paste": "Ctrl+V", "delete": "Delete", "erase": "Shift+Delete" },
+    "percent": "{{done}}% complete",
+    "more": "More details",
+    "close": "Close",
+    "doing": {
+      "copy": "Copying {{total}} items from {{from}} to {{to}}",
+      "move": "Moving {{total}} items from {{from}} to {{to}}",
+      "extract": "Copying {{total}} items from {{from}}.zip to {{to}}",
+      "erase": "Deleting {{total}} items from {{from}}",
+      "recycleFolder": "Recycling {{total}} items from {{from}}",
+      "recycleFiles": "Recycling {{total}} items from {{from}}"
+    },
+    "note": "Measured on the same Windows 11 PC with Arke 0.14 and Microsoft Defender as the only antivirus.",
+    "how": "How I tested"
+  },
+  "search": {
+    "title": "Search the whole PC",
+    "scope": "This PC",
+    "clear": "Clear search",
+    "location": "Location",
+    "prompt": "Type a name to search this PC",
+    "ready": "This PC: {{total}} items · live",
+    "matched": "{{total}} matches",
+    "matched_one": "1 match",
+    "greeting": "Harlow",
+    "examples": {
+      "name": { "query": "meeting 2025", "meaning": "Both words in the name" },
+      "ending": { "query": "harlow*.pdf", "meaning": "PDFs that start with harlow" },
+      "recent": { "query": "type:image dm:7d", "meaning": "Images from the last 7 days" },
+      "big": { "query": "size:>100mb", "meaning": "Files larger than 100 MB" }
+    },
+    "note": "These files are made up, so search for anything. In Arke, turn this on in Settings first.",
+    "syntax": "Full search syntax"
+  },
+  "desk": {
+    "title": "Sort files with two folders side by side",
+    "folders": { "photos": "Photos", "picks": "Best", "wallpaper": "Wallpaper" },
+    "photos": {
+      "lake": "Lake in autumn",
+      "meadow": "Meadow",
+      "mountains": "Snowy mountains",
+      "dunes": "Dunes",
+      "sea": "Open sea",
+      "night": "Moonbow"
+    },
+    "split": "Split into two panes",
+    "unsplit": "Back to one pane",
+    "dropHere": "Drop to open “{{name}}” side by side",
+    "moveTo": "Move to {{name}}",
+    "copyTo": "Copy to {{name}}",
+    "noTarget": "Drag onto a folder",
+    "empty": "Drag files here",
+    "look": "Quick Look",
+    "step": "Previous / next",
+    "previous": "Previous",
+    "next": "Next",
+    "tricks": {
+      "split": { "how": "Drag a tab to the right half", "what": "Split view" },
+      "move": { "how": "Drag a photo across", "what": "Move files" },
+      "look": { "how": "Select one, press Space", "what": "Quick Look" }
+    },
+    "note": "The landscapes were drawn by a program. They are not real photos."
+  },
+  "download": {
+    "free": "Free and open source",
+    "needs": "x64 installer for Windows 11 and Windows 10 (1809 or later)",
+    "others": "Other downloads",
+    "files": {
+      "portable": { "name": "Portable", "for": "A single exe" },
+      "setupArm": { "name": "ARM64 installer", "for": "Snapdragon laptops" },
+      "portableArm": { "name": "ARM64 portable", "for": "A single exe" }
+    },
+    "copied": "Copied",
+    "signature": "Arke isn't code-signed yet, so Windows may show a SmartScreen warning the first time you open it.",
+    "official": "I only publish Arke on GitHub and Scoop, with a mirror on SourceForge. No other download site is mine, and",
+    "why": "some have already served trojans"
+  },
+  "site": {
+    "folder": "Home",
+    "nav": "Menu",
+    "rainbow": "Rainbow",
+    "night": "Night"
+  },
+  "window": {
+    "label": "Try Arke",
+    "back": "Back",
+    "forward": "Forward",
+    "up": "Up one level",
+    "search": "Search",
+    "searchIn": "Search {{folder}}",
+    "favorites": "Favorites",
+    "workspace": "Work",
+    "rename": "Rename",
+    "renameTip": "Rename (F2)",
+    "delete": "Delete",
+    "deleteTip": "Delete (Delete)",
+    "previewPane": "Preview pane",
+    "newName": "New name",
+    "columns": { "name": "Name", "time": "Date modified", "kind": "Type", "size": "Size" },
+    "items": "{{total}} items",
+    "items_one": "1 item",
+    "selected": "{{total}} selected",
+    "selectedItems": "{{total}} items selected",
+    "selectedItems_one": "1 item selected",
+    "folderSize": "{{total}} items",
+    "noMatch": "No matching items",
+    "empty": "This folder is empty",
+    "info": "Info",
+    "contents": "Contents",
+    "folderKind": "Folder"
+  },
+  "menu": {
+    "cut": "Cut",
+    "copy": "Copy",
+    "rename": "Rename",
+    "delete": "Delete",
+    "open": "Open",
+    "selectAll": "Select all",
+    "undo": "Undo"
+  },
+  "kinds": {
+    "pdf": "PDF document",
+    "archive": "Archive",
+    "code": "Code",
+    "sheet": "Spreadsheet",
+    "audio": "Audio",
+    "doc": "Word document",
+    "photo": "Image",
+    "text": "Text document",
+    "installer": "Application",
+    "app": "Application",
+    "link": "Web link",
+    "vector": "Vector image",
+    "config": "Theme",
+    "folder": "Folder"
+  }
+}

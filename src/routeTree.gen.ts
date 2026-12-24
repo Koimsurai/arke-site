@@ -9,86 +9,87 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as ChangelogRouteImport } from './routes/changelog'
-import { Route as DocsChar123PageChar125RouteImport } from './routes/docs.{-$page}'
+import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
+import { Route as LocaleChangelogRouteImport } from './routes/$locale/changelog'
+import { Route as LocaleDocsChar123PageChar125RouteImport } from './routes/$locale/docs.{-$page}'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const LocaleIndexRoute = LocaleIndexRouteImport.update({
+  id: '/$locale/',
+  path: '/$locale/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ChangelogRoute = ChangelogRouteImport.update({
-  id: '/changelog',
-  path: '/changelog',
+const LocaleChangelogRoute = LocaleChangelogRouteImport.update({
+  id: '/$locale/changelog',
+  path: '/$locale/changelog',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DocsChar123PageChar125Route = DocsChar123PageChar125RouteImport.update({
-  id: '/docs/{-$page}',
-  path: '/docs/{-$page}',
-  getParentRoute: () => rootRouteImport,
-} as any)
+const LocaleDocsChar123PageChar125Route =
+  LocaleDocsChar123PageChar125RouteImport.update({
+    id: '/$locale/docs/{-$page}',
+    path: '/$locale/docs/{-$page}',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/changelog': typeof ChangelogRoute
-  '/docs/{-$page}': typeof DocsChar123PageChar125Route
+  '/$locale/changelog': typeof LocaleChangelogRoute
+  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/docs/{-$page}': typeof LocaleDocsChar123PageChar125Route
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/changelog': typeof ChangelogRoute
-  '/docs/{-$page}': typeof DocsChar123PageChar125Route
+  '/$locale/changelog': typeof LocaleChangelogRoute
+  '/$locale': typeof LocaleIndexRoute
+  '/$locale/docs/{-$page}': typeof LocaleDocsChar123PageChar125Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/changelog': typeof ChangelogRoute
-  '/docs/{-$page}': typeof DocsChar123PageChar125Route
+  '/$locale/changelog': typeof LocaleChangelogRoute
+  '/$locale/': typeof LocaleIndexRoute
+  '/$locale/docs/{-$page}': typeof LocaleDocsChar123PageChar125Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/changelog' | '/docs/{-$page}'
+  fullPaths: '/$locale/changelog' | '/$locale/' | '/$locale/docs/{-$page}'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/changelog' | '/docs/{-$page}'
-  id: '__root__' | '/' | '/changelog' | '/docs/{-$page}'
+  to: '/$locale/changelog' | '/$locale' | '/$locale/docs/{-$page}'
+  id: '__root__' | '/$locale/changelog' | '/$locale/' | '/$locale/docs/{-$page}'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  ChangelogRoute: typeof ChangelogRoute
-  DocsChar123PageChar125Route: typeof DocsChar123PageChar125Route
+  LocaleChangelogRoute: typeof LocaleChangelogRoute
+  LocaleIndexRoute: typeof LocaleIndexRoute
+  LocaleDocsChar123PageChar125Route: typeof LocaleDocsChar123PageChar125Route
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/$locale/': {
+      id: '/$locale/'
+      path: '/$locale'
+      fullPath: '/$locale/'
+      preLoaderRoute: typeof LocaleIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/changelog': {
-      id: '/changelog'
-      path: '/changelog'
-      fullPath: '/changelog'
-      preLoaderRoute: typeof ChangelogRouteImport
+    '/$locale/changelog': {
+      id: '/$locale/changelog'
+      path: '/$locale/changelog'
+      fullPath: '/$locale/changelog'
+      preLoaderRoute: typeof LocaleChangelogRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/docs/{-$page}': {
-      id: '/docs/{-$page}'
-      path: '/docs/{-$page}'
-      fullPath: '/docs/{-$page}'
-      preLoaderRoute: typeof DocsChar123PageChar125RouteImport
+    '/$locale/docs/{-$page}': {
+      id: '/$locale/docs/{-$page}'
+      path: '/$locale/docs/{-$page}'
+      fullPath: '/$locale/docs/{-$page}'
+      preLoaderRoute: typeof LocaleDocsChar123PageChar125RouteImport
       parentRoute: typeof rootRouteImport
     }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  ChangelogRoute: ChangelogRoute,
-  DocsChar123PageChar125Route: DocsChar123PageChar125Route,
+  LocaleChangelogRoute: LocaleChangelogRoute,
+  LocaleIndexRoute: LocaleIndexRoute,
+  LocaleDocsChar123PageChar125Route: LocaleDocsChar123PageChar125Route,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

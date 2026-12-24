@@ -1,24 +1,5 @@
-import type { Kind } from '../library';
-import { pick, whole, type Random } from '../random';
-
-interface FileDate {
-  year: number;
-  month: string;
-  day: string;
-}
-
-export interface NameBook {
-  /** One maker per kind of file, in the order of `SPREAD` in library.ts. */
-  makers: ((random: Random, date: FileDate) => string)[];
-  folders: Record<'desktop' | 'downloads' | 'documents' | 'design', { title: string; files: string[] }>;
-  /** Where the files of the made-up computer on the search screen are, the biggest place first. */
-  places: {
-    share: number;
-    /** A kind that is listed twice is twice as common there. */
-    kinds: Kind[];
-    folder: (random: Random, date: FileDate, name: string) => string;
-  }[];
-}
+import type { NameBook } from '@/home/names';
+import { pick, whole } from '@/home/random';
 
 const CLIENTS = ['禾光', '遠山', '日常', '木作', '海風', '小滿', '青田', '北澤', '松果', '微塵'];
 const WORK = ['設計稿', '企劃', '網站', '婚禮', '展覽', '型錄', '店面', '影片'];
