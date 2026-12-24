@@ -13,7 +13,7 @@ export function graphicsAwake(): Promise<void> {
       resolve();
       return;
     }
-    const worker = new Worker(new URL('./wake.worker.ts', import.meta.url), { type: 'module' });
+    const worker = new Worker(new URL('./graphics.worker.ts', import.meta.url), { type: 'module' });
     const done = () => {
       worker.terminate();
       resolve();
