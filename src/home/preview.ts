@@ -101,7 +101,7 @@ export class Preview {
   }
 
   show() {
-    const { root, t, explorer } = this;
+    const { root, t, explorer, locale } = this;
     const { place, selection, only } = explorer;
     const part = place === 'site' ? this.files.find((f) => f === only)?.part : undefined;
     const ordinary = only !== undefined && !part;
@@ -112,7 +112,7 @@ export class Preview {
 
     find(root, '#preview-icon').innerHTML = only ? kindIcon(KINDS[only.kind]) : folderIcon;
     find(root, '#preview-name').textContent =
-      only?.name ?? (selection.size ? t('window.selectedItems', counted(selection.size)) : explorer.title);
+      only?.name ?? (selection.size ? t('window.selectedItems', counted(selection.size, locale)) : explorer.title);
 
     const size = t('window.columns.size');
     let details: [icon: string, name: string, value: string][];
@@ -120,14 +120,18 @@ export class Preview {
       const kind = KINDS[only.kind];
       details = [
         ['page-line', t('window.columns.kind'), t(`kinds.${kind}`)],
-        ['drive', size, kind === 'folder' ? t('window.items', counted(FILE_COUNT)) : formatSize(only.size)],
-        ['calendar', t('window.columns.time'), formatTime(only.time, this.locale)],
+        [
+          'drive',
+          size,
+          kind === 'folder' ? t('window.items', counted(FILE_COUNT, locale)) : formatSize(only.size, locale),
+        ],
+        ['calendar', t('window.columns.time'), formatTime(only.time, locale)],
       ];
-    } else if (selection.size) details = [['drive', size, formatSize(explorer.selectedSize)]];
+    } else if (selection.size) details = [['drive', size, formatSize(explorer.selectedSize, locale)]];
     else {
       details = [
         ['page-line', t('window.columns.kind'), t('window.folderKind')],
-        ['drive', t('window.contents'), t('window.items', counted(explorer.length))],
+        ['drive', t('window.contents'), t('window.items', counted(explorer.length, locale))],
       ];
     }
     find(root, '#details').innerHTML = details

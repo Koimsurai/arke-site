@@ -1,0 +1,191 @@
+{
+  "meta": {
+    "title": "Arke — フリーズしない Windows 用ファイル マネージャー",
+    "description": "Rust で書いた Windows 用ファイル マネージャー。無料でオープンソースです。2 万個の小さなファイルを 7 秒でコピーし、10 万個のファイルがあるフォルダーもフリーズせずに開きます。"
+  },
+  "nav": {
+    "docs": "ヘルプ",
+    "changelog": "変更履歴",
+    "download": "ダウンロード",
+    "star": "GitHub でスターを付ける",
+    "home": "Arke のホームページ",
+    "languages": "言語"
+  },
+  "changelog": {
+    "title": "変更履歴 — Arke",
+    "description": "Arke の各リリースの新機能と修正。検索もできます。",
+    "facts": "{{releases}} 回のリリース、{{changes}} 件の変更",
+    "untranslated": "変更の内容は英語のみです。",
+    "hint": "虹の線は 1 本が変更 1 件です",
+    "search": "変更履歴を検索",
+    "placeholder": "例: thumbnails、#515",
+    "found": "{{total}} 件の変更",
+    "nothing": "一致する変更はありません",
+    "versions": "すべてのリリース",
+    "files": "GitHub のリリース ページ",
+    "more": "残り {{total}} 件の修正を表示",
+    "kinds": { "highlights": "注目の変更", "features": "新機能", "fixes": "修正" }
+  },
+  "hero": {
+    "title": "Arke",
+    "tagline": "フリーズしない Windows 用ファイル マネージャー",
+    "download": "Arke をダウンロード",
+    "hint": "Arke.txt を削除してみてください",
+    "undo": "元に戻す"
+  },
+  "speed": {
+    "arke": "Arke",
+    "explorer": "エクスプローラー",
+    "seconds": "秒",
+    "took": "{{time}} 秒",
+    "task": "操作",
+    "tasks": {
+      "copy": "{{total}} 個のファイルをコピー",
+      "move": "{{total}} 個のファイルを移動",
+      "extract": "{{total}} 個のファイルを展開",
+      "erase": "{{total}} 個のファイルが入ったフォルダーを完全に削除",
+      "recycleFolder": "{{total}} 個のファイルが入ったフォルダーをごみ箱へ",
+      "recycleFiles": "{{total}} 個のファイルを 1 つずつごみ箱へ"
+    },
+    "parent": "プロジェクト",
+    "source": "ソース",
+    "target": "新しいフォルダー",
+    "paste": "貼り付け",
+    "delete": "削除",
+    "erase": "完全に削除",
+    "again": "もう一度",
+    "keys": { "paste": "Ctrl+V", "delete": "Delete", "erase": "Shift+Delete" },
+    "percent": "{{done}}% 完了",
+    "more": "詳細情報",
+    "close": "閉じる",
+    "doing": {
+      "copy": "{{total}} 個の項目を {{from}} から {{to}} にコピー中",
+      "move": "{{total}} 個の項目を {{from}} から {{to}} に移動中",
+      "extract": "{{total}} 個の項目を {{from}}.zip から {{to}} にコピー中",
+      "erase": "{{total}} 個の項目を {{from}} から削除中",
+      "recycleFolder": "{{total}} 個の項目を {{from}} からごみ箱に移動中",
+      "recycleFiles": "{{total}} 個の項目を {{from}} からごみ箱に移動中"
+    },
+    "note": "同じ Windows 11 の PC で、Arke 0.14 を使って測りました。ウイルス対策ソフトは Microsoft Defender だけです。",
+    "how": "測定方法"
+  },
+  "search": {
+    "title": "PC 全体を検索",
+    "scope": "PC",
+    "clear": "検索をクリア",
+    "location": "場所",
+    "prompt": "名前を入力して PC を検索",
+    "ready": "PC: {{total}} 個の項目 · ライブ更新",
+    "matched": "{{total}} 件一致",
+    "greeting": "青葉",
+    "examples": {
+      "name": { "query": "議事録 2025", "meaning": "名前に両方の言葉を含む" },
+      "ending": { "query": "青葉*.pdf", "meaning": "「青葉」で始まる PDF" },
+      "recent": { "query": "type:image dm:7d", "meaning": "ここ 7 日間の画像" },
+      "big": { "query": "size:>100mb", "meaning": "100 MB を超えるファイル" }
+    },
+    "note": "ここにあるのは架空のファイルです。何でも検索してみてください。Arke では、先に設定でこの機能をオンにします。",
+    "syntax": "検索構文をすべて見る"
+  },
+  "desk": {
+    "title": "2 つのフォルダーを並べて整理",
+    "folders": { "photos": "写真", "picks": "ベスト", "wallpaper": "壁紙" },
+    "photos": {
+      "lake": "秋の湖",
+      "meadow": "草原",
+      "mountains": "雪山",
+      "dunes": "砂丘",
+      "sea": "外海",
+      "night": "月虹"
+    },
+    "split": "2 つのペインに分割",
+    "unsplit": "1 つのペインに戻す",
+    "dropHere": "ドロップして「{{name}}」を並べて開く",
+    "moveTo": "{{name}} に移動",
+    "copyTo": "{{name}} にコピー",
+    "noTarget": "フォルダーの上にドラッグ",
+    "empty": "ここにファイルをドラッグ",
+    "look": "クイックルック",
+    "step": "前へ / 次へ",
+    "previous": "前へ",
+    "next": "次へ",
+    "tricks": {
+      "split": { "how": "タブを右半分にドラッグ", "what": "分割表示" },
+      "move": { "how": "写真を反対側にドラッグ", "what": "ファイルの移動" },
+      "look": { "how": "1 枚選んでスペース キー", "what": "クイックルック" }
+    },
+    "note": "風景はプログラムで描いたもので、本物の写真ではありません。"
+  },
+  "download": {
+    "free": "無料のオープンソース",
+    "needs": "Windows 11 と Windows 10（1809 以降）用の x64 インストーラー",
+    "others": "その他のダウンロード",
+    "linux": "Linux プレビュー版",
+    "files": {
+      "portable": { "name": "ポータブル版", "for": "exe 1 つだけ" },
+      "setupArm": { "name": "ARM64 インストーラー", "for": "Snapdragon 搭載ノート PC" },
+      "portableArm": { "name": "ARM64 ポータブル版", "for": "exe 1 つだけ" }
+    },
+    "copied": "コピー済み",
+    "signature": "Arke はまだコード署名されていないので、初めて開くときに Windows が SmartScreen の警告を出すことがあります。",
+    "official": "Arke を公開しているのは GitHub と Scoop、ミラーの SourceForge だけです。ほかのダウンロードサイトは私のものではなく、",
+    "why": "トロイの木馬を配布していたところもあります"
+  },
+  "site": {
+    "folder": "ホーム",
+    "nav": "メニュー",
+    "rainbow": "虹",
+    "night": "夜"
+  },
+  "window": {
+    "label": "Arke を試す",
+    "back": "戻る",
+    "forward": "進む",
+    "up": "1 つ上の階層へ",
+    "search": "検索",
+    "searchIn": "{{folder}} を検索",
+    "favorites": "お気に入り",
+    "workspace": "仕事",
+    "rename": "名前の変更",
+    "renameTip": "名前の変更 (F2)",
+    "delete": "削除",
+    "deleteTip": "削除 (Delete)",
+    "previewPane": "プレビュー ウィンドウ",
+    "newName": "新しい名前",
+    "columns": { "name": "名前", "time": "更新日時", "kind": "種類", "size": "サイズ" },
+    "items": "{{total}} 個の項目",
+    "selected": "{{total}} 個選択",
+    "selectedItems": "{{total}} 個の項目を選択",
+    "folderSize": "{{total}} 個",
+    "noMatch": "一致する項目はありません",
+    "empty": "このフォルダーは空です",
+    "info": "情報",
+    "contents": "内容",
+    "folderKind": "ファイル フォルダー"
+  },
+  "menu": {
+    "cut": "切り取り",
+    "copy": "コピー",
+    "rename": "名前の変更",
+    "delete": "削除",
+    "open": "開く",
+    "selectAll": "すべて選択",
+    "undo": "元に戻す"
+  },
+  "kinds": {
+    "pdf": "PDF ドキュメント",
+    "archive": "アーカイブ",
+    "code": "コード",
+    "sheet": "スプレッドシート",
+    "audio": "オーディオ",
+    "doc": "Word ドキュメント",
+    "photo": "画像",
+    "text": "テキスト ドキュメント",
+    "installer": "アプリケーション",
+    "app": "アプリケーション",
+    "link": "Web リンク",
+    "vector": "ベクター画像",
+    "config": "テーマ",
+    "folder": "ファイル フォルダー"
+  }
+}

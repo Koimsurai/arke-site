@@ -28,7 +28,11 @@
   right: -12px;
   z-index: 5;
   min-width: 136px;
+  /* A phone on its side is lower than the list. */
+  max-height: calc(100dvh - 80px);
   padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid rgb(236 234 226 / 0.16);
   border-radius: 8px;
   background: #121214;

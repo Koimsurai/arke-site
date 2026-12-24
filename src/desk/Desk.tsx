@@ -6,6 +6,7 @@ import { Icon } from '@/components/Icon';
 import { find } from '@/home/dom';
 import { counted, formatSize } from '@/home/format';
 import { folderIcon, kindIcon } from '@/home/icons';
+import { useLocale } from '@/i18n/locale-context';
 import { canMerge, filesOf, lookedAt, PHOTOS, START, tabOf, type DeskFile, type FolderId } from './desk';
 import { Hands, type Drag, type Trick } from './hands';
 import { lightUrl, PHOTO_HEIGHT, PHOTO_SIZES, PHOTO_WIDTH, photoUrl, thumbnailUrl } from './photos';
@@ -21,6 +22,7 @@ function Art({ svg }: { svg: string }) {
 /** The fourth screen: tabs, two panes and Quick Look, with six photos that all have the bow in the same place. */
 export function Desk() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const [desk, setDesk] = useState(START);
   const [drag, setDrag] = useState<Drag | null>(null);
   /** The large photos load when the visitor is a screen away. */
@@ -88,10 +90,10 @@ export function Desk() {
       : [];
 
   const statusOf = (folder: FolderId, selected: DeskFile[]) => {
-    const all = t('window.items', counted(desk.files[folder].length));
+    const all = t('window.items', counted(desk.files[folder].length, locale));
     if (!selected.length) return all;
-    const size = formatSize(selected.reduce((sum, { photo }) => sum + PHOTO_SIZES[photo], 0));
-    return `${all}　　${t('window.selected', { total: selected.length })}　${size}`;
+    const bytes = selected.reduce((sum, { photo }) => sum + PHOTO_SIZES[photo], 0);
+    return `${all}　　${t('window.selected', counted(selected.length, locale))}　${formatSize(bytes, locale)}`;
   };
 
   return (
@@ -227,7 +229,7 @@ export function Desk() {
                 <b>{shown ? nameOf(shown) : ''}</b>
                 <span>
                   {shown &&
-                    `${t('kinds.photo')} · ${PHOTO_WIDTH} × ${PHOTO_HEIGHT} · ${formatSize(PHOTO_SIZES[shown.photo])}`}
+                    `${t('kinds.photo')} · ${PHOTO_WIDTH} × ${PHOTO_HEIGHT} · ${formatSize(PHOTO_SIZES[shown.photo], locale)}`}
                 </span>
               </p>
               <a href={shown && photoUrl(shown.photo)} target="_blank" rel="noreferrer">

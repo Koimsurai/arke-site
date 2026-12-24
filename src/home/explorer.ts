@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { Locale } from '@/i18n/locales';
 import { find, type Listen } from './dom';
-import { counted, escapeHtml, formatCount, formatSize, formatTime } from './format';
+import { counted, escapeHtml, formatSize, formatTime } from './format';
 import { folderIcon, kindIcon, placeIcon } from './icons';
 import { FILE_COUNT, KINDS, NEWEST, kindIndex, kindOfName, type Library, type SortKey } from './library';
 import type { NameBook } from './names';
@@ -209,7 +209,7 @@ export class Explorer {
   }
 
   private rowHtml(row: number): string {
-    const { t } = this.setup;
+    const { t, locale } = this.setup;
     const entry = this.at(row);
     const kind = KINDS[entry.kind];
     const name =
@@ -217,8 +217,8 @@ export class Explorer {
         ? `<input value="${escapeHtml(entry.name)}" spellcheck="false" aria-label="${t('window.newName')}">`
         : `<span>${this.marked(entry.name)}</span>`;
     const size =
-      kind === 'folder' ? t('window.folderSize', { total: formatCount(FILE_COUNT) }) : formatSize(entry.size);
-    return `<div class="row${this.selection.has(entry.id) ? ' selected' : ''}" data-row="${row}" style="top:${row * ROW_HEIGHT}px"><div class="name">${kindIcon(kind)}${name}</div><div class="cell">${formatTime(entry.time, this.setup.locale)}</div><div class="cell">${t(`kinds.${kind}`)}</div><div class="cell">${size}</div></div>`;
+      kind === 'folder' ? t('window.folderSize', counted(FILE_COUNT, locale)) : formatSize(entry.size, locale);
+    return `<div class="row${this.selection.has(entry.id) ? ' selected' : ''}" data-row="${row}" style="top:${row * ROW_HEIGHT}px"><div class="name">${kindIcon(kind)}${name}</div><div class="cell">${formatTime(entry.time, locale)}</div><div class="cell">${t(`kinds.${kind}`)}</div><div class="cell">${size}</div></div>`;
   }
 
   /** The name with the part that matches the search highlighted. */
@@ -238,10 +238,10 @@ export class Explorer {
   }
 
   private showStatus() {
-    const { window: root, t } = this.setup;
-    let status = t('window.items', counted(this.length));
+    const { window: root, t, locale } = this.setup;
+    let status = t('window.items', counted(this.length, locale));
     if (this.selection.size) {
-      status += `　　${t('window.selected', { total: formatCount(this.selection.size) })}　${formatSize(this.selectedSize)}`;
+      status += `　　${t('window.selected', counted(this.selection.size, locale))}　${formatSize(this.selectedSize, locale)}`;
     }
     find(root, '#status').textContent = status;
     this.setup.onChange();

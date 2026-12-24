@@ -1,12 +1,13 @@
 import { arrivalOf } from '@/home/arrival';
 import { find, listenUntil } from '@/home/dom';
-import { formatCount, formatSize } from '@/home/format';
+import { formatCount, formatSeconds, formatSize } from '@/home/format';
 import { gapBelow, type Rect } from '@/home/geometry';
 import { folderIcon, kindIcon } from '@/home/icons';
 import { Pacer } from '@/home/pacer';
 import { seededRandom } from '@/home/random';
 import { seconds } from '@/home/sky';
 import { graphicsAwake } from '@/home/wake';
+import type { Locale } from '@/i18n/locales';
 import { makeFiles, NEIGHBOURS, type PouredFile } from './files';
 import { FLIGHT, Stream, type Pane } from './stream';
 import { RACERS, TASKS, type Task } from './tasks';
@@ -89,6 +90,7 @@ export class Pour {
 
   constructor(
     private readonly section: HTMLElement,
+    private readonly locale: Locale,
     private readonly texts: PourTexts,
     private readonly onPhase: (phase: Phase) => void,
     signal: AbortSignal,
@@ -310,8 +312,8 @@ export class Pour {
     let there = task.removes ? task.files - handled : handled;
     // A folder stays in the list until everything in it is gone.
     if (task.asFolder) there = NEIGHBOURS.length + (done < 1 ? 1 : 0);
-    write(side.time, (done * duration).toFixed(1));
-    write(side.count, formatCount(handled));
+    write(side.time, formatSeconds(done * duration, this.locale));
+    write(side.count, formatCount(handled, this.locale));
     write(side.status, this.texts.items(there));
     side.root.classList.toggle('done', done === 1);
     side.root.classList.toggle('empty', there === 0);
@@ -338,7 +340,7 @@ export class Pour {
         const row = `<div class="poured${selected}" data-file="${id}" style="top:${(top + i) * ROW}px${arrivalOf(i, age)}">`;
         if (id === FOLDER) return `${row}${folderIcon}<span>${this.texts.folder}</span><span></span></div>`;
         const { name, kind, size } = (task.asFolder ? NEIGHBOURS : files)[id];
-        return `${row}${kindIcon(kind)}<span>${name}</span><span>${formatSize(size)}</span></div>`;
+        return `${row}${kindIcon(kind)}<span>${name}</span><span>${formatSize(size, this.locale)}</span></div>`;
       })
       .join('');
   }

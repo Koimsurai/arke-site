@@ -51,7 +51,7 @@ export function SearchGuide() {
             aria-label={t('search.label')}
             onChange={(event) => setText(event.target.value)}
           />
-          <output>{found && asked && !asked.empty && t('search.found', counted(found.length))}</output>
+          <output>{found && asked && !asked.empty && t('search.found', counted(found.length, locale))}</output>
         </label>
         <ul>
           {computer &&
@@ -65,7 +65,7 @@ export function SearchGuide() {
                 </b>
                 <span>{computer.folders[i]}</span>
                 <span>{formatTime(computer.times[i], locale)}</span>
-                <span>{formatSize(computer.sizes[i])}</span>
+                <span>{formatSize(computer.sizes[i], locale)}</span>
               </li>
             ))}
           {found?.length === 0 && <li className="none">{common('window.noMatch')}</li>}

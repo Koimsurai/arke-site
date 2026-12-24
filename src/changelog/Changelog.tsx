@@ -11,7 +11,7 @@ import { stageNow } from '@/stage/current';
 import { glideTo } from '@/stage/glide';
 import { ChangeLines } from './lines';
 import { isFound, wordsOf, type Change, type Group, type Outline, type Release } from './parse';
-import { releasesIn } from './releases';
+import { languageOf, releasesIn } from './releases';
 import '@/components/article.css';
 import './changelog.css';
 
@@ -41,6 +41,7 @@ function Entry({ change, words, late }: { change: Change; words: readonly string
 
 const Changes = memo(function Changes({ group, words }: { group: Group; words: readonly string[] }) {
   const { t } = useTranslation();
+  const language = languageOf(useLocale());
   const [open, setOpen] = useState(false);
   const { kind, lead, changes } = group;
   const short = kind === 'fixes' && !open && !words.length && changes.length > FIRST_FIXES + 2;
@@ -48,14 +49,14 @@ const Changes = memo(function Changes({ group, words }: { group: Group; words: r
   return (
     <div className={`changes ${kind}`}>
       {kind === 'other' ? (
-        <p>{lead}</p>
+        <p lang={language}>{lead}</p>
       ) : (
         <h3>
           {t(`changelog.kinds.${kind}`)}
           {kind !== 'highlights' && <span>{changes.length}</span>}
         </h3>
       )}
-      <ul>
+      <ul lang={language}>
         {shown.map((change, i) => (
           <Entry
             key={`${change.title}${change.text}`}
@@ -198,7 +199,8 @@ export function Changelog({ outline, latest }: Props) {
         <div className="changelog-title">
           <h1>{t('nav.changelog')}</h1>
           <p className="changelog-facts">
-            {t('changelog.facts', { releases: outline.length, changes: formatCount(versionOf.length) })}
+            {t('changelog.facts', { releases: outline.length, changes: formatCount(versionOf.length, locale) })}
+            {languageOf(locale) !== locale && <small>{t('changelog.untranslated')}</small>}
           </p>
           <label className="changelog-search">
             <Icon name="search" />
@@ -212,7 +214,7 @@ export function Changelog({ outline, latest }: Props) {
               onChange={(event) => setText(event.target.value)}
             />
           </label>
-          <output>{words.length > 0 && complete && t('changelog.found', counted(total))}</output>
+          <output>{words.length > 0 && complete && t('changelog.found', counted(total, locale))}</output>
           <p className="changelog-pointed" aria-hidden="true">
             {pointed < 0 ? (
               t('changelog.hint')

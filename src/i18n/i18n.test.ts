@@ -1,10 +1,10 @@
 import { describe, expect, it, test } from 'vite-plus/test';
-import { counted, formatDay, formatTime } from '@/home/format';
+import { counted, formatCount, formatDay, formatSeconds, formatSize, formatTime } from '@/home/format';
 import { seededRandom } from '@/home/random';
 import { isDaytime } from '@/home/site-files';
 import { Computer } from '@/search/computer';
 import { parseQuery } from '@/search/query';
-import { addressIn, LOCALES, localeFor, localeIn, pageIn } from './locales';
+import { addressIn, LOCALES, localeFor, localeIn, pageIn, type Locale } from './locales';
 import { createI18n } from './start-i18n';
 import { loadTexts, textsIn } from './texts';
 
@@ -36,8 +36,12 @@ test.each([
   ['zh-SG', 'zh-CN'],
   ['zh', 'zh-CN'],
   ['en-GB,en;q=0.9', 'en'],
-  ['ja,zh-TW;q=0.5,en;q=0.8', 'en'],
-  ['ja-JP', 'en'],
+  ['th,zh-TW;q=0.5,en;q=0.8', 'en'],
+  ['th-TH', 'en'],
+  ['ja-JP', 'ja'],
+  ['de-AT', 'de'],
+  ['es-419,es;q=0.9', 'es'],
+  ['pt-PT', 'pt-BR'],
   ['*', 'en'],
   ['', 'en'],
 ])('a browser that asks for %j gets %s', (accepted, locale) => {
@@ -57,7 +61,7 @@ describe.each(LOCALES)('the texts in %s', (locale) => {
   const { t } = createI18n(locale);
 
   it('are the same ones as in the other languages, with the same things to fill in', () => {
-    const texts = new Map(flat({ common, docs }).filter(([path]) => !path.endsWith('_one')));
+    const texts = new Map(flat({ common, docs }).filter(([path]) => !/_(?:one|few)$/.test(path)));
     const others = new Map(flat({ common: textsIn('zh-TW').common, docs: textsIn('zh-TW').docs }));
     expect([...texts.keys()].toSorted()).toEqual([...others.keys()].toSorted());
     for (const [path, text] of texts) {
@@ -86,10 +90,19 @@ describe.each(LOCALES)('the texts in %s', (locale) => {
   });
 });
 
-test('one is not many in English', () => {
-  const { t } = createI18n('en');
-  expect([1, 2, 1200].map((n) => t('window.items', counted(n)))).toEqual(['1 item', '2 items', '1,200 items']);
-  expect(createI18n('zh-TW').t('window.items', counted(1))).toBe('1 個項目');
+test('one is not many in every language', () => {
+  const itemsIn = (locale: Locale) => (n: number) => createI18n(locale).t('window.items', counted(n, locale));
+  expect([1, 2, 1200].map(itemsIn('en'))).toEqual(['1 item', '2 items', '1,200 items']);
+  expect(itemsIn('zh-TW')(1)).toBe('1 個項目');
+  expect(new Set([1, 2, 5, 21].map((n) => itemsIn('ru')(n).replace(/\d+/, ''))).size).toBe(3);
+});
+
+test('numbers are written the way each language writes them', () => {
+  const written = (locale: Locale) => [formatCount(20_000, locale), formatSeconds(7.1, locale)];
+  expect(written('zh-TW')).toEqual(['20,000', '7.1']);
+  expect(written('de')).toEqual(['20.000', '7,1']);
+  expect(written('es')).toEqual(['20\u00a0000', '7,1']);
+  expect(formatSize(1.5 * 1_048_576, 'ru')).toBe('1,5 MB');
 });
 
 test('dates look like those of a Windows in that language', () => {
@@ -97,6 +110,11 @@ test('dates look like those of a Windows in that language', () => {
   expect(formatTime(evening, 'zh-TW')).toBe('2026/12/3 21:05');
   expect(formatTime(evening, 'en')).toBe('12/3/2026 9:05 PM');
   expect(formatTime(Date.UTC(2026, 0, 3, 0, 5), 'en')).toBe('1/3/2026 12:05 AM');
+  expect(formatTime(evening, 'ja')).toBe('2026/12/03 21:05');
+  expect(formatTime(evening, 'ko')).toBe('2026-12-03 오후 9:05');
+  expect(formatTime(evening, 'de')).toBe('03.12.2026 21:05');
+  expect(formatTime(evening, 'pt-BR')).toBe('03/12/2026 21:05');
   expect(formatDay('2026-12-03', 'zh-CN')).toBe('2026/12/3');
   expect(formatDay('2026-12-03', 'en')).toBe('Dec 3, 2026');
+  expect(formatDay('2026-12-03', 'de')).toBe('03.12.2026');
 });

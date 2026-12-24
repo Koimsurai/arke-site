@@ -23,8 +23,8 @@ export function Search() {
     if (!sectionRef.current) return;
     const life = new AbortController();
     const texts = {
-      ready: (total: number) => t('search.ready', counted(total)),
-      matched: (total: number) => t('search.matched', counted(total)),
+      ready: (total: number) => t('search.ready', counted(total, locale)),
+      matched: (total: number) => t('search.matched', counted(total, locale)),
       greeting: t('search.greeting'),
     };
     const section = sectionRef.current;

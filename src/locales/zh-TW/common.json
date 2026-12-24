@@ -15,6 +15,7 @@
     "title": "更新紀錄 — Arke",
     "description": "Arke 每一版的新功能和修正，可以搜尋。",
     "facts": "{{releases}} 個版本，{{changes}} 項改動",
+    "untranslated": "改動的內容只有英文。",
     "hint": "彩虹上的每條線都是一項改動",
     "search": "搜尋更新紀錄",
     "placeholder": "搜尋改動，例如 縮圖 或 #515",

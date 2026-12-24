@@ -86,6 +86,16 @@ test('a page is split before its first section', () => {
   expect(page.sections.map(({ id }) => id)).toEqual(['One-two', 'Three']);
 });
 
+test('no line breaks before a sign in French, and commands stay as they are', () => {
+  const { body, sections } = renderPage('# A\n\nB.\n\n## Prêt ?\n\n« Oui » : 20 000 `a : b`\n', {
+    ...AROUND,
+    locale: 'fr',
+  });
+  expect(sections).toEqual([{ id: 'Prêt-?', title: 'Prêt\u202f?' }]);
+  expect(body).toContain('<h2 id="Prêt-?"><a href="#Prêt-?">Prêt\u202f?</a></h2>');
+  expect(body).toContain('«\u00a0Oui\u00a0»\u00a0: 20\u00a0000 <code>a : b</code>');
+});
+
 test('every shortcut has its texts and its keys on the keyboard', () => {
   const ids = GROUPS.flatMap(({ shortcuts }) => shortcuts.map(({ id }) => id));
   expect(ids.toSorted()).toEqual(Object.keys(textsIn('zh-TW').docs.shortcuts).toSorted());

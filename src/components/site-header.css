@@ -117,6 +117,12 @@
   }
 }
 
+@media (max-width: 379.98px) {
+  .site-header nav {
+    gap: 14px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .site-header {
     transition: none !important;

@@ -8,7 +8,8 @@ import { isDaytime, labelOf } from './site-files';
 
 describe('format', () => {
   it('writes sizes the way Arke does', () => {
-    expect([0, 1023, 1024, 10_240, 1_048_576, 17.2 * 1_048_576, 3 * 2 ** 30].map(formatSize)).toEqual([
+    const sizes = [0, 1023, 1024, 10_240, 1_048_576, 17.2 * 1_048_576, 3 * 2 ** 30];
+    expect(sizes.map((size) => formatSize(size, 'en'))).toEqual([
       '0 B',
       '1023 B',
       '1.0 KB',

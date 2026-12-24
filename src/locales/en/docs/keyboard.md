@@ -8,7 +8,7 @@ You can change every one of them in Settings › Keyboard shortcuts. Search that
 
 You don't have to remember them, either. Press `Ctrl+Shift+P` and type a few letters to find a command, with its shortcut next to it. Some commands have no shortcut by default and are run from here as well.
 
-## What happens when I just type
+## What happens when I just type?
 
 The same as in File Explorer: typing in the file list jumps to the file that starts with those letters. To hide all the others instead, press `Ctrl+F` first.
 

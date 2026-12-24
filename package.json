@@ -25,6 +25,8 @@
   },
   "dependencies": {
     "@fontsource/instrument-serif": "5.3.0",
+    "@fontsource/noto-serif-jp": "^5.3.2",
+    "@fontsource/noto-serif-kr": "^5.3.2",
     "@fontsource/noto-serif-sc": "^5.3.2",
     "@fontsource/noto-serif-tc": "^5.2.0",
     "@fontsource/source-serif-4": "^5.3.2",

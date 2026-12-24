@@ -1,9 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const PAGES = ['', '/changelog', '/docs', '/docs/keyboard', '/docs/search', '/docs/system'];
-const LANGUAGES = ['en', 'zh-TW', 'zh-CN'];
+const LANGUAGES = ['en', 'zh-TW', 'zh-CN', 'ja', 'ko', 'de', 'fr', 'es', 'pt-BR', 'ru'];
 
-const menu = (page: Page) => page.getByRole('button', { name: /^(語言|语言|Language): / });
+const menu = (page: Page) => page.getByRole('button', { name: /: (English|繁體中文|简体中文|Deutsch)$/ });
 const choose = async (page: Page, name: string) => {
   await menu(page).click();
   await page.locator('.languages').getByRole('link', { name }).click();
@@ -13,8 +13,9 @@ test.describe('an address without a language', () => {
   for (const [accepted, language] of [
     ['zh-CN,zh;q=0.9', 'zh-CN'],
     ['zh-HK,zh;q=0.9', 'zh-TW'],
-    ['de-DE,de;q=0.9,en;q=0.8', 'en'],
-    ['ja', 'en'],
+    ['de-DE,de;q=0.9,en;q=0.8', 'de'],
+    ['pt-PT', 'pt-BR'],
+    ['th', 'en'],
   ]) {
     test(`leads to ${language} for ${accepted}`, async ({ request }) => {
       const go = (path: string, cookie = '') =>
@@ -102,6 +103,28 @@ test('the first page changes its files with the language', async ({ page }) => {
   await page.goBack();
   await expect(page.locator('#rows')).toContainText('永远不卡的 Windows 文件管理器.txt');
   expect(problems).toEqual([]);
+});
+
+test('a language without a changelog of its own gets the English one, and says so', async ({ page }) => {
+  await page.goto('/de/changelog');
+  await expect(page.locator('.changelog-facts')).toContainText(/1\.\d{3}/);
+  await expect(page.locator('.changelog-facts small')).toContainText('Englisch');
+  await expect(page.locator('section[id="0.14.2"] ul').first()).toHaveAttribute('lang', 'en');
+  await expect(page.locator('section[id="0.14.2"] time')).toHaveText('22.12.2026');
+  await page.goto('/zh-CN/changelog');
+  await expect(page.locator('section[id="0.14.2"] ul').first()).toHaveAttribute('lang', 'zh-CN');
+  await expect(page.locator('.changelog-facts small')).toHaveCount(0);
+});
+
+test('the list of languages fits on a phone on its side', async ({ page }) => {
+  await page.setViewportSize({ width: 740, height: 340 });
+  await page.goto('/en/docs');
+  await expect(page.locator('.docs-toc li.on')).toHaveCount(1);
+  await menu(page).click();
+  const box = await page.locator('.languages ul').boundingBox();
+  expect(box && box.y + box.height).toBeLessThanOrEqual(340);
+  await page.locator('.languages').getByRole('link', { name: 'Русский' }).click();
+  await expect(page).toHaveURL('/ru/docs');
 });
 
 test('the menu closes without a choice', async ({ page }) => {

@@ -19,10 +19,11 @@ const SYMBOLS = new Map([
 ]);
 
 function Combo({ keys }: { keys: string }) {
+  const { t } = useTranslation('docs');
   return (
     <span className="combo">
       {keys.split('+').map((name) => (
-        <kbd key={name}>{SYMBOLS.get(name) ?? name}</kbd>
+        <kbd key={name}>{name === 'Space' ? t('keyboard.space') : (SYMBOLS.get(name) ?? name)}</kbd>
       ))}
     </span>
   );
@@ -32,6 +33,14 @@ const heldIn = (event: KeyboardEvent): Modifier[] =>
   MODIFIERS.filter(
     (modifier) => ({ Ctrl: event.ctrlKey || event.metaKey, Shift: event.shiftKey, Alt: event.altKey })[modifier],
   );
+
+/** About how wide a text is, in its own font size, so that the word on a key can be as large as the key allows. */
+const widthOf = (text: string): number =>
+  text.split('').reduce((sum, letter) => {
+    if (/[\u3000-\u9fff\uac00-\ud7af]/.test(letter)) return sum + 1;
+    if (/[fijlrtI.,' ]/.test(letter)) return sum + 0.33;
+    return sum + (/[mwMWжмфшщюыЖМФШЩЮЫ]/.test(letter) ? 0.84 : 0.57);
+  }, 0);
 
 /** A keyboard that shows what every key does in Arke, with the keys the visitor holds down. */
 export function Keyboard() {
@@ -103,8 +112,14 @@ export function Keyboard() {
                   const middle = (left + width / 2) / WIDTH;
                   left += width;
                   const does = isModifier(id) ? undefined : SHORTCUT_OF.get(comboOf(held, id));
+                  const word = does && t(`shortcuts.${does}.short`);
                   const down = isModifier(id) ? held.has(id) : key === id;
-                  const style = { '--width': width, '--light': spectrumAt(middle), '--at': middle } as CSSProperties;
+                  const style = {
+                    '--width': width,
+                    '--word': word ? widthOf(word) : 1,
+                    '--light': spectrumAt(middle),
+                    '--at': middle,
+                  } as CSSProperties;
                   return (
                     <span
                       key={code}
@@ -115,7 +130,7 @@ export function Keyboard() {
                       onPointerLeave={(event) => event.pointerType === 'mouse' && setKey(null)}
                     >
                       <b>{cap}</b>
-                      {does && <small>{t(`shortcuts.${does}.short`)}</small>}
+                      {word && <small>{word}</small>}
                     </span>
                   );
                 })}

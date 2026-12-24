@@ -15,6 +15,7 @@
     "title": "Changelog — Arke",
     "description": "New features and fixes in every release of Arke, with a search.",
     "facts": "{{releases}} releases, {{changes}} changes",
+    "untranslated": "The changes themselves are only in English.",
     "hint": "Every line on the rainbow is a change",
     "search": "Search the changelog",
     "placeholder": "Try thumbnails or #515",

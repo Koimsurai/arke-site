@@ -43,6 +43,7 @@
     "all": "All shortcuts",
     "or": "or",
     "to": "to",
+    "space": "Space",
     "groups": {
       "files": "Files",
       "select": "Selection",
