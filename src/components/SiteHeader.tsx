@@ -21,7 +21,7 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
   useEffect(() => {
     if (!headerRef.current) return;
     const life = new AbortController();
-    shy(headerRef.current, { hiddenAtTop: home, signal: life.signal });
+    shy(headerRef.current, { home, signal: life.signal });
     return () => life.abort();
   }, [home]);
 

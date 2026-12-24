@@ -64,7 +64,7 @@ test('only what is the same for everyone may be kept', async ({ request }) => {
     const response = await request.get(at, { maxRedirects: 0 });
     return [response.status(), response.headers()['cache-control']];
   };
-  const page = 'public, max-age=300, stale-while-revalidate=86400';
+  const page = 'public, max-age=300, stale-while-revalidate=86400, no-transform';
   expect(await kept('/en')).toEqual([200, page]);
   expect(await kept('/ja/docs/faq')).toEqual([200, page]);
   expect(await kept('/')).toEqual([307, 'private, no-store']);
@@ -332,10 +332,45 @@ test.describe('the header', () => {
     await page.evaluate(() => scrollTo(0, 1400));
     await expect(header).toBeInViewport({ ratio: 1 });
     await expect(header.getByRole('link', { name: '在 GitHub 給顆星' })).toHaveAttribute('href', /Koimsurai\/Arke$/);
+    // The dark behind it fades on the way to the top.
+    const dark = () => header.evaluate((bar) => Number(bar.style.getPropertyValue('--over')));
+    expect(await dark()).toBe(1);
+    await page.evaluate(() => scrollTo(0, 40));
+    await expect.poll(dark).toBe(0.25);
+    await expect(header).toBeInViewport({ ratio: 1 });
+
     await page.evaluate(() => scrollTo(0, 0));
     await expect(header).toBeHidden();
-    await expect(page.locator('.hero nav')).toBeInViewport();
+    await expect(page.locator('.hero > nav')).toHaveCSS('opacity', '1');
+    await expect(page.locator('.hero > nav')).toBeInViewport();
+    // Going down again takes the links along with the page.
+    await page.evaluate(() => scrollTo(0, 30));
+    await expect(header).toBeHidden();
   });
+
+  // Otherwise something would jump when the links in the sky take over at the top.
+  for (const width of [1440, 700, 390, 360]) {
+    test(`has its links where those in the sky are, ${width} wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      for (const path of ['/en', '/de', '/zh-TW']) {
+        await page.goto(path);
+        await expect(page.locator('#status')).toHaveText(/^7 /);
+        const places = (name: string) =>
+          page.locator(`${name} .mark, ${name} nav a, ${name} button`).evaluateAll((all) =>
+            all
+              .map((one) => one.getBoundingClientRect())
+              .filter((box) => box.width)
+              .map(({ x, width: wide }) => [Math.round(x), Math.round(wide)]),
+          );
+        const inSky = (await places('.hero:has(> nav)')).slice(0, (await places('.site-header')).length);
+        expect(await places('.site-header'), path).toEqual(inSky);
+        expect(
+          inSky.every(([x, wide]) => x >= 0 && x + wide <= width),
+          path,
+        ).toBe(true);
+      }
+    });
+  }
 
   test('is out of the way of a section one goes to', async ({ page }) => {
     await page.goto('/docs/faq');

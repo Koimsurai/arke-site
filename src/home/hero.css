@@ -955,11 +955,10 @@ button.nav-row.on {
 
 @media (max-width: 899.98px) {
   .hero nav {
-    gap: 18px;
-    padding: 0 18px;
+    gap: 20px;
+    padding: 0 20px;
   }
 
-  .hero nav .optional,
   .window .preview,
   .window .side,
   .window .tool,
@@ -1009,6 +1008,12 @@ button.nav-row.on {
   #orbit #tagline {
     font-size: 15px;
     letter-spacing: 0;
+  }
+}
+
+@media (max-width: 379.98px) {
+  .hero nav {
+    gap: 14px;
   }
 }
 

@@ -68,15 +68,15 @@ nav .languages li a[aria-current] {
   }
 }
 
-/* On a phone the header of a page has no room for the name. The one in the sky has. */
+/* On a phone there is no room for the name. */
 @media (max-width: 599.98px) {
   /* A finger needs more than the picture. */
-  .site-header .languages > button {
+  .languages > button {
     margin-inline: -10px;
     padding-inline: 10px;
   }
 
-  .site-header .languages > button > span:last-child {
+  .languages > button > span:last-child {
     display: none;
   }
 }
