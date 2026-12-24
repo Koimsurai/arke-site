@@ -26,6 +26,22 @@ test('search engines find every page in every language', async ({ request }) => 
   expect(new Set(statuses)).toEqual(new Set([200]));
 });
 
+test('what is looked for at the top of the site is there', async ({ request }) => {
+  for (const [at, type] of [
+    ['/favicon.ico', 'image/'],
+    ['/apple-touch-icon.png', 'image/png'],
+    ['/llms.txt', 'text/plain'],
+  ]) {
+    const response = await request.get(at, { maxRedirects: 0 });
+    expect(response.status(), at).toBe(200);
+    expect(response.headers()['content-type'], at).toContain(type);
+  }
+  const text = await (await request.get('/llms.txt')).text();
+  const links = [...text.matchAll(/\]\(https:\/\/arke\.page(.*?)\)/g)].map(([, at]) => at);
+  expect(links.length).toBeGreaterThan(10);
+  for (const at of links) expect((await request.get(at, { maxRedirects: 0 })).status(), at).toBe(200);
+});
+
 test('a link to the site shows a picture', async ({ page, request }) => {
   await page.goto('/en/docs/faq');
   const picture = await page.locator('meta[property="og:image"]').getAttribute('content');

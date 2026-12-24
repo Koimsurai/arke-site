@@ -21,11 +21,19 @@ const FIRST_FIXES = 8;
 /** The anchor of a release, such as `#0.14.2`. */
 const sectionOf = (version: string) => document.getElementById(version);
 
-function Entry({ change, words, late }: { change: Change; words: readonly string[]; late: boolean }) {
+interface EntryProps {
+  change: Change;
+  words: readonly string[];
+  late: boolean;
+  /** Of its title: 3 where no heading is shown above the list. */
+  level: 3 | 4;
+}
+
+function Entry({ change, words, late, level }: EntryProps) {
   return (
     <li className={late ? 'late' : undefined}>
       {change.title && (
-        <h4>
+        <h4 aria-level={level}>
           <Rich text={change.title} words={words} />
         </h4>
       )}
@@ -63,6 +71,7 @@ const Changes = memo(function Changes({ group, words }: { group: Group; words: r
             change={change}
             words={words}
             late={open && !words.length && i >= FIRST_FIXES}
+            level={kind === 'highlights' || kind === 'other' ? 3 : 4}
           />
         ))}
       </ul>
@@ -129,8 +138,10 @@ export function Changelog({ outline, latest }: Props) {
   useEffect(() => {
     let gone = false;
     let frame = 0;
-    // All at once they would make the page stumble, so they come after the bow, one in each frame.
-    void Promise.all([releasesIn(locale), stageNow()?.still()]).then(([all]) => {
+    // All at once they would make the page stumble, so they come after the bow, one in each frame. Someone who is
+    // already further down, such as after a reload, is waiting for them.
+    const bow = window.scrollY > 0 ? undefined : stageNow()?.still();
+    void Promise.all([releasesIn(locale), bow]).then(([all]) => {
       const add = (count: number) => {
         if (gone) return;
         setReleases(all.slice(0, count));
@@ -233,7 +244,12 @@ export function Changelog({ outline, latest }: Props) {
         {outline.map(({ version, date }) => {
           const groups = byVersion.get(version);
           return (
-            <section key={version} id={version} hidden={words.length > 0 && complete && !groups?.length}>
+            <section
+              key={version}
+              id={version}
+              className={groups ? undefined : 'waiting'}
+              hidden={words.length > 0 && complete && !groups?.length}
+            >
               <header>
                 <h2>
                   <a href={`#${version}`}>{version}</a>

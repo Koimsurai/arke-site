@@ -307,7 +307,7 @@
   display: grid;
   place-items: center;
   padding: 0 8px;
-  color: rgba(var(--grey), 0.5);
+  color: rgba(var(--grey), 0.58);
   font-size: 13px;
   text-align: center;
   text-wrap: balance;
@@ -318,7 +318,7 @@
   height: 30px;
   padding: 0 16px;
   overflow: hidden;
-  color: rgba(var(--grey), 0.56);
+  color: rgba(var(--grey), 0.58);
   font-size: 12px;
   line-height: 30px;
   font-variant-numeric: tabular-nums;
@@ -518,7 +518,7 @@
 }
 
 .look-head p span {
-  color: rgba(var(--grey), 0.56);
+  color: rgba(var(--grey), 0.58);
   font-size: 12px;
 }
 
@@ -565,7 +565,7 @@
   gap: 16px;
   height: 38px;
   padding: 0 9px 0 14px;
-  color: rgba(var(--grey), 0.56);
+  color: rgba(var(--grey), 0.58);
   font-size: 12px;
 }
 
@@ -648,7 +648,7 @@
   position: relative;
   z-index: 3;
   margin-top: 10px;
-  color: rgba(var(--grey), 0.5);
+  color: rgba(var(--grey), 0.58);
   font-size: 12.5px;
   text-align: center;
   text-wrap: balance;

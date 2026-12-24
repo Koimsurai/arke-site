@@ -247,7 +247,7 @@ export function Docs({ id, page }: { id: PageId; page: Page }) {
       {part && <part.Part />}
       <div className="prose" dangerouslySetInnerHTML={{ __html: page.body }} />
       {/* eslint-enable @eslint-react/dom-no-dangerously-set-innerhtml */}
-      <nav className="docs-ends">
+      <div className="docs-ends">
         {ends.map(
           ({ name, page: other }) =>
             other && (
@@ -257,7 +257,7 @@ export function Docs({ id, page }: { id: PageId; page: Page }) {
               </Link>
             ),
         )}
-      </nav>
+      </div>
     </Frame>
   );
 }

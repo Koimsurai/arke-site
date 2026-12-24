@@ -6,7 +6,18 @@ RUN npm install -g pnpm@12.1.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
+# See .env.example.
+ARG VITE_PLAUSIBLE_SCRIPT= VITE_RELEASE= SENTRY_URL= SENTRY_ORG= SENTRY_PROJECT=
 RUN pnpm build
+# Gives GlitchTip the source maps, so an error there shows our own lines. The id in each script says which map is its own.
+# Without a token this is left out; with one it has to work, or nobody would notice that the errors cannot be read.
+RUN pnpm exec sentry-cli sourcemaps inject --quiet .output/public/assets
+RUN --mount=type=secret,id=sentry_token \
+  if [ -s /run/secrets/sentry_token ]; then \
+    SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_token)" pnpm exec sentry-cli sourcemaps upload \
+      ${VITE_RELEASE:+--release "$VITE_RELEASE"} --url-prefix '~/assets' .output/public/assets; \
+  else echo 'No SENTRY_TOKEN: the source maps stay here.'; fi
+RUN node scripts/finish-assets.mjs
 
 FROM node:26-bookworm-slim
 WORKDIR /app

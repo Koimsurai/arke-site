@@ -128,6 +128,13 @@
   border-top: 1px solid var(--hair);
 }
 
+/* Without its text a release would only be pushed away by the texts before it. */
+@media (scripting: enabled) {
+  .releases .waiting {
+    visibility: hidden;
+  }
+}
+
 .releases section > header {
   display: flex;
   align-items: baseline;
@@ -209,7 +216,7 @@
 
 .article .issue {
   margin-left: 8px;
-  color: rgba(var(--chalk), 0.45);
+  color: rgba(var(--chalk), 0.52);
   font: 11.5px / 1 var(--font-mono);
   text-decoration: none;
 }

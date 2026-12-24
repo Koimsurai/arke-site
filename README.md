@@ -21,6 +21,8 @@ pnpm dev                              # http://localhost:13998
 | `pnpm format` | Formats everything |
 | `pnpm test` | Unit tests |
 | `pnpm build && pnpm e2e` | Builds the site and tests it in a browser (`E2E_CHANNEL=msedge` uses the installed Edge) |
+| `pnpm build && pnpm lighthouse` | Accessibility, search engines and speed, with the reports in `.lighthouseci` |
+| `pnpm check:links` | Asks every address the site links to whether it is still there |
 | `pnpm sync:icons ../Arke` | Copies the icons from an Arke checkout |
 | `pnpm sync:changelog ../Arke v0.14.2` | Copies the changelogs of that release |
 
@@ -32,7 +34,7 @@ The site is at [arke.page](https://arke.page): a container on a server that runs
 Nothing is deployed by itself. On the server:
 
 ```sh
-git pull && docker compose build --pull && docker compose up -d   # http://127.0.0.1:13590
+bash deploy/update.sh             # gets main, builds it, starts it on http://127.0.0.1:13590 and checks arke.page
 sudo bash deploy/nginx/setup.sh   # only once, and after a change to arke.page.conf
 ```
 
@@ -45,10 +47,18 @@ says how long (`src/start.ts`): after five minutes the next visitor still gets t
 that the new one. Pages from before an update find their scripts and pictures, because the container keeps the files of
 earlier builds for 30 days (`deploy/start.sh`, `server/routes/assets`).
 
+Visits are counted by Plausible and errors are collected by GlitchTip, both on the same server and both without cookies.
+They are named in `.env`, see `.env.example`; without it nothing is counted or reported. Browsers only ever talk to
+`arke.page`: nginx passes the visits on, and the site itself the errors (`server/glitchtip.ts`), so the address of the
+GlitchTip project is not in the pages. To leave yourself out of the numbers, run
+`localStorage.plausible_ignore = 'true'` in the console of your browser.
+
 ## Where things are
 
 - `src/routes`: the pages (TanStack Start, rendered on the server).
-- `server/routes`: `robots.txt`, the sitemap, and the files of earlier builds.
+- `server/routes`: `robots.txt`, `llms.txt`, the sitemap, the files of earlier builds, and where pages report errors.
+- `src/lib/errors.ts` and `visits.ts`: what a page reports. The code for errors is only loaded once there is one.
+- `public`: the icons browsers look for by themselves, made by `scripts/site-icons.mjs`.
 - `src/home`: the first screen. `Hero.tsx` is the markup, `scene.ts` ties the rest together: the sky and the falling
   pieces are WebGL (`sky.ts`, `shards.ts`, `shaders.ts`), the window is plain HTML (`explorer.ts`,
   `workspaces.ts`, `preview.ts`, `menu.ts`), and the curved text and buttons are SVG (`orbit.ts`).

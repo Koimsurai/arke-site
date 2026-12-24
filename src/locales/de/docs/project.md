@@ -18,7 +18,7 @@ Wenn Sie Geld geben möchten, gibt es [Ko-fi](https://ko-fi.com/koimsurai) oder 
 
 ## Worauf es aufbaut
 
-- Die Oberfläche baut auf [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) aus dem Zed-Editor auf.
+- Die Oberfläche baut auf [GPUI](https://github.com/zed-industries/gpui) aus dem Zed-Editor auf.
 - Die Suchsyntax folgt [Everything](https://www.voidtools.com/).
 - Das Aussehen verdankt [Files](https://files.community/) sehr viel.
 - Registerkarten in der Seitenleiste kommen vom Browser Arc.

@@ -18,7 +18,7 @@ Arke는 제가 혼자 만드는 오픈 소스 프로젝트입니다. Rust로 작
 
 ## 바탕이 된 것들
 
-- 인터페이스는 Zed 편집기의 [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) 위에 만들었습니다.
+- 인터페이스는 Zed 편집기의 [GPUI](https://github.com/zed-industries/gpui) 위에 만들었습니다.
 - 검색 구문은 [Everything](https://www.voidtools.com/)을 따랐습니다.
 - 모양은 [Files](https://files.community/)에서 많이 배웠습니다.
 - 사이드바의 탭은 Arc 브라우저에서 가져왔습니다.

@@ -163,7 +163,7 @@ button.task > :first-child {
   margin-bottom: 4px;
   border-bottom: 1px solid rgba(var(--grey), 0.085);
   border-radius: 0;
-  color: rgba(var(--grey), 0.56);
+  color: rgba(var(--grey), 0.58);
   font-size: 12.5px;
   line-height: 1.2;
 }
@@ -182,7 +182,7 @@ button.task[aria-pressed="true"] {
 
 .speed .note {
   margin-top: 12px;
-  color: rgba(var(--grey), 0.5);
+  color: rgba(var(--grey), 0.58);
   font-size: 12.5px;
   text-align: center;
 }
@@ -311,7 +311,7 @@ button.task[aria-pressed="true"] {
 .heads {
   height: 28px;
   border-bottom: 1px solid rgba(var(--grey), 0.09);
-  color: rgba(var(--grey), 0.56);
+  color: rgba(var(--grey), 0.58);
   font-size: 12px;
 }
 
@@ -339,7 +339,7 @@ button.task[aria-pressed="true"] {
   place-items: center;
   visibility: hidden;
   opacity: 0;
-  color: rgba(var(--grey), 0.5);
+  color: rgba(var(--grey), 0.58);
   font-size: 13px;
   transition:
     opacity 0.35s,
@@ -392,7 +392,7 @@ button.task[aria-pressed="true"] {
 .foot {
   height: 28px;
   padding: 0 14px;
-  color: rgba(var(--grey), 0.56);
+  color: rgba(var(--grey), 0.58);
   font-size: 12px;
   line-height: 28px;
   font-variant-numeric: tabular-nums;
