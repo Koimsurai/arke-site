@@ -1,6 +1,9 @@
 /** The release the download button describes. Update it with each Arke release, and run `pnpm sync:changelog`. */
 export const RELEASE = { version: '0.14.2', size: '17 MB' };
 
+/** Where the site is, such as `https://example.com`. Search engines want whole addresses: fill it in with the domain. */
+export const SITE = '';
+
 export const LINKS = {
   repository: 'https://github.com/Koimsurai/Arke',
   benchmarks: 'https://github.com/Koimsurai/Arke/blob/main/docs/benchmarks.md#with-microsoft-defender-alone',

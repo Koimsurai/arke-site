@@ -1,23 +1,26 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { useLocale } from '@/i18n/locale-context';
 import { DOWNLOADS, LINKS } from '@/lib/release';
+import { LanguageMenu } from './LanguageMenu';
 import { Mark } from './Mark';
 import './site-header.css';
 
 /** The top of every page but the first, whose links lie in the sky. */
 export function SiteHeader() {
   const { t } = useTranslation();
+  const locale = useLocale();
   return (
     <header className="site-header">
-      <Link to="/" aria-label={t('nav.home')}>
+      <Link to="/$locale" params={{ locale }} aria-label={t('nav.home')}>
         <Mark />
       </Link>
       <nav>
-        <Link to="/docs/{-$page}">
+        <Link to="/$locale/docs/{-$page}" params={{ locale }}>
           {t('nav.docs')}
           <i className="here" />
         </Link>
-        <Link to="/changelog">
+        <Link to="/$locale/changelog" params={{ locale }}>
           {t('nav.changelog')}
           <i className="here" />
         </Link>
@@ -25,6 +28,7 @@ export function SiteHeader() {
           GitHub
         </a>
         <a href={DOWNLOADS.setup}>{t('nav.download')}</a>
+        <LanguageMenu />
       </nav>
     </header>
   );

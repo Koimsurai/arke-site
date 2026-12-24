@@ -1,11 +1,12 @@
 import type { TFunction } from 'i18next';
+import type { Locale } from '@/i18n/locales';
+import { textsIn } from '@/i18n/texts';
 import { stageNow } from '@/stage/current';
 import { find, listenUntil, type Listen } from './dom';
 import { Explorer } from './explorer';
 import { BOW_INNER, BOW_WIDTH, measure, type Geometry, type Rect } from './geometry';
 import { Library } from './library';
 import { ContextMenu, type Command } from './menu';
-import { names } from './names/zh-TW';
 import { Orbit } from './orbit';
 import { Pacer } from './pacer';
 import { Preview } from './preview';
@@ -25,7 +26,8 @@ type Step =
   | { kind: 'library'; ids: number[] }
   | { kind: 'rename'; file: SiteFile; name: string };
 
-let library: Library | null = null;
+/** The files of the last visit, with the language of their names. */
+let made: { locale: Locale; library: Library } | null = null;
 
 /** The first screen: a folder whose files are the things on the page. Delete one and it is gone. */
 class HeroScene {
@@ -41,6 +43,8 @@ class HeroScene {
   /** Both come a moment after the page, and never without a graphics card. */
   private sky: Sky | null = null;
   private shards: Shards | null = null;
+  /** The sky from before a change of the language, until the new one is there. */
+  private oldSky = stageNow()?.takeSky() ?? null;
   private readonly pacer = new Pacer();
   private readonly icons = new IconImages();
   private readonly marker: HTMLElement;
@@ -61,8 +65,10 @@ class HeroScene {
   constructor(
     private readonly hero: HTMLElement,
     t: TFunction,
+    locale: Locale,
     signal: AbortSignal,
   ) {
+    if (this.oldSky) hero.prepend(this.oldSky);
     this.listen = listenUntil(signal);
     this.files = siteFiles(t);
     this.panel = find(hero, '#window');
@@ -78,9 +84,10 @@ class HeroScene {
 
     const random = seededRandom(20261223);
     // Making up 100,000 files takes a while. Whoever comes back finds the same ones, all in place again.
-    library ??= new Library(random, names);
-    library.removed.fill(0);
-    this.library = library;
+    const { names } = textsIn(locale);
+    if (made?.locale !== locale) made = { locale, library: new Library(random, names) };
+    this.library = made.library;
+    this.library.removed.fill(0);
     // A bow that comes along from another page is there first: building the sky would make it stumble.
     void Promise.all([graphicsAwake(), stageNow()?.still()]).then(() => {
       if (!signal.aborted) this.light(random);
@@ -96,6 +103,7 @@ class HeroScene {
     this.explorer = new Explorer({
       window: this.panel,
       t,
+      locale,
       library: this.library,
       book: names,
       files: this.files,
@@ -103,7 +111,7 @@ class HeroScene {
       onChange: () => this.selectionChanged(),
       onScroll: () => this.placeDot(),
     });
-    this.preview = new Preview(this.panel, t, this.explorer, this.files);
+    this.preview = new Preview(this.panel, t, locale, this.explorer, this.files);
     this.menu = new ContextMenu({
       hero,
       t,
@@ -147,6 +155,8 @@ class HeroScene {
       visible.disconnect();
       this.orbit.stop();
       cancelAnimationFrame(this.frame);
+      const stage = stageNow();
+      if (stage) stage.photograph = null;
     });
   }
 
@@ -157,7 +167,7 @@ class HeroScene {
     this.hero.classList.toggle('flat', !this.sky);
     this.sky?.resize(this.geometry);
     const stage = stageNow();
-    if (stage?.arriving) this.sky?.skipIntro();
+    if (stage?.arriving || this.oldSky) this.sky?.skipIntro();
     if (!this.sky) stage?.skyShown();
     // The page may have been used in the meantime.
     this.selectionChanged();
@@ -172,15 +182,34 @@ class HeroScene {
     const stage = stageNow();
     sky.bowThere = 1 - (stage?.standsIn ?? 0);
     sky.draw();
-    if (stage?.arriving) {
-      stage.skyShown();
-      if (!this.reduced) {
-        find(this.hero, '#sky').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
-      }
-    }
+    if (stage?.arriving || this.oldSky) this.skyArrives();
+    if (stage && !stage.photograph) stage.photograph = () => this.photograph(sky);
     const whole = shards?.draw(this.geometry, sky.ratio, !this.file('window').gone) ?? [];
     for (const part of whole) this.showPart(part, true);
   };
+
+  /** Over what was there before: the bow of another page, or the sky of another language. */
+  private skyArrives() {
+    const { oldSky } = this;
+    this.oldSky = null;
+    stageNow()?.skyShown();
+    const frames = [{ opacity: 0 }, { opacity: 1 }];
+    const duration = this.reduced ? 0 : 450;
+    const arrival = find(this.hero, '#sky').animate(frames, { duration, easing: 'ease-out' });
+    arrival.addEventListener('finish', () => oldSky?.remove());
+  }
+
+  private photograph(sky: Sky): HTMLCanvasElement {
+    const { canvas } = sky.gl;
+    const picture = document.createElement('canvas');
+    picture.width = canvas.width;
+    picture.height = canvas.height;
+    picture.className = 'old-sky';
+    // What is on the screen can only be copied right after it was drawn.
+    sky.draw();
+    picture.getContext('2d')?.drawImage(canvas, 0, 0);
+    return picture;
+  }
 
   private layout() {
     this.geometry = measure(this.hero.clientWidth, this.hero.clientHeight);
@@ -604,8 +633,8 @@ function swallowClick(released: boolean) {
 }
 
 /** Brings the markup of Hero.tsx to life. Returns the clean-up. */
-export function startHero(hero: HTMLElement, t: TFunction): () => void {
+export function startHero(hero: HTMLElement, t: TFunction, locale: Locale): () => void {
   const life = new AbortController();
-  new HeroScene(hero, t, life.signal);
+  new HeroScene(hero, t, locale, life.signal);
   return () => life.abort();
 }

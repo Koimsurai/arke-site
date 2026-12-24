@@ -1,7 +1,8 @@
 import type { TFunction } from 'i18next';
+import { LANGUAGES, type Locale } from '@/i18n/locales';
 import { find } from './dom';
 import type { Explorer } from './explorer';
-import { escapeHtml, formatCount, formatSize, formatTime } from './format';
+import { counted, escapeHtml, formatSize, formatTime } from './format';
 import { folderIcon, kindIcon, largeKindIcon, lineIcon } from './icons';
 import { FILE_COUNT, KINDS } from './library';
 import { labelOf, type PartId, type SiteFile } from './site-files';
@@ -10,7 +11,8 @@ const WIDTH = 240;
 const HEIGHT = 150;
 const PAPER = '#f1efe9';
 const BOW = ['#c9412f', '#d8792c', '#cfa43f', '#5f9a55', '#3f939c', '#4a68c4', '#7a4fa8'];
-const SERIF = '"Instrument Serif","Noto Serif TC",serif';
+/** The fonts of the titles, which depend on the language of the page. */
+const serif = () => getComputedStyle(document.documentElement).getPropertyValue('--font-serif');
 
 type Pen = CanvasRenderingContext2D;
 
@@ -37,9 +39,9 @@ function word(g: Pen, text: string, size: number, color = PAPER) {
   g.fillStyle = color;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = `400 ${size}px ${SERIF}`;
+  g.font = `400 ${size}px ${serif()}`;
   const { width } = g.measureText(text);
-  if (width > 212) g.font = `400 ${(size * 212) / width}px ${SERIF}`;
+  if (width > 212) g.font = `400 ${(size * 212) / width}px ${serif()}`;
   g.fillText(text, WIDTH / 2, 76);
   g.textBaseline = 'alphabetic';
 }
@@ -90,6 +92,7 @@ export class Preview {
   constructor(
     private readonly root: HTMLElement,
     private readonly t: TFunction,
+    private readonly locale: Locale,
     private readonly explorer: Explorer,
     private readonly files: SiteFile[],
   ) {
@@ -109,8 +112,7 @@ export class Preview {
 
     find(root, '#preview-icon').innerHTML = only ? kindIcon(KINDS[only.kind]) : folderIcon;
     find(root, '#preview-name').textContent =
-      only?.name ??
-      (selection.size ? t('window.selectedItems', { total: formatCount(selection.size) }) : explorer.title);
+      only?.name ?? (selection.size ? t('window.selectedItems', counted(selection.size)) : explorer.title);
 
     const size = t('window.columns.size');
     let details: [icon: string, name: string, value: string][];
@@ -118,18 +120,14 @@ export class Preview {
       const kind = KINDS[only.kind];
       details = [
         ['page-line', t('window.columns.kind'), t(`kinds.${kind}`)],
-        [
-          'drive',
-          size,
-          kind === 'folder' ? t('window.items', { total: formatCount(FILE_COUNT) }) : formatSize(only.size),
-        ],
-        ['calendar', t('window.columns.time'), formatTime(only.time)],
+        ['drive', size, kind === 'folder' ? t('window.items', counted(FILE_COUNT)) : formatSize(only.size)],
+        ['calendar', t('window.columns.time'), formatTime(only.time, this.locale)],
       ];
     } else if (selection.size) details = [['drive', size, formatSize(explorer.selectedSize)]];
     else {
       details = [
         ['page-line', t('window.columns.kind'), t('window.folderKind')],
-        ['drive', t('window.contents'), t('window.items', { total: formatCount(explorer.length) })],
+        ['drive', t('window.contents'), t('window.items', counted(explorer.length))],
       ];
     }
     find(root, '#details').innerHTML = details
@@ -161,9 +159,9 @@ export class Preview {
         word(g, label('download'), 17, '#241d12');
       },
       nav: () => {
-        g.font = `15px ${SERIF}`;
+        g.font = `15px ${serif()}`;
         g.textAlign = 'center';
-        [this.t('nav.docs'), this.t('nav.changelog'), 'GitHub', this.t('nav.language')].forEach((text, i) => {
+        [this.t('nav.docs'), this.t('nav.changelog'), 'GitHub', LANGUAGES[this.locale]].forEach((text, i) => {
           g.fillStyle = `rgba(236,234,226,${0.95 - i * 0.2})`;
           g.fillText(text, WIDTH / 2, 48 + i * 22);
         });

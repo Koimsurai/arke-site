@@ -1,15 +1,34 @@
 import '@fontsource/instrument-serif/400.css';
-import '@fontsource/noto-serif-tc/500.css';
 import '../styles/index.css';
-import { HeadContent, Outlet, Scripts, createRootRoute } from '@tanstack/react-router';
+import { HeadContent, Outlet, Scripts, createRootRoute, redirect } from '@tanstack/react-router';
 import logo from '@/assets/arke/logo.svg?url';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
-import { DEFAULT_LOCALE, createI18n } from '@/i18n/start-i18n';
+import { addressIn, LOCALES, localeIn, pageIn } from '@/i18n/locales';
+import { createI18n } from '@/i18n/start-i18n';
+import { loadTexts } from '@/i18n/texts';
+import { preferredLocale } from '@/i18n/visitor';
+import { fontSheetOf, loadFontSheet } from '@/lib/fonts';
+import { SITE } from '@/lib/release';
 import { BowStage } from '@/stage/BowStage';
 
 export const Route = createRootRoute({
-  head: () => {
-    const { t } = createI18n(DEFAULT_LOCALE);
+  // Every page has its language in its address. The ones without, such as `/` and `/docs`, lead to the visitor's.
+  beforeLoad: async ({ location }) => {
+    const locale = localeIn(location.pathname) ?? preferredLocale();
+    if (location.pathname.split('/')[1] !== locale) {
+      throw redirect({
+        href: `${addressIn(locale, location.pathname)}${location.searchStr}`,
+        statusCode: 307,
+        headers: { 'Cache-Control': 'private, no-store', Vary: 'Accept-Language, Cookie' },
+      });
+    }
+    await Promise.all([loadTexts(locale), loadFontSheet(locale)]);
+    return { locale };
+  },
+  head: ({ match, matches }) => {
+    const { locale } = match.context;
+    const { t } = createI18n(locale);
+    const page = matches[matches.length - 1].pathname;
     return {
       meta: [
         { charSet: 'utf-8' },
@@ -18,22 +37,31 @@ export const Route = createRootRoute({
         { name: 'description', content: t('meta.description') },
         { name: 'theme-color', content: '#030304' },
       ],
-      links: [{ rel: 'icon', type: 'image/svg+xml', href: logo }],
+      links: [
+        { rel: 'icon', type: 'image/svg+xml', href: logo },
+        { rel: 'stylesheet', href: fontSheetOf(locale) },
+        { rel: 'canonical', href: SITE + addressIn(locale, page) },
+        ...LOCALES.map((other) => ({ rel: 'alternate', hrefLang: other, href: SITE + addressIn(other, page) })),
+        // For everyone else: the address that looks at the language of the browser.
+        { rel: 'alternate', hrefLang: 'x-default', href: SITE + pageIn(page) },
+      ],
     };
   },
   component: Root,
 });
 
 function Root() {
+  const { locale } = Route.useRouteContext();
   return (
-    <html lang={DEFAULT_LOCALE}>
+    <html lang={locale}>
       <head>
         <HeadContent />
       </head>
       <body>
-        <LocaleProvider locale={DEFAULT_LOCALE}>
+        <LocaleProvider locale={locale}>
           <BowStage />
-          <Outlet />
+          {/* The drawings write on the page themselves, so another language is another page. */}
+          <Outlet key={locale} />
         </LocaleProvider>
         <Scripts />
       </body>

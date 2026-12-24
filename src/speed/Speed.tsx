@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import logo from '@/assets/arke/logo.svg?url';
 import { Icon } from '@/components/Icon';
-import { formatCount } from '@/home/format';
+import { counted, formatCount } from '@/home/format';
 import { eyePath } from '@/home/geometry';
 import { folderIcon } from '@/home/icons';
 import { LINKS } from '@/lib/release';
@@ -30,6 +30,19 @@ function pressed(e: KeyboardEvent): 'paste' | 'delete' | 'erase' | null {
   return null;
 }
 
+/** How far File Explorer is, with the number where the language wants it. pour.ts writes the number. */
+function Percent() {
+  const { t } = useTranslation();
+  const [before, after] = t('speed.percent', { done: '|' }).split('|');
+  return (
+    <>
+      {before}
+      <span className="percent">0</span>
+      {after}
+    </>
+  );
+}
+
 /** The second screen: the same files go into Arke and into File Explorer, side by side and in real time. */
 export function Speed() {
   const { t } = useTranslation();
@@ -42,7 +55,7 @@ export function Speed() {
   useEffect(() => {
     if (!sectionRef.current) return;
     const life = new AbortController();
-    const texts = { items: (total: string) => t('window.items', { total }), folder: t('speed.source') };
+    const texts = { items: (total: number) => t('window.items', counted(total)), folder: t('speed.source') };
     const pour = new Pour(sectionRef.current, texts, setPhase, life.signal);
     pourRef.current = pour;
     window.addEventListener(
@@ -133,8 +146,7 @@ export function Speed() {
               <div className="dialog" hidden>
                 <div className="bar">
                   <span>
-                    <span className="percent">0</span>
-                    {t('speed.percent')}
+                    <Percent />
                   </span>
                   <i />
                   <button type="button" className="close" aria-label={t('speed.close')}>
@@ -143,8 +155,7 @@ export function Speed() {
                 </div>
                 <p>{t(`speed.doing.${chosen.id}`, { total, from, to: t('speed.target') })}</p>
                 <p className="big">
-                  <span className="percent">0</span>
-                  {t('speed.percent')}
+                  <Percent />
                 </p>
                 <div className="progress" />
                 <p className="more">{t('speed.more')}</p>

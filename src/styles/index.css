@@ -13,6 +13,18 @@
   --font-mono: "Cascadia Mono", Consolas, monospace;
 }
 
+/* Both kinds of Chinese share their characters' codes but not their shapes. The titles' fonts are in lib/fonts.ts. */
+:root:lang(en) {
+  --font-serif: "Instrument Serif", "Source Serif 4", Georgia, serif;
+  --font-text: "Source Serif 4", Georgia, serif;
+}
+
+:root:lang(zh-CN) {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Noto Sans SC", "Microsoft YaHei UI", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Noto Serif SC", "Songti SC", serif;
+  --font-text: "Noto Serif SC", "Songti SC", serif;
+}
+
 /* Rows of a list, and windows that open: see arrival.ts. */
 @keyframes arrive {
   from {

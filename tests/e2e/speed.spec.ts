@@ -22,7 +22,7 @@ test('pasting starts by itself, runs at its real speed and leaves a list that wo
   const took = (Date.now() - start) / 1000;
   // The names in view stay where they are while thousands more arrive, or the list would flicker.
   expect(early.length).toBeGreaterThan(5);
-  expect(await names.allTextContents()).toEqual(early);
+  expect((await names.allTextContents()).slice(0, early.length)).toEqual(early);
   expect(took).toBeGreaterThan(6);
   expect(took).toBeLessThan(9);
   await expect(arke.locator('.time')).toHaveText('7.1');

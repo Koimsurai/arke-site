@@ -4,7 +4,7 @@ import logo from '@/assets/arke/logo.svg?url';
 import { Backdrop } from '@/bow/backdrop';
 import { Icon } from '@/components/Icon';
 import { find } from '@/home/dom';
-import { formatCount, formatSize } from '@/home/format';
+import { counted, formatSize } from '@/home/format';
 import { folderIcon, kindIcon } from '@/home/icons';
 import { canMerge, filesOf, lookedAt, PHOTOS, START, tabOf, type DeskFile, type FolderId } from './desk';
 import { Hands, type Drag, type Trick } from './hands';
@@ -88,7 +88,7 @@ export function Desk() {
       : [];
 
   const statusOf = (folder: FolderId, selected: DeskFile[]) => {
-    const all = t('window.items', { total: formatCount(desk.files[folder].length) });
+    const all = t('window.items', counted(desk.files[folder].length));
     if (!selected.length) return all;
     const size = formatSize(selected.reduce((sum, { photo }) => sum + PHOTO_SIZES[photo], 0));
     return `${all}　　${t('window.selected', { total: selected.length })}　${size}`;

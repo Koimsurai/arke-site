@@ -22,7 +22,7 @@ pnpm dev                              # http://localhost:13998
 | `pnpm test` | Unit tests |
 | `pnpm build && pnpm e2e` | Builds the site and tests it in a browser (`E2E_CHANNEL=msedge` uses the installed Edge) |
 | `pnpm sync:icons ../Arke` | Copies the icons from an Arke checkout |
-| `pnpm sync:changelog ../Arke v0.14.2` | Copies the changelog of that release |
+| `pnpm sync:changelog ../Arke v0.14.2` | Copies the changelogs of that release |
 
 With each Arke release, run `sync:changelog` and update `src/lib/release.ts`; a test checks that both name the same one.
 
@@ -59,7 +59,11 @@ With each Arke release, run `sync:changelog` and update `src/lib/release.ts`; a 
 - What keeps the pictures light is in `src/home` and shared by all screens: `wake.ts` starts the graphics driver away from
   the page, `gl.ts` compiles on the side and draws only what is in view, `pacer.ts` skips frames on fast screens, and
   `sharpness.ts` lowers the resolution when the graphics card needs too long.
-- `src/locales`: every text on the page.
+- `src/locales`: every text on the page, with a folder for each language: the texts, the documentation, Arke's changelog
+  and the names of the made-up files. What Arke or Windows has a word for is written as it is there.
+- `src/i18n`: every page has its language in its address. An address without one leads to the language the visitor chose
+  before, or to that of the browser (`visitor.ts`). To add a language, put it into `locales.ts`; the type checker and the
+  tests say what else it needs.
 - `src/assets/arke`: icons that belong to Arke.
 
 To look at a pull request without building it, get the site from its CI run: `gh run download <run> -n site -D .output`,

@@ -1,4 +1,4 @@
-import type { NameBook } from './names/zh-TW';
+import type { NameBook } from './names';
 import { nudge, type Random } from './random';
 
 export const FILE_COUNT = 100_000;

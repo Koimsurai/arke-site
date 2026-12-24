@@ -2,6 +2,7 @@ import { useRouter } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { shapeOnCourse } from '@/bow/course';
 import { currentCourse } from '@/bow/backdrop';
+import { isHome } from '@/i18n/locales';
 import { setStage } from './current';
 import { skyShape } from './shape';
 import { Stage } from './stage';
@@ -17,7 +18,8 @@ export function BowStage() {
     const life = new AbortController();
     const stage = new Stage(canvasRef.current, life.signal);
     setStage(stage);
-    const stop = router.subscribe('onBeforeNavigate', () => {
+    const stop = router.subscribe('onBeforeNavigate', ({ fromLocation, toLocation }) => {
+      stage.keepSky(!!fromLocation && isHome(fromLocation) && isHome(toLocation));
       stage.hold(() => {
         const further = scrollY > innerHeight ? shapeOnCourse(currentCourse(), scrollY, innerHeight) : null;
         return further ?? skyShape(stage.width, stage.height, scrollY);

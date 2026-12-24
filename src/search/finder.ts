@@ -1,14 +1,15 @@
 import { arrivalOf } from '@/home/arrival';
 import { find, listenUntil } from '@/home/dom';
-import { escapeHtml, formatCount, formatSize, formatTime } from '@/home/format';
+import { escapeHtml, formatSize, formatTime } from '@/home/format';
 import type { Rect } from '@/home/geometry';
 import { kindIcon } from '@/home/icons';
 import { KINDS } from '@/home/library';
-import { names } from '@/home/names/zh-TW';
 import { Pacer } from '@/home/pacer';
 import { seededRandom } from '@/home/random';
 import { seconds } from '@/home/sky';
 import { breathe, graphicsAwake } from '@/home/wake';
+import type { Locale } from '@/i18n/locales';
+import { textsIn } from '@/i18n/texts';
 import { Computer, COMPUTER_FILES } from './computer';
 import { Field } from './field';
 import { parseQuery } from './query';
@@ -24,8 +25,10 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 
 export interface FinderTexts {
   /** Shown before anything was typed. */
-  ready: (total: string) => string;
-  matched: (count: string) => string;
+  ready: (total: number) => string;
+  matched: (count: number) => string;
+  /** The word that types itself the first time. */
+  greeting: string;
 }
 
 /** Puts <mark> around every part of the name that was looked for. */
@@ -76,8 +79,8 @@ export class Finder {
 
   constructor(
     private readonly section: HTMLElement,
+    private readonly locale: Locale,
     private readonly texts: FinderTexts,
-    private readonly greeting: string,
     private readonly signal: AbortSignal,
   ) {
     this.input = find<HTMLInputElement>(section, 'input');
@@ -150,7 +153,7 @@ export class Finder {
     // The generated dates are read as UTC, so shift the clock to show the visitor's own time.
     const now = Date.now() - new Date().getTimezoneOffset() * 60_000;
     const left = () => this.signal.aborted;
-    const computer = await Computer.create(random, names, now, breathe);
+    const computer = await Computer.create(random, textsIn(this.locale).names, now, breathe);
     if (left()) return;
     this.computer = computer;
     // Someone may have typed before the computer was there.
@@ -161,7 +164,7 @@ export class Finder {
     const { fontFamily } = getComputedStyle(this.section);
     const canvas = find<HTMLCanvasElement>(this.section, 'canvas');
     // The names that the first search finds are on the bow from the start, so none has to change in full view.
-    const first = computer.find(parseQuery(this.greeting, computer.now));
+    const first = computer.find(parseQuery(this.texts.greeting, computer.now));
     const field = await Field.create(canvas, computer, first, random, fontFamily, breathe);
     if (left()) return;
     this.field = field;
@@ -176,14 +179,16 @@ export class Finder {
     this.greeted = true;
     void this.open();
     if (this.input.value || document.activeElement === this.input) return;
-    const letters = Array.from(this.greeting);
+    const letters = Array.from(this.texts.greeting);
+    // A word takes about as long in any language, with two Chinese characters or six letters.
+    const pace = Math.min(420, 1000 / letters.length);
     this.typing = letters.map((_, i) =>
       window.setTimeout(
         () => {
           this.input.value = letters.slice(0, i + 1).join('');
           this.search(this.input.value);
         },
-        this.reduced ? 0 : 1200 + i * 420,
+        this.reduced ? 0 : 1200 + i * pace,
       ),
     );
   }
@@ -209,9 +214,7 @@ export class Finder {
     else this.filledAt ??= now;
     this.section.classList.toggle('asked', this.asked);
     this.section.classList.toggle('no-match', this.asked && !this.results.length);
-    this.status.textContent = this.asked
-      ? this.texts.matched(formatCount(this.results.length))
-      : this.texts.ready(formatCount(COMPUTER_FILES));
+    this.status.textContent = this.asked ? this.texts.matched(this.results.length) : this.texts.ready(COMPUTER_FILES);
     this.rows.style.height = `${this.results.length * ROW}px`;
     this.list.scrollTop = 0;
     this.renderRows();
@@ -254,7 +257,7 @@ export class Finder {
     const to = Math.min(this.results.length, Math.ceil((scrollTop + height) / ROW));
     this.rows.innerHTML = Array.from(this.results.subarray(from, to), (file, i) => {
       const at = from + i;
-      return `<div class="found${at === this.selected ? ' selected' : ''}" data-at="${at}" style="top:${at * ROW}px${arrivalOf(i, age)}"><span class="name">${kindIcon(KINDS[computer.kinds[file]])}<span>${markWords(computer.names[file], this.words)}</span></span><span class="where">${escapeHtml(computer.folders[file])}</span><span>${formatTime(computer.times[file])}</span><span>${formatSize(computer.sizes[file])}</span></div>`;
+      return `<div class="found${at === this.selected ? ' selected' : ''}" data-at="${at}" style="top:${at * ROW}px${arrivalOf(i, age)}"><span class="name">${kindIcon(KINDS[computer.kinds[file]])}<span>${markWords(computer.names[file], this.words)}</span></span><span class="where">${escapeHtml(computer.folders[file])}</span><span>${formatTime(computer.times[file], this.locale)}</span><span>${formatSize(computer.sizes[file])}</span></div>`;
     }).join('');
     this.schedule();
   }

@@ -1,9 +1,10 @@
 import type { TFunction } from 'i18next';
+import type { Locale } from '@/i18n/locales';
 import { find, type Listen } from './dom';
-import { escapeHtml, formatCount, formatSize, formatTime } from './format';
+import { counted, escapeHtml, formatCount, formatSize, formatTime } from './format';
 import { folderIcon, kindIcon, placeIcon } from './icons';
 import { FILE_COUNT, KINDS, NEWEST, kindIndex, kindOfName, type Library, type SortKey } from './library';
-import type { NameBook } from './names/zh-TW';
+import type { NameBook } from './names';
 import type { SiteFile } from './site-files';
 
 export type Place = 'site' | 'rainbow' | keyof NameBook['folders'];
@@ -24,6 +25,7 @@ const SORT_ARROW =
 interface Setup {
   window: HTMLElement;
   t: TFunction;
+  locale: Locale;
   library: Library;
   book: NameBook;
   files: SiteFile[];
@@ -216,7 +218,7 @@ export class Explorer {
         : `<span>${this.marked(entry.name)}</span>`;
     const size =
       kind === 'folder' ? t('window.folderSize', { total: formatCount(FILE_COUNT) }) : formatSize(entry.size);
-    return `<div class="row${this.selection.has(entry.id) ? ' selected' : ''}" data-row="${row}" style="top:${row * ROW_HEIGHT}px"><div class="name">${kindIcon(kind)}${name}</div><div class="cell">${formatTime(entry.time)}</div><div class="cell">${t(`kinds.${kind}`)}</div><div class="cell">${size}</div></div>`;
+    return `<div class="row${this.selection.has(entry.id) ? ' selected' : ''}" data-row="${row}" style="top:${row * ROW_HEIGHT}px"><div class="name">${kindIcon(kind)}${name}</div><div class="cell">${formatTime(entry.time, this.setup.locale)}</div><div class="cell">${t(`kinds.${kind}`)}</div><div class="cell">${size}</div></div>`;
   }
 
   /** The name with the part that matches the search highlighted. */
@@ -237,7 +239,7 @@ export class Explorer {
 
   private showStatus() {
     const { window: root, t } = this.setup;
-    let status = t('window.items', { total: formatCount(this.length) });
+    let status = t('window.items', counted(this.length));
     if (this.selection.size) {
       status += `　　${t('window.selected', { total: formatCount(this.selection.size) })}　${formatSize(this.selectedSize)}`;
     }

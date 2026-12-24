@@ -1,4 +1,5 @@
 import { createRouter } from '@tanstack/react-router';
+import { isHome } from './i18n/locales';
 import { routeTree } from './routeTree.gen';
 
 export function getRouter() {
@@ -7,7 +8,12 @@ export function getRouter() {
     scrollRestoration: true,
     defaultPreload: 'intent',
     // From page to page the texts fade into one another, see stage/stage.css.
-    defaultViewTransition: { types: ({ fromLocation, pathChanged }) => !!fromLocation && pathChanged && ['page'] },
+    defaultViewTransition: {
+      types: ({ fromLocation, toLocation, pathChanged }) => {
+        if (!fromLocation || !pathChanged) return false;
+        return [isHome(fromLocation) && isHome(toLocation) ? 'words' : 'page'];
+      },
+    },
   });
 }
 

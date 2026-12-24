@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { names } from '@/home/names/zh-TW';
 import { seededRandom } from '@/home/random';
+import { names } from '@/locales/zh-TW/names';
 import { Computer, COMPUTER_FILES } from './computer';
 import { markWords } from './finder';
 import { LANE_LENGTH, LANES, LANES_EACH, Lanes, PIECE, type Cell } from './lanes';

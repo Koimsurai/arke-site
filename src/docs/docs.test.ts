@@ -1,23 +1,57 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test } from 'vite-plus/test';
-import texts from '@/locales/zh-TW/docs.json';
+import { describe, expect, test } from 'vite-plus/test';
+import { LOCALES, type Locale } from '@/i18n/locales';
+import { loadTexts, textsIn } from '@/i18n/texts';
 import { excerptOf, find } from './find';
-import { PAGES, pageOf, paramOf } from './pages';
-import { passagesOf, renderPage } from './render';
+import { PAGES, pageOf, paramOf, type PageId } from './pages';
+import { passagesOf, renderPage, type Page } from './render';
 import { comboOf, GROUPS, KEY_OF_CODE, isModifier, ROWS, SHORTCUT_OF } from './shortcuts';
 
-const folder = join(import.meta.dirname, '../locales/zh-TW/docs');
-const pages = new Map(PAGES.map((id) => [id, renderPage(readFileSync(join(folder, `${id}.md`), 'utf8'))]));
+await Promise.all(LOCALES.map(loadTexts));
 
-test('every page has a file, and every file a page', () => {
-  expect(readdirSync(folder).toSorted()).toEqual(PAGES.map((id) => `${id}.md`).toSorted());
-  for (const [id, { title, summary, sections }] of pages) {
-    expect(title).toBe(texts.pages[id]);
-    expect(summary).not.toBe('');
-    expect(sections.length).toBeGreaterThan(1);
-    expect(new Set(sections.map((section) => section.id)).size).toBe(sections.length);
-  }
+const AROUND = { locale: 'zh-TW', copy: '複製' } as const;
+const folderOf = (locale: Locale) => join(import.meta.dirname, '../locales', locale, 'docs');
+const read = (locale: Locale, id: PageId) => readFileSync(join(folderOf(locale), `${id}.md`), 'utf8');
+const pagesIn = (locale: Locale): Map<PageId, Page> =>
+  new Map(PAGES.map((id) => [id, renderPage(read(locale, id), { ...AROUND, locale })]));
+/** How many there are of everything, which a translation does not change. */
+const shapeOf = (pages: Map<PageId, Page>) =>
+  [...pages].map(([id, { intro, body, sections }]) => {
+    const count = (tag: string) => `${intro}${body}`.split(`<${tag}`).length - 1;
+    return [id, sections.length, ...['p>', 'a href="http', 'a href="/', 'code', 'tr', 'div'].map(count)];
+  });
+
+describe.each(LOCALES)('the pages in %s', (locale) => {
+  const pages = pagesIn(locale);
+
+  test('have a file each, and every file is a page', () => {
+    expect(readdirSync(folderOf(locale)).toSorted()).toEqual(PAGES.map((id) => `${id}.md`).toSorted());
+    for (const [id, { title, summary, sections }] of pages) {
+      expect(title).toBe(textsIn(locale).docs.pages[id]);
+      expect(summary).not.toBe('');
+      expect(sections.length).toBeGreaterThan(1);
+      expect(new Set(sections.map((section) => section.id)).size).toBe(sections.length);
+    }
+  });
+
+  test('have the same paragraphs, links, tables and commands as in the other languages', () => {
+    expect(shapeOf(pages)).toEqual(shapeOf(pagesIn('zh-TW')));
+  });
+
+  test('have links that lead somewhere, in the same language', () => {
+    for (const { intro, body } of pages.values()) {
+      for (const [, address, section] of `${intro}${body}`.matchAll(/href="(\/[^"#]*)#?([^"]*)/g)) {
+        expect(address.startsWith(`/${locale}/`), address).toBe(true);
+        const path = address.slice(locale.length + 1);
+        const [, name] = /^\/docs\/(\w+)$/.exec(path) ?? [];
+        const page = name ? pageOf(name) : undefined;
+        expect(path === '/changelog' || page, path).toBeTruthy();
+        const ids = page ? pages.get(page)?.sections.map(({ id }) => id) : [];
+        if (section) expect(ids).toContain(decodeURIComponent(section));
+      }
+    }
+  });
 });
 
 test('the address of a page leads back to it', () => {
@@ -25,28 +59,14 @@ test('the address of a page leads back to it', () => {
   expect(pageOf('nothing')).toBeUndefined();
 });
 
-test('links inside the documentation lead somewhere', () => {
-  for (const { intro, body } of pages.values()) {
-    for (const [, path, section] of `${intro}${body}`.matchAll(/href="(\/[^"#]*)#?([^"]*)/g)) {
-      const [, name] = /^\/docs\/(\w+)$/.exec(path) ?? [];
-      const page = name ? pageOf(name) : undefined;
-      expect(path === '/changelog' || page, path).toBeTruthy();
-      const ids = page ? pages.get(page)?.sections.map(({ id }) => id) : [];
-      if (section) expect(ids).toContain(decodeURIComponent(section));
-    }
-  }
-});
-
 test('a warning and a command come out as such', () => {
-  const { body } = renderPage('# A\n\nB.\n\n## C\n\n> [!WARNING]\n> Look `out`.\n\n```\na > b\n```\n');
+  const { body } = renderPage('# A\n\nB.\n\n## C\n\n> [!WARNING]\n> Look `out`.\n\n```\na > b\n```\n', AROUND);
   expect(body).toContain('class="callout warning"><p>Look <code>out</code>.</p>');
   expect(body).toContain('<code>a &gt; b</code></pre><button type="button">複製</button>');
 });
 
 test('the search finds titles before texts, and the part of a text around a word', () => {
-  const entries = PAGES.flatMap((page) =>
-    passagesOf(readFileSync(join(folder, `${page}.md`), 'utf8')).map((passage) => ({ page, ...passage })),
-  );
+  const entries = PAGES.flatMap((page) => passagesOf(read('zh-TW', page)).map((passage) => ({ page, ...passage })));
   const [first] = find(entries, ['win+e']);
   expect(first.title).toBe('按 Win+E 也開 Arke');
   expect(find(entries, ['快速鍵'])[0]).toMatchObject({ page: 'keyboard', id: '' });
@@ -59,7 +79,7 @@ test('the search finds titles before texts, and the part of a text around a word
 });
 
 test('a page is split before its first section', () => {
-  const page = renderPage('# Title\n\nFirst `code`.\n\n## One two\n\nText.\n\n### Small\n\n## Three\n');
+  const page = renderPage('# Title\n\nFirst `code`.\n\n## One two\n\nText.\n\n### Small\n\n## Three\n', AROUND);
   expect(page.title).toBe('Title');
   expect(page.summary).toBe('First code.');
   expect(page.body).toMatch(/^<h2 id="One-two"><a href="#One-two">One two<\/a><\/h2>/);
@@ -68,7 +88,7 @@ test('a page is split before its first section', () => {
 
 test('every shortcut has its texts and its keys on the keyboard', () => {
   const ids = GROUPS.flatMap(({ shortcuts }) => shortcuts.map(({ id }) => id));
-  expect(ids.toSorted()).toEqual(Object.keys(texts.shortcuts).toSorted());
+  expect(ids.toSorted()).toEqual(Object.keys(textsIn('zh-TW').docs.shortcuts).toSorted());
   const keys = new Set(KEY_OF_CODE.values());
   const combos = GROUPS.flatMap(({ shortcuts }) => shortcuts.flatMap((shortcut) => shortcut.keys));
   expect(SHORTCUT_OF.size).toBe(combos.length);

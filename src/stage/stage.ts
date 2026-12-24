@@ -85,6 +85,9 @@ export class Stage {
   /** On the first page the bow is only there until the real one is. */
   private home = false;
   private skyThere = false;
+  /** Takes a picture of the sky. The first page brings this along while it has one. */
+  photograph: (() => HTMLCanvasElement) | null = null;
+  private picture: HTMLCanvasElement | null = null;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -140,10 +143,12 @@ export class Stage {
       read: () => 0,
       draw: () => true,
     };
-    if (this.begun) {
+    // With a picture of the sky nobody has to stand in for it.
+    if (this.begun && !this.picture) {
       this.go();
       return;
     }
+    this.journey = null;
     this.light = 0;
     this.skyThere = true;
     // Whoever goes on from here has seen it grow.
@@ -174,6 +179,18 @@ export class Stage {
       if (this.journey) this.waiting.push(resolve);
       else resolve();
     });
+  }
+
+  /** Before a page goes: `stays` when the first page only changes its language, which its sky should not notice. */
+  keepSky(stays: boolean) {
+    this.picture = stays && this.skyThere ? (this.photograph?.() ?? null) : null;
+  }
+
+  /** The sky as it was in the other language. */
+  takeSky(): HTMLCanvasElement | null {
+    const { picture } = this;
+    this.picture = null;
+    return picture;
   }
 
   /** Before a page goes: remembers where the bow of the first page is right now. */

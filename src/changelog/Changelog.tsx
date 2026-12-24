@@ -4,12 +4,14 @@ import { BowToc } from '@/components/BowToc';
 import { Icon } from '@/components/Icon';
 import { Rich } from '@/components/Rich';
 import { SiteHeader } from '@/components/SiteHeader';
-import { formatCount } from '@/home/format';
+import { counted, formatCount, formatDay } from '@/home/format';
+import { useLocale } from '@/i18n/locale-context';
 import { LINKS } from '@/lib/release';
 import { stageNow } from '@/stage/current';
 import { glideTo } from '@/stage/glide';
 import { ChangeLines } from './lines';
 import { isFound, wordsOf, type Change, type Group, type Outline, type Release } from './parse';
+import { releasesIn } from './releases';
 import '@/components/article.css';
 import './changelog.css';
 
@@ -92,6 +94,7 @@ interface Props {
 
 export function Changelog({ outline, latest }: Props) {
   const { t } = useTranslation();
+  const locale = useLocale();
   const skyRef = useRef<HTMLDivElement>(null);
   const lines = useMemo(() => new ChangeLines(outline), [outline]);
   const [releases, setReleases] = useState<Release[]>([latest]);
@@ -126,7 +129,7 @@ export function Changelog({ outline, latest }: Props) {
     let gone = false;
     let frame = 0;
     // All at once they would make the page stumble, so they come after the bow, one in each frame.
-    void Promise.all([import('./releases'), stageNow()?.still()]).then(([{ releases: all }]) => {
+    void Promise.all([releasesIn(locale), stageNow()?.still()]).then(([all]) => {
       const add = (count: number) => {
         if (gone) return;
         setReleases(all.slice(0, count));
@@ -138,7 +141,7 @@ export function Changelog({ outline, latest }: Props) {
       gone = true;
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [locale]);
 
   // A link to an older release can only be followed when the ones before it have their full height.
   useEffect(() => {
@@ -209,7 +212,7 @@ export function Changelog({ outline, latest }: Props) {
               onChange={(event) => setText(event.target.value)}
             />
           </label>
-          <output>{words.length > 0 && complete && t('changelog.found', { total: formatCount(total) })}</output>
+          <output>{words.length > 0 && complete && t('changelog.found', counted(total))}</output>
           <p className="changelog-pointed" aria-hidden="true">
             {pointed < 0 ? (
               t('changelog.hint')
@@ -233,7 +236,7 @@ export function Changelog({ outline, latest }: Props) {
                 <h2>
                   <a href={`#${version}`}>{version}</a>
                 </h2>
-                {date && <time dateTime={date}>{date.split('-').map(Number).join('/')}</time>}
+                {date && <time dateTime={date}>{formatDay(date, locale)}</time>}
                 <a href={`${LINKS.repository}/releases/tag/v${version}`}>{t('changelog.files')}</a>
               </header>
               {groups?.map((group) => (

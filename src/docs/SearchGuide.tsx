@@ -2,15 +2,16 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { Marked } from '@/components/Rich';
-import { formatCount, formatSize, formatTime } from '@/home/format';
+import { counted, formatSize, formatTime } from '@/home/format';
 import { kindIcon } from '@/home/icons';
 import { KINDS } from '@/home/library';
-import { names } from '@/home/names/zh-TW';
 import { seededRandom } from '@/home/random';
 import { breathe } from '@/home/wake';
+import { useLocale } from '@/i18n/locale-context';
+import { textsIn } from '@/i18n/texts';
 import { Computer } from '@/search/computer';
 import { parseQuery } from '@/search/query';
-import { FILTERS } from './filters';
+import { filtersOf } from './filters';
 
 const FIRST = 'type:image size:>1mb dm:30d';
 const SHOWN = 7;
@@ -19,6 +20,7 @@ const SHOWN = 7;
 export function SearchGuide() {
   const { t } = useTranslation('docs');
   const { t: common } = useTranslation();
+  const locale = useLocale();
   const [text, setText] = useState(FIRST);
   const [computer, setComputer] = useState<Computer | null>(null);
   const query = useDeferredValue(text);
@@ -26,13 +28,13 @@ export function SearchGuide() {
   useEffect(() => {
     let gone = false;
     const now = Date.now() - new Date().getTimezoneOffset() * 60_000;
-    void Computer.create(seededRandom(20261224), names, now, breathe).then((made) => {
+    void Computer.create(seededRandom(20261224), textsIn(locale).names, now, breathe).then((made) => {
       if (!gone) setComputer(made);
     });
     return () => {
       gone = true;
     };
-  }, []);
+  }, [locale]);
 
   const asked = useMemo(() => computer && parseQuery(query, computer.now), [computer, query]);
   const found = useMemo(() => (computer && asked ? computer.find(asked) : null), [computer, asked]);
@@ -49,7 +51,7 @@ export function SearchGuide() {
             aria-label={t('search.label')}
             onChange={(event) => setText(event.target.value)}
           />
-          <output>{found && asked && !asked.empty && t('search.found', { total: formatCount(found.length) })}</output>
+          <output>{found && asked && !asked.empty && t('search.found', counted(found.length))}</output>
         </label>
         <ul>
           {computer &&
@@ -62,7 +64,7 @@ export function SearchGuide() {
                   <Marked text={computer.names[i]} words={asked?.words ?? []} />
                 </b>
                 <span>{computer.folders[i]}</span>
-                <span>{formatTime(computer.times[i])}</span>
+                <span>{formatTime(computer.times[i], locale)}</span>
                 <span>{formatSize(computer.sizes[i])}</span>
               </li>
             ))}
@@ -73,7 +75,7 @@ export function SearchGuide() {
 
       <h2 id="filters">{t('search.filters')}</h2>
       <dl className="filters">
-        {FILTERS.map(({ id, examples, live }) => (
+        {filtersOf(t).map(({ id, examples, live }) => (
           <div key={id}>
             <dt>
               {examples.map((example) =>

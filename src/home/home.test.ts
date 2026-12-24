@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vite-plus/test';
+import { names } from '@/locales/zh-TW/names';
 import { escapeHtml, formatSize } from './format';
 import { BOW_INNER, BOW_WIDTH, eyePath, measure } from './geometry';
 import { FILE_COUNT, KINDS, Library, kindOfName } from './library';
-import { names } from './names/zh-TW';
 import { seededRandom } from './random';
 import { isDaytime, labelOf } from './site-files';
 
@@ -61,7 +61,7 @@ describe('site files', () => {
   });
 
   it('takes a daytime name for the morning', () => {
-    expect(['夜晚', '早晨', 'Night', 'Sunday'].map(isDaytime)).toEqual([false, true, false, true]);
+    expect(['夜晚', '早晨', '白天', 'Night', 'Sunday'].map(isDaytime)).toEqual([false, true, true, false, true]);
   });
 });
 

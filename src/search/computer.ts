@@ -1,5 +1,5 @@
 import { KINDS } from '@/home/library';
-import type { NameBook } from '@/home/names/zh-TW';
+import type { NameBook } from '@/home/names';
 import { nudge, pick, type Random } from '@/home/random';
 import type { Query, Subject } from './query';
 

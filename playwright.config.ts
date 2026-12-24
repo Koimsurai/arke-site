@@ -14,6 +14,8 @@ export default defineConfig({
   expect: { timeout: 15_000 },
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
+    // Addresses without a language lead to this one. languages.spec.ts looks at the others.
+    locale: 'zh-TW',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     // Set to `msedge` or `chrome` to use an installed browser instead of the downloaded one.

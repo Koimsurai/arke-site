@@ -1,0 +1,118 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const PAGES = ['', '/changelog', '/docs', '/docs/keyboard', '/docs/search', '/docs/system'];
+const LANGUAGES = ['en', 'zh-TW', 'zh-CN'];
+
+const menu = (page: Page) => page.getByRole('button', { name: /^(語言|语言|Language): / });
+const choose = async (page: Page, name: string) => {
+  await menu(page).click();
+  await page.locator('.languages').getByRole('link', { name }).click();
+};
+
+test.describe('an address without a language', () => {
+  for (const [accepted, language] of [
+    ['zh-CN,zh;q=0.9', 'zh-CN'],
+    ['zh-HK,zh;q=0.9', 'zh-TW'],
+    ['de-DE,de;q=0.9,en;q=0.8', 'en'],
+    ['ja', 'en'],
+  ]) {
+    test(`leads to ${language} for ${accepted}`, async ({ request }) => {
+      const go = (path: string, cookie = '') =>
+        request.get(path, { maxRedirects: 0, headers: { 'accept-language': accepted, cookie } });
+      const response = await go('/docs/faq?a=1');
+      expect(response.status()).toBe(307);
+      expect(response.headers().location).toBe(`/${language}/docs/faq?a=1`);
+      expect(response.headers().vary).toContain('Accept-Language');
+      expect((await go('/')).headers().location).toBe(`/${language}`);
+      // A choice made here counts more than the browser.
+      expect((await go('/', 'locale=zh-TW')).headers().location).toBe('/zh-TW');
+      expect((await go('/', 'locale=nonsense')).headers().location).toBe(`/${language}`);
+    });
+  }
+
+  test('and one in the wrong case lead to the right one', async ({ request }) => {
+    const response = await request.get('/zh-tw/docs', { maxRedirects: 0 });
+    expect(response.headers().location).toBe('/zh-TW/docs');
+  });
+});
+
+for (const language of LANGUAGES) {
+  test(`every page in ${language} is whole`, async ({ page }) => {
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const path of PAGES) {
+      await page.goto(`/${language}${path}`);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', language);
+      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `/${language}${path}`);
+      await expect(page.locator('link[rel=alternate]')).toHaveCount(LANGUAGES.length + 1);
+      const sticksOut = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(sticksOut, path).toBe(0);
+      // A text that is missing shows its name, such as `nav.docs`.
+      const text = await page.locator('body').innerText();
+      expect(
+        text.match(/\b(?:nav|hero|speed|search|desk|download|window|docs|pages|shortcuts)\.\w+\b/g),
+        path,
+      ).toBeNull();
+    }
+    expect(problems).toEqual([]);
+  });
+}
+
+test('the menu shows the same page in another language, and remembers it', async ({ page }) => {
+  await page.goto('/docs/update');
+  await expect(page).toHaveURL('/zh-TW/docs/update');
+  // The page listens once it is awake.
+  await expect(page.locator('.docs-toc li.on')).toHaveCount(1);
+  await choose(page, 'English');
+  await expect(page).toHaveURL('/en/docs/update');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Update and remove');
+  await expect(page).toHaveTitle('Update and remove — Arke docs');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await page.locator('.article').getByRole('link', { name: 'changelog' }).click();
+  await expect(page).toHaveURL('/en/changelog');
+  await expect(page.locator('section[id="0.14.2"] time')).toHaveText('Dec 22, 2026');
+
+  await page.goto('/');
+  await expect(page).toHaveURL('/en');
+  await expect(page.locator('#title')).toHaveText('Arke');
+});
+
+test('the first page changes its files with the language', async ({ page }) => {
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  await page.goto('/');
+  await expect(page.locator('#status')).toHaveText(/^7 個項目/);
+  await choose(page, '简体中文');
+  await expect(page).toHaveURL('/zh-CN');
+  await expect(page.locator('#rows')).toContainText('永远不卡的 Windows 文件管理器.txt');
+  await choose(page, 'English');
+  await expect(page.locator('#status')).toHaveText(/^7 items/);
+  // The picture of the sky that covers the change goes away.
+  await expect(page.locator('#sky')).toHaveCount(1);
+  await expect(page.locator('.old-sky')).toHaveCount(0);
+  await page.locator('#rows .row').filter({ hasText: 'Rainbow' }).dblclick();
+  await expect(page.locator('#status')).toHaveText(/^100,000 items/);
+  await expect(page.locator('#rows')).toContainText(/\d+\/\d+\/2026 \d+:\d\d [AP]M/);
+  await page.locator('.finder').evaluate((section) => section.scrollIntoView({ block: 'start' }));
+  await expect(page.locator('.finder input')).toHaveValue('Harlow');
+  await expect(page.locator('.found mark').first()).toHaveText('Harlow');
+  await page.goBack();
+  await expect(page.locator('#rows')).toContainText('永远不卡的 Windows 文件管理器.txt');
+  expect(problems).toEqual([]);
+});
+
+test('the menu closes without a choice', async ({ page }) => {
+  await page.goto('/en/docs');
+  await expect(page.locator('.docs-toc li.on')).toHaveCount(1);
+  const list = page.locator('.languages ul');
+  await menu(page).click();
+  await expect(list).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(list).toBeHidden();
+  await menu(page).click();
+  await page.locator('h1').click();
+  await expect(list).toBeHidden();
+});
