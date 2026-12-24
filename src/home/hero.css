@@ -3,7 +3,7 @@
   --grey: 205, 208, 213;
   --bright: #e6e8eb;
   --muted: rgba(var(--grey), 0.77);
-  --subtle: rgba(var(--grey), 0.56);
+  --subtle: rgba(var(--grey), 0.58);
   --faint: rgba(var(--grey), 0.34);
   --rule: rgba(var(--grey), 0.085);
   --wash: rgba(var(--grey), 0.05);
@@ -13,6 +13,8 @@
   /* The writing on the sky. */
   --chalk: 236, 234, 226;
   --stone: 18, 18, 20;
+  /* The same as in geometry.ts, so that everything is in its place before the scripts are there. */
+  --degree: calc(11 * (max(100vw, 900px) / 1440 + max(100vh, 760px) / 900));
 
   position: relative;
   height: 100vh;
@@ -72,11 +74,12 @@
 
 #title {
   position: absolute;
+  top: calc(18px + 5.95 * var(--degree));
   left: 50%;
   z-index: 2;
   transform: translate(-50%, -52%);
   color: var(--color-paper);
-  font: 400 72px / 1 var(--font-serif);
+  font: 400 min(3.8 * var(--degree), 20vw) / 1 var(--font-serif);
   letter-spacing: -0.015em;
   white-space: nowrap;
   touch-action: none;
@@ -316,7 +319,13 @@
 /* ---- The window. Its glass and its lit edge are drawn in shaders.ts; this is what is inside. ---- */
 
 .window {
+  --wide: max(74%, min(1200px, 100% - 160px));
+
   position: absolute;
+  top: calc(28px + 13.1 * var(--degree));
+  bottom: 26px;
+  left: calc((100% - var(--wide)) / 2);
+  width: var(--wide);
   z-index: 4;
   display: grid;
   grid-template-rows: 46px 1fr;
@@ -341,6 +350,18 @@
 .no-preview .preview,
 .slim #preview-toggle {
   display: none;
+}
+
+/* Too narrow for the preview, and scene.ts has not said so yet. */
+@media (max-width: 1199.98px) {
+  .window:not([style]) {
+    grid-template-columns: 232px minmax(0, 1fr);
+  }
+
+  .window:not([style]) .preview,
+  .window:not([style]) #preview-toggle {
+    display: none;
+  }
 }
 
 .title-bar {
@@ -479,11 +500,11 @@ button.nav-row.on {
 
 .tab .close {
   position: absolute;
-  top: 5px;
-  right: 5px;
+  top: 4px;
+  right: 4px;
   display: grid;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   place-items: center;
   border-radius: 5px;
   color: var(--muted);
@@ -721,6 +742,7 @@ button.nav-row.on {
 
 .row.selected {
   background: rgba(251, 146, 60, 0.17);
+  --subtle: var(--muted);
 }
 
 .row .name {
@@ -829,7 +851,7 @@ button.nav-row.on {
   margin-top: 2px;
 }
 
-.preview h4 {
+.preview h2 {
   margin: 0 4px 9px;
   color: var(--subtle);
   font-size: 12.5px;
@@ -950,9 +972,21 @@ button.nav-row.on {
     display: grid;
   }
 
+  #title {
+    top: calc(18px + 5.5 * var(--degree));
+    font-size: min(4.1 * var(--degree), 20vw);
+  }
+
+  .window {
+    --wide: calc(100% - 20px);
+
+    bottom: 12px;
+  }
+
   .window,
   .window.slim,
-  .window.no-preview {
+  .window.no-preview,
+  .window:not([style]) {
     grid-template-columns: minmax(0, 1fr);
   }
 

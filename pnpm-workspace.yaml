@@ -3,6 +3,8 @@ allowBuilds:
   # The CLI is a native binary that its own install script puts in place.
   pnpm: true
   esbuild: true
+  # Its program comes as a package of its own; the script is only for systems that have none.
+  '@sentry/cli': false
 
 # vite-plus ships its own vite; everything that asks for vite or vitest must get that one.
 overrides:

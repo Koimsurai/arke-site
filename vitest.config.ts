@@ -5,7 +5,7 @@ import { defineConfig } from 'vite-plus';
 export default defineConfig({
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   test: {
-    include: ['src/**/*.test.ts'],
+    include: ['{src,server}/**/*.test.ts'],
     environment: 'node',
   },
 });

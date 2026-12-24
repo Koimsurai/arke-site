@@ -3,7 +3,13 @@ name: arke-site
 
 services:
   site:
-    build: .
+    build:
+      context: .
+      # From .env, see .env.example.
+      args: [VITE_PLAUSIBLE_SCRIPT, VITE_RELEASE, SENTRY_URL, SENTRY_ORG, SENTRY_PROJECT]
+      secrets: [sentry_token]
+    environment: [SENTRY_DSN]
+    networks: [default, observability]
     image: arke-site
     # Never look for that name on Docker Hub.
     pull_policy: build
@@ -23,6 +29,15 @@ services:
       options:
         max-size: 10m
         max-file: '3'
+
+secrets:
+  sentry_token:
+    environment: SENTRY_TOKEN
+
+networks:
+  # Where GlitchTip is. Anywhere else, make an empty one first: docker network create observability
+  observability:
+    external: true
 
 volumes:
   kept:

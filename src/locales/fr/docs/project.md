@@ -18,7 +18,7 @@ Si vous voulez donner de l'argent, il y a [Ko-fi](https://ko-fi.com/koimsurai), 
 
 ## Sur quoi Arke s'appuie
 
-- L'interface est construite sur [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui), qui vient de l'éditeur Zed.
+- L'interface est construite sur [GPUI](https://github.com/zed-industries/gpui), qui vient de l'éditeur Zed.
 - La syntaxe de recherche suit celle d'[Everything](https://www.voidtools.com/).
 - L'apparence doit beaucoup à [Files](https://files.community/).
 - Les onglets dans la barre latérale viennent du navigateur Arc.

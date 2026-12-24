@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
 const PORT = Number(process.env.E2E_PORT ?? 13996);
+/** Stands in for GlitchTip. */
+export const SERVICES = `http://127.0.0.1:${PORT + 100}`;
 
 // Runs against the production build, so `pnpm build` has to come first.
 export default defineConfig({
@@ -22,11 +24,24 @@ export default defineConfig({
     channel: process.env.E2E_CHANNEL,
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }],
-  webServer: {
-    command: 'node .output/server/index.mjs',
-    env: { PORT: String(PORT), HOST: '127.0.0.1', KEPT_ASSETS: 'tests/e2e/kept' },
-    url: `http://127.0.0.1:${PORT}/`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 30_000,
-  },
+  webServer: [
+    {
+      command: 'node .output/server/index.mjs',
+      env: {
+        PORT: String(PORT),
+        HOST: '127.0.0.1',
+        KEPT_ASSETS: 'tests/e2e/kept',
+        SENTRY_DSN: `${SERVICES.replace('//', '//secret@')}/7`,
+      },
+      url: `http://127.0.0.1:${PORT}/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 30_000,
+    },
+    {
+      command: 'node tests/e2e/services.mjs',
+      env: { PORT: String(PORT + 100) },
+      url: `${SERVICES}/received`,
+      reuseExistingServer: !process.env.CI,
+    },
+  ],
 });

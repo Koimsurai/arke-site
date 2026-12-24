@@ -18,7 +18,7 @@ Arke (произносится «АР-ке», по-русски Арка) — г
 
 ## На чем он построен
 
-- Интерфейс построен на [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) из редактора Zed.
+- Интерфейс построен на [GPUI](https://github.com/zed-industries/gpui) из редактора Zed.
 - Синтаксис поиска следует [Everything](https://www.voidtools.com/).
 - Внешний вид многим обязан приложению [Files](https://files.community/).
 - Вкладки на боковой панели пришли из браузера Arc.

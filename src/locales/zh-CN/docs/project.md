@@ -18,7 +18,7 @@ Arke 原本也有闪着虹光的翅膀，后来她站到泰坦那一边，翅膀
 
 ## 用到和参考的东西
 
-- 界面建立在 Zed 编辑器的 [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) 上。
+- 界面建立在 Zed 编辑器的 [GPUI](https://github.com/zed-industries/gpui) 上。
 - 搜索语法参考 [Everything](https://www.voidtools.com/)。
 - 外观受 [Files](https://files.community/) 影响很多。
 - 标签页放在侧边栏，是从 Arc 浏览器来的。

@@ -18,7 +18,7 @@ If you'd like to give money, there is [Ko-fi](https://ko-fi.com/koimsurai), or [
 
 ## What it builds on
 
-- The interface is built on [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) from the Zed editor.
+- The interface is built on [GPUI](https://github.com/zed-industries/gpui) from the Zed editor.
 - The search syntax follows [Everything](https://www.voidtools.com/).
 - The look owes a lot to [Files](https://files.community/).
 - Tabs in the sidebar come from the Arc browser.

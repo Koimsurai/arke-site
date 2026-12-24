@@ -10,6 +10,7 @@ import { loadTexts } from '@/i18n/texts';
 import { preferredLocale } from '@/i18n/visitor';
 import { fontSheetOf, loadFontSheet } from '@/lib/fonts';
 import { SITE } from '@/lib/release';
+import { visitScripts } from '@/lib/visits';
 import { BowStage } from '@/stage/BowStage';
 
 export const Route = createRootRoute({
@@ -45,13 +46,17 @@ export const Route = createRootRoute({
         { name: 'twitter:card', content: 'summary_large_image' },
       ],
       links: [
+        // Browsers that cannot show the SVG take the first, and iPhones the last for their home screen.
+        { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
         { rel: 'icon', type: 'image/svg+xml', href: logo },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'stylesheet', href: fontSheetOf(locale) },
         { rel: 'canonical', href: SITE + addressIn(locale, page) },
         ...LOCALES.map((other) => ({ rel: 'alternate', hrefLang: other, href: SITE + addressIn(other, page) })),
         // For everyone else: the address that looks at the language of the browser.
         { rel: 'alternate', hrefLang: 'x-default', href: SITE + pageIn(page) },
       ],
+      scripts: visitScripts(),
     };
   },
   component: Root,

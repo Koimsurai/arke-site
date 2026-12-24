@@ -1,10 +1,12 @@
 # Only what the build reads, and what starts the site.
 *
 !deploy/start.sh
+!scripts/finish-assets.mjs
 !package.json
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !tsconfig.json
 !vite.config.start.ts
+!public
 !src
 !server

@@ -18,7 +18,7 @@ Arke（アルケー）はギリシャ神話に出てきます。双子の姉妹�
 
 ## 土台とお手本
 
-- インターフェイスは、Zed エディターの [GPUI](https://github.com/zed-industries/zed/tree/main/crates/gpui) の上に作っています。
+- インターフェイスは、Zed エディターの [GPUI](https://github.com/zed-industries/gpui) の上に作っています。
 - 検索構文は [Everything](https://www.voidtools.com/) に倣っています。
 - 見た目は [Files](https://files.community/) から多くを学びました。
 - サイドバーのタブは Arc ブラウザーから来ています。

@@ -4,6 +4,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite-plus';
+import { REPORTS } from './src/lib/reports';
 
 /** Sent with everything. Only the one about HTTPS is up to the proxy in front (deploy/nginx). */
 const HEADERS = {
@@ -21,6 +22,8 @@ const HEADERS = {
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self' data:",
+    // Whatever it stops shows up with the errors of the site.
+    `report-uri ${REPORTS.blocked}`,
   ].join('; '),
 };
 
@@ -34,6 +37,10 @@ export default defineConfig(({ command }) => ({
     license: { fileName: 'licenses.txt' },
     rolldownOptions: { output: { postBanner: '/* Licenses of the packages in this file: /licenses.txt */' } },
   },
+  // They turn the lines of an error back into our own. The scripts do not name them, and the Dockerfile takes them out.
+  environments: { client: { build: { sourcemap: 'hidden' } } },
+  // Parts of the error reporting that the site does not use.
+  define: { __SENTRY_DEBUG__: 'false', __SENTRY_TRACING__: 'false' },
   plugins: [
     tailwindcss(),
     tanstackStart(),

@@ -197,7 +197,7 @@ export function Hero() {
             <span id="preview-icon" />
             <b id="preview-name" />
           </div>
-          <h4>{t('window.info')}</h4>
+          <h2>{t('window.info')}</h2>
           <dl id="details" />
         </div>
       </div>
