@@ -22,21 +22,15 @@ const KEYS: Record<Task['id'], 'paste' | 'delete' | 'erase'> = {
   recycleFiles: 'delete',
 };
 
-const ICONS: Record<Task['id'], string> = {
-  copy: 'copy',
-  move: 'cut',
-  extract: 'zip',
-  erase: 'close',
-  recycleFolder: 'trash',
-  recycleFiles: 'trash',
-};
-
 /** All bars in the table have the same scale, which ends with the longest time. */
 const LONGEST = Math.max(...TASKS.map((task) => task.explorer));
 
 /** A straight piece of the line from the first screen, opened up around the text. */
 const FLAT = { width: 236, centreY: 100_022 };
 const EYE = { angle: 0, radius: 100_000, half: 58, height: 19, tip: 56 };
+/** The mark in front of each task, which is filled in for the one that was chosen. */
+const SMALL_FLAT = { width: 26, centreY: 100_005 };
+const SMALL_EYE = { angle: 0, radius: 100_000, half: 1, height: 4, tip: 11 };
 
 function pressed(e: KeyboardEvent): 'paste' | 'delete' | 'erase' | null {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v') return 'paste';
@@ -235,7 +229,9 @@ export function Speed() {
             onClick={() => choose(task)}
           >
             <span>
-              <Icon name={ICONS[task.id]} />
+              <svg viewBox="0 0 26 10" aria-hidden="true">
+                <path d={eyePath(SMALL_FLAT, SMALL_EYE)} />
+              </svg>
               {nameOf(task)}
             </span>
             <span className="lanes" aria-hidden="true">

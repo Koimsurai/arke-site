@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Art, Crumbs, Sidebar, TitleBar, Tools } from '@/arke/Chrome';
 import { Backdrop } from '@/bow/backdrop';
 import { Icon } from '@/components/Icon';
+import { Tries } from '@/components/Tries';
 import { find } from '@/home/dom';
 import { counted, formatSize } from '@/home/format';
 import { folderIcon, kindIcon } from '@/home/icons';
@@ -13,7 +14,6 @@ import { lightUrl, PHOTO_HEIGHT, PHOTO_SIZES, PHOTO_WIDTH, photoUrl, thumbnailUr
 import './desk.css';
 
 const TRICKS: Trick[] = ['split', 'move', 'look'];
-const TRICK_ICONS: Record<Trick, string> = { split: 'split', move: 'arrow-right', look: 'view-photos' };
 /** What the bar over a folder has room for while there is only one. */
 const EDIT_TOOLS = ['cut', 'copy', 'rename', 'trash', 'sort', 'view-photos', 'preview'];
 
@@ -277,15 +277,15 @@ export function Desk() {
         </div>
       </div>
 
-      <div className="desk-tricks tries">
-        {TRICKS.map((trick) => (
-          <button key={trick} type="button" onClick={() => void handsRef.current?.play([trick])}>
-            <Icon name={TRICK_ICONS[trick]} />
-            <b>{t(`desk.tricks.${trick}.how`)}</b>
-            <span>{t(`desk.tricks.${trick}.what`)}</span>
-          </button>
-        ))}
-      </div>
+      <Tries
+        className="desk-tricks"
+        items={TRICKS.map((trick) => ({
+          id: trick,
+          label: <b>{t(`desk.tricks.${trick}.how`)}</b>,
+          meaning: t(`desk.tricks.${trick}.what`),
+          onTry: () => void handsRef.current?.play([trick]),
+        }))}
+      />
       <p className="desk-note">{t('desk.note')}</p>
 
       <div className="desk-ghost" ref={ghostRef} hidden={!drag} aria-hidden="true">

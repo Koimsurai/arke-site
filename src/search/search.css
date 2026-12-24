@@ -122,7 +122,8 @@
 
 .finder-list {
   position: relative;
-  height: round(down, clamp(270px, 42vh, 540px), 30px);
+  /* What the rest of the screen leaves, in whole rows. */
+  height: round(down, clamp(270px, 100vh - 450px, 720px), 30px);
   margin-top: 4px;
   outline: 0;
   overflow-y: auto;
@@ -214,7 +215,7 @@
 }
 
 .examples {
-  width: min(920px, 100%);
+  width: min(1040px, 100%);
 }
 
 .finder-note {
@@ -237,7 +238,7 @@
   color: #fff;
 }
 
-.finder :is(.examples, .search) button:focus-visible {
+.finder .search button:focus-visible {
   outline: 2px solid var(--color-signal);
 }
 
@@ -248,7 +249,7 @@
   }
 
   .finder-list {
-    height: round(down, clamp(270px, 34vh, 480px), 30px);
+    height: round(down, clamp(270px, 100vh - 600px, 600px), 30px);
   }
 }
 

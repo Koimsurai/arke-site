@@ -183,6 +183,7 @@ button.nav-row:hover {
   margin-left: auto;
   color: var(--subtle);
   font-size: 12.5px;
+  white-space: nowrap;
 }
 
 :is(.disk, .branch) .contents:first-child svg {
@@ -336,70 +337,4 @@ button.nav-row:hover {
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: pre;
-}
-
-/* ---- What there is to try, below a window ---- */
-
-.tries {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 10px;
-  margin-top: auto;
-  padding-top: 20px;
-}
-
-.tries button {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-content: center;
-  align-items: center;
-  gap: 1px 13px;
-  min-height: 58px;
-  padding: 8px 15px;
-  border-radius: 8px;
-  background: #18191b;
-  box-shadow: inset 0 0 0 1px rgba(205, 208, 213, 0.13);
-  color: rgba(205, 208, 213, 0.66);
-  font: 12.5px / 1.45 var(--font-sans);
-  text-align: left;
-  transition:
-    background 0.15s,
-    box-shadow 0.15s;
-}
-
-.tries button:hover {
-  background: #222326;
-  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.6);
-}
-
-.tries button:active {
-  background: #2b241f;
-}
-
-.tries svg {
-  grid-row: 1 / 3;
-  width: 18px;
-  height: 18px;
-  color: var(--color-signal);
-}
-
-.tries :is(b, code) {
-  grid-column: 2;
-  overflow: hidden;
-  color: #e6e8eb;
-  font: 600 13.5px / 1.45 var(--font-sans);
-  text-overflow: ellipsis;
-}
-
-.tries button > span:not(.contents) {
-  grid-column: 2;
-}
-
-@media (max-width: 899.98px) {
-  .tries {
-    grid-auto-flow: row;
-    gap: 8px;
-    width: 100%;
-  }
 }

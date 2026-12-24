@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Crumbs, Sidebar, StillTab, TitleBar, Tools } from '@/arke/Chrome';
 import { Icon } from '@/components/Icon';
+import { Tries } from '@/components/Tries';
 import { counted } from '@/home/format';
 import { useLocale } from '@/i18n/locale-context';
 import { stageNow } from '@/stage/current';
@@ -76,19 +77,15 @@ export function Search() {
           <output className="finder-status" />
         </div>
       </div>
-      <div className="examples tries">
-        {EXAMPLES.map((example) => (
-          <button
-            key={example}
-            type="button"
-            onClick={() => finderRef.current?.ask(t(`search.examples.${example}.query`))}
-          >
-            <Icon name="search" />
-            <code>{t(`search.examples.${example}.query`)}</code>
-            <span>{t(`search.examples.${example}.meaning`)}</span>
-          </button>
-        ))}
-      </div>
+      <Tries
+        className="examples"
+        items={EXAMPLES.map((example) => ({
+          id: example,
+          label: <code>{t(`search.examples.${example}.query`)}</code>,
+          meaning: t(`search.examples.${example}.meaning`),
+          onTry: () => finderRef.current?.ask(t(`search.examples.${example}.query`)),
+        }))}
+      />
       <p className="finder-note">
         {t('search.note')}{' '}
         <Link to="/$locale/docs/{-$page}" params={{ locale, page: 'search' }}>

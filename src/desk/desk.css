@@ -517,7 +517,13 @@
 .desk-tricks {
   position: relative;
   z-index: 3;
-  width: min(900px, 100%);
+  /* As wide as the bow leaves room for, which comes down on the right. */
+  width: min(980px, 100%);
+}
+
+.desk .desk-tricks b {
+  font-size: 15px;
+  letter-spacing: 0.02em;
 }
 
 .desk-note {
@@ -530,7 +536,7 @@
   text-wrap: balance;
 }
 
-.desk :is(button, a, .desk-files):focus-visible {
+.desk-window :is(button, .desk-files):focus-visible {
   outline: 2px solid var(--color-signal);
   outline-offset: -2px;
 }
