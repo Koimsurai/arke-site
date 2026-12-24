@@ -1,5 +1,5 @@
 import { arrivalOf } from '@/home/arrival';
-import { find, listenUntil } from '@/home/dom';
+import { find, listenUntil, newest } from '@/home/dom';
 import { formatCount, formatSeconds, formatSize } from '@/home/format';
 import { gapBelow, type Rect } from '@/home/geometry';
 import { folderIcon, kindIcon } from '@/home/icons';
@@ -140,21 +140,21 @@ export class Pour {
     });
 
     const seen = new IntersectionObserver(
-      ([entry]) => {
+      newest((entry) => {
         // On a low screen the section never shows as a whole, so filling the view counts as well.
         const filled = entry.intersectionRect.height / (entry.rootBounds?.height ?? window.innerHeight);
         this.visible = Math.max(entry.intersectionRatio, filled);
         // The first time it starts by itself, as if someone had pressed the keys.
         if (this.visible >= 0.6 && !this.autoStart) this.autoStart = window.setTimeout(() => this.start(), 150);
-      },
+      }),
       { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
     // The picture begins under the window of the first screen. One that only touches the view counts as intersecting too.
     const drawn = new IntersectionObserver(
-      ([entry]) => {
+      newest((entry) => {
         this.inView = entry.intersectionRatio > 0;
         this.schedule();
-      },
+      }),
       { threshold: [0, 0.0001] },
     );
     seen.observe(section);

@@ -1,4 +1,4 @@
-import { find, listenUntil } from '@/home/dom';
+import { find, listenUntil, newest } from '@/home/dom';
 import { canMerge, change, filesOf, lookedAt, START, tabOf, type Desk, type DeskAction, type FolderId } from './desk';
 
 /** What is under the pointer while dragging: a tab, or files of one folder. */
@@ -52,13 +52,13 @@ export class Hands {
     listen<KeyboardEvent>(window, 'keydown', (e) => this.key(e), { capture: true });
 
     const seen = new IntersectionObserver(
-      ([entry]) => {
+      newest((entry) => {
         const filled = entry.intersectionRect.height / (entry.rootBounds?.height ?? window.innerHeight);
         this.inView = Math.max(entry.intersectionRatio, filled) >= 0.6;
         if (!this.inView || this.greeted) return;
         this.greeted = true;
         if (!this.reduced) void this.play(['split', 'move', 'look'], 700);
-      },
+      }),
       { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
     seen.observe(section);

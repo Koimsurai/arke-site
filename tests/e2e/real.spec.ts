@@ -49,7 +49,7 @@ test('pages are isolated, which the threads of the real Arke need', async ({ pag
 test('nobody downloads it whose computer would not run it well', async ({ page }) => {
   const asked: string[] = [];
   page.on('request', (request) => asked.push(new URL(request.url()).pathname));
-  await pretendGraphicsCard(page);
+  await pretendGraphicsCard(page, { draw: false });
   await computer(page, { hardwareConcurrency: 4 });
   await page.goto('/en');
   await moveMouse(page);
@@ -58,7 +58,7 @@ test('nobody downloads it whose computer would not run it well', async ({ page }
 });
 
 test('if it does not start, the window stays as it is', async ({ page }) => {
-  await pretendGraphicsCard(page);
+  await pretendGraphicsCard(page, { draw: false });
   await computer(page);
   const failed = page.waitForEvent('console', (message) => message.text().startsWith('Arke:'));
   await page.goto('/en');

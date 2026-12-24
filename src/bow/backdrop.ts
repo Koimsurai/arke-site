@@ -1,4 +1,4 @@
-import { find, listenUntil } from '@/home/dom';
+import { find, listenUntil, newest } from '@/home/dom';
 import type { Rect } from '@/home/geometry';
 import { Pacer } from '@/home/pacer';
 import { seconds } from '@/home/sky';
@@ -50,10 +50,10 @@ export class Backdrop {
     });
     listenUntil(signal)(window, 'resize', () => this.layout());
     const drawn = new IntersectionObserver(
-      ([entry]) => {
+      newest((entry) => {
         this.visible = entry.intersectionRatio > 0;
         this.redraw();
-      },
+      }),
       { threshold: [0, 0.0001] },
     );
     drawn.observe(this.canvas);

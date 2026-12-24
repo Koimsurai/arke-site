@@ -4,7 +4,7 @@ import { Art, Crumbs, Sidebar, TitleBar, Tools } from '@/arke/Chrome';
 import { Backdrop } from '@/bow/backdrop';
 import { Icon } from '@/components/Icon';
 import { Tries } from '@/components/Tries';
-import { find } from '@/home/dom';
+import { find, newest } from '@/home/dom';
 import { counted, formatSize } from '@/home/format';
 import { folderIcon, kindIcon } from '@/home/icons';
 import { useLocale } from '@/i18n/locale-context';
@@ -65,9 +65,10 @@ export function Desk() {
   }, []);
 
   useEffect(() => {
-    const arrives = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), {
-      rootMargin: '100%',
-    });
+    const arrives = new IntersectionObserver(
+      newest((entry) => entry.isIntersecting && setNear(true)),
+      { rootMargin: '100%' },
+    );
     if (sectionRef.current) arrives.observe(sectionRef.current);
     return () => arrives.disconnect();
   }, []);

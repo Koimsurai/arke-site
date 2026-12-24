@@ -4,7 +4,7 @@ import { textsIn } from '@/i18n/texts';
 import { stageNow } from '@/stage/current';
 import { Actions } from './actions';
 import { Disk } from './disk';
-import { find, listenUntil, type Listen } from './dom';
+import { find, listenUntil, newest, type Listen } from './dom';
 import { Explorer } from './explorer';
 import { BOW_INNER, BOW_WIDTH, measure, type Geometry, type Rect } from './geometry';
 import { FILE_COUNT, Library } from './library';
@@ -170,13 +170,13 @@ class HeroScene {
     // Nothing is drawn while the first screen is scrolled out of sight.
     // Sections that only touch count as intersecting too, hence the second threshold: it reports that last pixel.
     const visible = new IntersectionObserver(
-      ([entry]) => {
+      newest((entry) => {
         cancelAnimationFrame(this.frame);
         this.onScreen = entry.intersectionRatio > 0;
         if (this.onScreen) this.frame = requestAnimationFrame(this.draw);
         // Further down the page the keys scroll again.
         else if (this.real?.hasFocus) this.real.blur();
-      },
+      }),
       { threshold: [0, 0.0001] },
     );
     visible.observe(hero);
