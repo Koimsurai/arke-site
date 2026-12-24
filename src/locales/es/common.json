@@ -1,0 +1,196 @@
+{
+  "meta": {
+    "title": "Arke — Un explorador de archivos para Windows que nunca se congela",
+    "description": "Un explorador de archivos para Windows, escrito en Rust. Gratis y de código abierto. Copia 20\u00a0000 archivos pequeños en 7 segundos y abre una carpeta de 100\u00a0000 sin congelarse."
+  },
+  "nav": {
+    "docs": "Ayuda",
+    "changelog": "Cambios",
+    "download": "Descargar",
+    "star": "Dar una estrella en GitHub",
+    "home": "Página principal de Arke",
+    "languages": "Idioma"
+  },
+  "changelog": {
+    "title": "Registro de cambios — Arke",
+    "description": "Las novedades y correcciones de cada versión de Arke, con búsqueda.",
+    "facts": "{{releases}} versiones, {{changes}} cambios",
+    "untranslated": "El texto de los cambios está solo en inglés.",
+    "hint": "Cada línea del arcoíris es un cambio",
+    "search": "Buscar en los cambios",
+    "placeholder": "Por ejemplo, thumbnails o #515",
+    "found": "{{total}} cambios",
+    "found_one": "1 cambio",
+    "nothing": "Ningún cambio coincide",
+    "versions": "Todas las versiones",
+    "files": "Ver en GitHub",
+    "more": "Mostrar {{total}} correcciones más",
+    "kinds": { "highlights": "Lo más destacado", "features": "Funciones nuevas", "fixes": "Correcciones" }
+  },
+  "hero": {
+    "title": "Arke",
+    "tagline": "Un explorador de archivos para Windows que nunca se congela",
+    "download": "Descargar Arke",
+    "hint": "¿Y si elimina Arke.txt?",
+    "undo": "Deshacer"
+  },
+  "speed": {
+    "arke": "Arke",
+    "explorer": "Explorador de archivos",
+    "seconds": "s",
+    "took": "{{time}} s",
+    "task": "Tarea",
+    "tasks": {
+      "copy": "Copiar {{total}} archivos",
+      "move": "Mover {{total}} archivos",
+      "extract": "Extraer {{total}} archivos",
+      "erase": "Eliminar definitivamente una carpeta de {{total}} archivos",
+      "recycleFolder": "Enviar a la Papelera una carpeta de {{total}} archivos",
+      "recycleFiles": "Enviar a la Papelera {{total}} archivos, uno por uno"
+    },
+    "parent": "Proyectos",
+    "source": "Código",
+    "target": "Nueva carpeta",
+    "paste": "Pegar",
+    "delete": "Eliminar",
+    "erase": "Eliminar",
+    "again": "Otra vez",
+    "keys": { "paste": "Ctrl+V", "delete": "Delete", "erase": "Shift+Delete" },
+    "percent": "{{done}}% completado",
+    "more": "Más detalles",
+    "close": "Cerrar",
+    "doing": {
+      "copy": "Copiando {{total}} elementos de {{from}} a {{to}}",
+      "move": "Moviendo {{total}} elementos de {{from}} a {{to}}",
+      "extract": "Copiando {{total}} elementos de {{from}}.zip a {{to}}",
+      "erase": "Eliminando {{total}} elementos de {{from}}",
+      "recycleFolder": "Reciclando {{total}} elementos de {{from}}",
+      "recycleFiles": "Reciclando {{total}} elementos de {{from}}"
+    },
+    "note": "Medido en un mismo PC con Windows 11, con Arke 0.14 y Microsoft Defender como único antivirus.",
+    "how": "Cómo lo medí"
+  },
+  "search": {
+    "title": "Buscar en todo el equipo",
+    "scope": "Este equipo",
+    "clear": "Borrar la búsqueda",
+    "location": "Ubicación",
+    "prompt": "Escriba un nombre para buscar en este equipo",
+    "ready": "Este equipo: {{total}} elementos · en vivo",
+    "matched": "{{total}} coincidencias",
+    "matched_one": "1 coincidencia",
+    "greeting": "Salitre",
+    "examples": {
+      "name": { "query": "reunión 2025", "meaning": "Las dos palabras en el nombre" },
+      "ending": { "query": "salitre*.pdf", "meaning": "Los PDF que empiezan por salitre" },
+      "recent": { "query": "type:image dm:7d", "meaning": "Imágenes de los últimos 7 días" },
+      "big": { "query": "size:>100mb", "meaning": "Archivos de más de 100 MB" }
+    },
+    "note": "Estos archivos son inventados, así que busque lo que quiera. En Arke, active antes esta función en Configuración.",
+    "syntax": "Toda la sintaxis de búsqueda"
+  },
+  "desk": {
+    "title": "Ordenar archivos con dos carpetas lado a lado",
+    "folders": { "photos": "Fotos", "picks": "Selección", "wallpaper": "Fondos" },
+    "photos": {
+      "lake": "Lago en otoño",
+      "meadow": "Pradera",
+      "mountains": "Montañas nevadas",
+      "dunes": "Dunas",
+      "sea": "Mar abierto",
+      "night": "Arcoíris lunar"
+    },
+    "split": "Dividir en dos paneles",
+    "unsplit": "Volver a un panel",
+    "dropHere": "Suelte para abrir “{{name}}” en paralelo",
+    "moveTo": "Mover a {{name}}",
+    "copyTo": "Copiar a {{name}}",
+    "noTarget": "Arrastre sobre una carpeta",
+    "empty": "Arrastre archivos aquí",
+    "look": "Vista rápida",
+    "step": "Anterior / siguiente",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "tricks": {
+      "split": { "how": "Arrastre una pestaña a la mitad derecha", "what": "Vista dividida" },
+      "move": { "how": "Arrastre una foto al otro lado", "what": "Mover archivos" },
+      "look": { "how": "Seleccione una y pulse Espacio", "what": "Vista rápida" }
+    },
+    "note": "Los paisajes los dibujó un programa. No son fotos reales."
+  },
+  "download": {
+    "free": "Gratis y de código abierto",
+    "needs": "Instalador x64 para Windows 11 y Windows 10 (1809 o posterior)",
+    "others": "Otras descargas",
+    "linux": "Versión preliminar para Linux",
+    "files": {
+      "portable": { "name": "Portable", "for": "Un único exe" },
+      "setupArm": { "name": "Instalador ARM64", "for": "Portátiles con Snapdragon" },
+      "portableArm": { "name": "Portable ARM64", "for": "Un único exe" }
+    },
+    "copied": "Copiado",
+    "signature": "Arke todavía no tiene firma de código, así que Windows puede mostrar un aviso de SmartScreen la primera vez que lo abra.",
+    "official": "Solo publico Arke en GitHub y en Scoop, con una réplica en SourceForge. Los demás sitios de descarga no son míos, y",
+    "why": "algunos ya han distribuido troyanos"
+  },
+  "site": {
+    "folder": "Inicio",
+    "nav": "Menú",
+    "rainbow": "Arcoíris",
+    "night": "Noche"
+  },
+  "window": {
+    "label": "Probar Arke",
+    "back": "Atrás",
+    "forward": "Adelante",
+    "up": "Subir un nivel",
+    "search": "Buscar",
+    "searchIn": "Buscar en {{folder}}",
+    "favorites": "Favoritos",
+    "workspace": "Trabajo",
+    "rename": "Cambiar nombre",
+    "renameTip": "Cambiar nombre (F2)",
+    "delete": "Eliminar",
+    "deleteTip": "Eliminar (Delete)",
+    "previewPane": "Panel de vista previa",
+    "newName": "Nombre nuevo",
+    "columns": { "name": "Nombre", "time": "Fecha de modificación", "kind": "Tipo", "size": "Tamaño" },
+    "items": "{{total}} elementos",
+    "items_one": "1 elemento",
+    "selected": "{{total}} seleccionados",
+    "selected_one": "1 seleccionado",
+    "selectedItems": "{{total}} elementos seleccionados",
+    "selectedItems_one": "1 elemento seleccionado",
+    "folderSize": "{{total}} elementos",
+    "noMatch": "No hay elementos coincidentes",
+    "empty": "Esta carpeta está vacía",
+    "info": "Información",
+    "contents": "Contenido",
+    "folderKind": "Carpeta"
+  },
+  "menu": {
+    "cut": "Cortar",
+    "copy": "Copiar",
+    "rename": "Cambiar nombre",
+    "delete": "Eliminar",
+    "open": "Abrir",
+    "selectAll": "Seleccionar todo",
+    "undo": "Deshacer"
+  },
+  "kinds": {
+    "pdf": "Documento PDF",
+    "archive": "Archivo comprimido",
+    "code": "Código",
+    "sheet": "Hoja de cálculo",
+    "audio": "Audio",
+    "doc": "Documento de Word",
+    "photo": "Imagen",
+    "text": "Documento de texto",
+    "installer": "Aplicación",
+    "app": "Aplicación",
+    "link": "Enlace web",
+    "vector": "Imagen vectorial",
+    "config": "Tema",
+    "folder": "Carpeta de archivos"
+  }
+}

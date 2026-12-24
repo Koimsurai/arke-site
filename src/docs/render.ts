@@ -27,6 +27,12 @@ const CALLOUT = /^\[!(NOTE|WARNING)\]\s*/;
 
 const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
+/** French has spaces before some signs, and no line may break there. The files have ordinary ones, which can be seen. */
+const typeset = (text: string, locale: Locale) =>
+  locale === 'fr'
+    ? text.replace(/ (?=[;!?])/g, '\u202f').replace(/ (?=[:»%])|(?<=«) |(?<=\d) (?=\d{3}|[KMG]o\b)/g, '\u00a0')
+    : text;
+
 /** What the HTML has that is not in the page itself. */
 export interface Around {
   /** Our own links get it, so the files can say `/docs/search`. */
@@ -38,6 +44,10 @@ export interface Around {
 const writerFor = ({ locale, copy }: Around) =>
   new Marked({
     renderer: {
+      text(token) {
+        token.text = typeset(token.text, locale);
+        return false;
+      },
       link({ href, tokens }) {
         if (!href.startsWith('/')) return false;
         return `<a href="/${locale}${encodeURI(href)}">${this.parser.parseInline(tokens)}</a>`;
@@ -80,9 +90,9 @@ const plain = (html: string) =>
 
 const isSection = (token: Token) => token.type === 'heading' && token.depth === 2;
 
-const sectionOf = (token: Token): Section => {
+const sectionOf = (token: Token, locale = DEFAULT_LOCALE): Section => {
   const text = 'text' in token ? String(token.text) : '';
-  return { id: idOf(text), title: text.replaceAll('`', '') };
+  return { id: idOf(text), title: typeset(text.replaceAll('`', ''), locale) };
 };
 
 function read(markdown: string) {
@@ -102,7 +112,7 @@ export function renderPage(markdown: string, around: Around): Page {
     intro,
     body: marked.parser(rest.slice(cut)),
     summary: plain(intro),
-    sections: rest.filter(isSection).map(sectionOf),
+    sections: rest.filter(isSection).map((token) => sectionOf(token, around.locale)),
   };
 }
 

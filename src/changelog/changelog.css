@@ -47,6 +47,13 @@
   margin-top: 14px;
 }
 
+.changelog-facts small {
+  display: block;
+  margin-top: 4px;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
 .changelog-search {
   display: flex;
   align-items: center;

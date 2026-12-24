@@ -73,4 +73,10 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org), the 
 
 ## License
 
-[AGPL-3.0](LICENSE), like Arke.
+- **Code**: [AGPL-3.0](LICENSE), like Arke.
+- **The Arke name and logo**: not licensed. Give a website made from this code its own.
+- **Texts and pictures** (the JSON files and `docs` in `src/locales`, and `src/assets/photos`): all rights reserved.
+
+[NOTICE](NOTICE) has the details, [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) is about other people's work.
+
+Copyright © 2026 Koimsurai

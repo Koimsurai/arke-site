@@ -44,5 +44,7 @@ const FOLDER = kindIndex('folder');
 export const labelOf = (file: { name: string; kind: number }): string =>
   file.kind === FOLDER ? file.name : file.name.replace(/\.[^.]*$/, '');
 
+const DAYTIME = /[日晨晝昼朝]|白天|낮|아침|day|dawn|morning|tag|morgen|jour|matin|d[ií]a|ma(?:ñana|nhã)|день|утро/i;
+
 /** Naming the night after daytime makes the sun come up. */
-export const isDaytime = (label: string): boolean => /[日晨晝昼]|白天|day|dawn|morning/i.test(label);
+export const isDaytime = (label: string): boolean => DAYTIME.test(label);

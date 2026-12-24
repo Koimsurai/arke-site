@@ -18,26 +18,9 @@
 }
 
 .docs .site-header {
-  position: sticky;
-  top: 0;
   grid-column: 1 / -1;
   height: var(--bar);
   padding: 0;
-}
-
-/* The texts go away under it, over the whole window. At the top there are none, and the bow may be on its way out. */
-.docs .site-header::before {
-  position: absolute;
-  inset: 0 calc(50% - 50vw);
-  z-index: -1;
-  border-bottom: 1px solid var(--hair);
-  background: var(--color-night);
-  opacity: 0;
-  content: "";
-}
-
-.docs[data-scrolled] .site-header::before {
-  opacity: 1;
 }
 
 /* ---- All pages ---- */
@@ -262,7 +245,7 @@
   }
 }
 
-/* On a phone the list comes down from a bar that stays, while the header goes away. */
+/* On a phone the list comes down from a bar that stays, and makes room for the header when that comes back. */
 @media (max-width: 899.98px) {
   .docs {
     --bar: 48px;
@@ -272,15 +255,19 @@
   }
 
   .docs .site-header {
-    position: relative;
     height: 60px;
   }
 
   .docs-side {
-    top: 0;
+    top: 60px;
     margin: 0 -20px;
     border-bottom: 1px solid var(--hair);
     background: var(--color-night);
+    transition: top 0.28s cubic-bezier(0.3, 0, 0.1, 1);
+  }
+
+  .site-header[data-away] + .docs-side {
+    top: 0;
   }
 
   .docs-bar {
@@ -361,6 +348,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .docs-side,
   .docs-menu,
   .docs-bar svg,
   .docs-toc > div::before {

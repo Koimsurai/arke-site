@@ -19,7 +19,15 @@ test('the last screen has every download', async ({ page, context }) => {
       `${latest}/${file}`,
     );
   }
-  await screen.getByRole('button', { name: '複製' }).click();
-  await expect(screen.getByRole('button', { name: '已複製' })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('scoop install arke/arke');
+  for (const [name, command] of [
+    ['Scoop', 'scoop install arke/arke'],
+    ['Linux 預覽版', `${latest}/install.sh | sh`],
+  ]) {
+    const row = screen.locator('.get-commands > div', { hasText: name });
+    await row.getByRole('button', { name: '複製' }).click();
+    await expect(row.getByRole('button', { name: '已複製' })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(command);
+  }
+  await screen.getByRole('link', { name: 'Linux 預覽版' }).click();
+  await expect(page).toHaveURL(/\/docs\/linux$/);
 });

@@ -1,17 +1,32 @@
 import { Link } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/i18n/locale-context';
-import { DOWNLOADS, LINKS } from '@/lib/release';
+import { DOWNLOADS } from '@/lib/release';
 import { LanguageMenu } from './LanguageMenu';
 import { Mark } from './Mark';
+import { shy } from './shy';
+import { StarLink } from './StarLink';
 import './site-header.css';
 
-/** The top of every page but the first, whose links lie in the sky. */
-export function SiteHeader() {
+/**
+ * The top of every page. It goes away while one scrolls down and comes back on the way up. On the first page the links
+ * lie in the sky, so there it only comes further down.
+ */
+export function SiteHeader({ home = false }: { home?: boolean }) {
   const { t } = useTranslation();
   const locale = useLocale();
+  const headerRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!headerRef.current) return;
+    const life = new AbortController();
+    shy(headerRef.current, { hiddenAtTop: home, signal: life.signal });
+    return () => life.abort();
+  }, [home]);
+
   return (
-    <header className="site-header">
+    <header className={`site-header${home ? ' of-home' : ''}`} ref={headerRef} data-away={home || undefined}>
       <Link to="/$locale" params={{ locale }} aria-label={t('nav.home')}>
         <Mark />
       </Link>
@@ -24,10 +39,8 @@ export function SiteHeader() {
           {t('nav.changelog')}
           <i className="here" />
         </Link>
-        <a className="optional" href={LINKS.repository}>
-          GitHub
-        </a>
         <a href={DOWNLOADS.setup}>{t('nav.download')}</a>
+        <StarLink />
         <LanguageMenu />
       </nav>
     </header>

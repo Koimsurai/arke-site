@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import logo from '@/assets/arke/logo.svg?url';
 import { Icon } from '@/components/Icon';
-import { counted, formatCount } from '@/home/format';
+import { counted, formatCount, formatSeconds } from '@/home/format';
 import { eyePath } from '@/home/geometry';
 import { folderIcon } from '@/home/icons';
+import { useLocale } from '@/i18n/locale-context';
 import { LINKS } from '@/lib/release';
 import { Pour, type Phase } from './pour';
 import { RACERS, TASKS, type Task } from './tasks';
@@ -46,6 +47,7 @@ function Percent() {
 /** The second screen: the same files go into Arke and into File Explorer, side by side and in real time. */
 export function Speed() {
   const { t } = useTranslation();
+  const locale = useLocale();
   const [chosen, setChosen] = useState<Task>(TASKS[0]);
   const [phase, setPhase] = useState<Phase>('ready');
   const sectionRef = useRef<HTMLElement>(null);
@@ -55,8 +57,8 @@ export function Speed() {
   useEffect(() => {
     if (!sectionRef.current) return;
     const life = new AbortController();
-    const texts = { items: (total: number) => t('window.items', counted(total)), folder: t('speed.source') };
-    const pour = new Pour(sectionRef.current, texts, setPhase, life.signal);
+    const texts = { items: (total: number) => t('window.items', counted(total, locale)), folder: t('speed.source') };
+    const pour = new Pour(sectionRef.current, locale, texts, setPhase, life.signal);
     pourRef.current = pour;
     window.addEventListener(
       'keydown',
@@ -70,9 +72,9 @@ export function Speed() {
       { capture: true, signal: life.signal },
     );
     return () => life.abort();
-  }, [t]);
+  }, [t, locale]);
 
-  const nameOf = (task: Task) => t(`speed.tasks.${task.id}`, { total: formatCount(task.files) });
+  const nameOf = (task: Task) => t(`speed.tasks.${task.id}`, { total: formatCount(task.files, locale) });
   const choose = (task: Task) => {
     setChosen(task);
     keysRef.current = KEYS[task.id];
@@ -81,7 +83,7 @@ export function Speed() {
   const keys = KEYS[chosen.id];
   const from = t(chosen.asFolder ? 'speed.parent' : 'speed.source');
   const folder = chosen.removes ? from : t('speed.target');
-  const total = formatCount(chosen.files);
+  const total = formatCount(chosen.files, locale);
 
   return (
     <section className="speed" ref={sectionRef}>
@@ -181,7 +183,7 @@ export function Speed() {
           >
             <span>{nameOf(task)}</span>
             {RACERS.map((racer) => (
-              <span key={racer}>{t('speed.took', { time: task[racer].toFixed(1) })}</span>
+              <span key={racer}>{t('speed.took', { time: formatSeconds(task[racer], locale) })}</span>
             ))}
           </button>
         ))}

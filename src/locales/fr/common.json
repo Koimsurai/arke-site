@@ -1,0 +1,196 @@
+{
+  "meta": {
+    "title": "Arke — Un explorateur de fichiers pour Windows qui ne se fige jamais",
+    "description": "Un explorateur de fichiers pour Windows, écrit en Rust. Gratuit et open source. Il copie 20\u202f000 petits fichiers en 7 secondes et ouvre un dossier de 100\u202f000 fichiers sans se figer."
+  },
+  "nav": {
+    "docs": "Aide",
+    "changelog": "Nouveautés",
+    "download": "Télécharger",
+    "star": "Mettre une étoile sur GitHub",
+    "home": "Page d'accueil d'Arke",
+    "languages": "Langue"
+  },
+  "changelog": {
+    "title": "Nouveautés — Arke",
+    "description": "Les nouveautés et les corrections de chaque version d'Arke, avec une recherche.",
+    "facts": "{{releases}} versions, {{changes}} changements",
+    "untranslated": "Le texte des changements n'existe qu'en anglais.",
+    "hint": "Chaque trait de l'arc-en-ciel est un changement",
+    "search": "Rechercher dans les nouveautés",
+    "placeholder": "Essayez thumbnails ou #515",
+    "found": "{{total}} changements",
+    "found_one": "{{total}} changement",
+    "nothing": "Aucun changement correspondant",
+    "versions": "Toutes les versions",
+    "files": "Version sur GitHub",
+    "more": "Afficher {{total}} corrections de plus",
+    "kinds": { "highlights": "L'essentiel", "features": "Fonctionnalités", "fixes": "Corrections" }
+  },
+  "hero": {
+    "title": "Arke",
+    "tagline": "Un explorateur de fichiers pour Windows qui ne se fige jamais",
+    "download": "Télécharger Arke",
+    "hint": "Essayez de supprimer Arke.txt",
+    "undo": "Annuler"
+  },
+  "speed": {
+    "arke": "Arke",
+    "explorer": "Explorateur de fichiers",
+    "seconds": "s",
+    "took": "{{time}}\u00a0s",
+    "task": "Tâche",
+    "tasks": {
+      "copy": "Copier {{total}} fichiers",
+      "move": "Déplacer {{total}} fichiers",
+      "extract": "Extraire {{total}} fichiers",
+      "erase": "Supprimer définitivement un dossier de {{total}} fichiers",
+      "recycleFolder": "Mettre à la Corbeille un dossier de {{total}} fichiers",
+      "recycleFiles": "Mettre à la Corbeille {{total}} fichiers un par un"
+    },
+    "parent": "Projets",
+    "source": "Source",
+    "target": "Nouveau dossier",
+    "paste": "Coller",
+    "delete": "Supprimer",
+    "erase": "Supprimer",
+    "again": "Recommencer",
+    "keys": { "paste": "Ctrl+V", "delete": "Delete", "erase": "Shift+Delete" },
+    "percent": "{{done}}\u00a0% effectué",
+    "more": "Plus de détails",
+    "close": "Fermer",
+    "doing": {
+      "copy": "Copie de {{total}} éléments de {{from}} vers {{to}}",
+      "move": "Déplacement de {{total}} éléments de {{from}} vers {{to}}",
+      "extract": "Copie de {{total}} éléments de {{from}}.zip vers {{to}}",
+      "erase": "Suppression de {{total}} éléments de {{from}}",
+      "recycleFolder": "Recyclage de {{total}} éléments de {{from}}",
+      "recycleFiles": "Recyclage de {{total}} éléments de {{from}}"
+    },
+    "note": "Mesuré sur le même PC sous Windows 11, avec Arke 0.14 et Microsoft Defender comme seul antivirus.",
+    "how": "Comment j'ai testé"
+  },
+  "search": {
+    "title": "Rechercher dans tout le PC",
+    "scope": "Ce PC",
+    "clear": "Effacer la recherche",
+    "location": "Emplacement",
+    "prompt": "Saisissez un nom pour rechercher dans ce PC",
+    "ready": "Ce PC\u00a0: {{total}} éléments · en direct",
+    "matched": "{{total}} résultats",
+    "matched_one": "{{total}} résultat",
+    "greeting": "Mirabelle",
+    "examples": {
+      "name": { "query": "réunion 2025", "meaning": "Les deux mots dans le nom" },
+      "ending": { "query": "mirabelle*.pdf", "meaning": "PDF commençant par mirabelle" },
+      "recent": { "query": "type:image dm:7d", "meaning": "Les images des 7 derniers jours" },
+      "big": { "query": "size:>100mb", "meaning": "Les fichiers de plus de 100\u00a0Mo" }
+    },
+    "note": "Ces fichiers sont inventés, cherchez donc ce que vous voulez. Dans Arke, il faut d'abord activer cette recherche dans les paramètres.",
+    "syntax": "Toute la syntaxe de recherche"
+  },
+  "desk": {
+    "title": "Trier ses fichiers avec deux dossiers côte à côte",
+    "folders": { "photos": "Photos", "picks": "Sélection", "wallpaper": "Fonds d'écran" },
+    "photos": {
+      "lake": "Lac en automne",
+      "meadow": "Prairie",
+      "mountains": "Montagnes enneigées",
+      "dunes": "Dunes",
+      "sea": "Pleine mer",
+      "night": "Arc-en-ciel lunaire"
+    },
+    "split": "Diviser en deux volets",
+    "unsplit": "Revenir à un seul volet",
+    "dropHere": "Déposer pour ouvrir «\u00a0{{name}}\u00a0» côte à côte",
+    "moveTo": "Déplacer vers {{name}}",
+    "copyTo": "Copier vers {{name}}",
+    "noTarget": "Faites glisser sur un dossier",
+    "empty": "Faites glisser des fichiers ici",
+    "look": "Aperçu rapide",
+    "step": "Précédent / suivant",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "tricks": {
+      "split": { "how": "Glissez un onglet sur la moitié droite", "what": "Affichage divisé" },
+      "move": { "how": "Glissez une photo de l'autre côté", "what": "Déplacer des fichiers" },
+      "look": { "how": "Une photo, puis Espace", "what": "Aperçu rapide" }
+    },
+    "note": "Les paysages ont été dessinés par un programme. Ce ne sont pas de vraies photos."
+  },
+  "download": {
+    "free": "Gratuit et open source",
+    "needs": "Installateur x64 pour Windows 11 et Windows 10 (version 1809 ou ultérieure)",
+    "others": "Autres téléchargements",
+    "linux": "Préversion pour Linux",
+    "files": {
+      "portable": { "name": "Portable", "for": "Un seul exe" },
+      "setupArm": { "name": "Installateur ARM64", "for": "PC portables Snapdragon" },
+      "portableArm": { "name": "Portable ARM64", "for": "Un seul exe" }
+    },
+    "copied": "Copié",
+    "signature": "Arke n'a pas encore de signature de code. Windows peut donc afficher un avertissement SmartScreen la première fois que vous l'ouvrez.",
+    "official": "Je ne publie Arke que sur GitHub et Scoop, avec un miroir sur SourceForge. Aucun autre site de téléchargement n'est à moi, et",
+    "why": "certains ont déjà diffusé des chevaux de Troie"
+  },
+  "site": {
+    "folder": "Accueil",
+    "nav": "Menu",
+    "rainbow": "Arc-en-ciel",
+    "night": "Nuit"
+  },
+  "window": {
+    "label": "Essayer Arke",
+    "back": "Précédent",
+    "forward": "Suivant",
+    "up": "Monter d'un niveau",
+    "search": "Rechercher",
+    "searchIn": "Rechercher dans {{folder}}",
+    "favorites": "Favoris",
+    "workspace": "Travail",
+    "rename": "Renommer",
+    "renameTip": "Renommer (F2)",
+    "delete": "Supprimer",
+    "deleteTip": "Supprimer (Delete)",
+    "previewPane": "Volet d'aperçu",
+    "newName": "Nouveau nom",
+    "columns": { "name": "Nom", "time": "Modifié le", "kind": "Type", "size": "Taille" },
+    "items": "{{total}} éléments",
+    "items_one": "{{total}} élément",
+    "selected": "{{total}} sélectionnés",
+    "selected_one": "{{total}} sélectionné",
+    "selectedItems": "{{total}} éléments sélectionnés",
+    "selectedItems_one": "{{total}} élément sélectionné",
+    "folderSize": "{{total}} éléments",
+    "noMatch": "Aucun élément correspondant",
+    "empty": "Ce dossier est vide",
+    "info": "Infos",
+    "contents": "Contenu",
+    "folderKind": "Dossier"
+  },
+  "menu": {
+    "cut": "Couper",
+    "copy": "Copier",
+    "rename": "Renommer",
+    "delete": "Supprimer",
+    "open": "Ouvrir",
+    "selectAll": "Tout sélectionner",
+    "undo": "Annuler"
+  },
+  "kinds": {
+    "pdf": "Document PDF",
+    "archive": "Archive",
+    "code": "Code",
+    "sheet": "Feuille de calcul",
+    "audio": "Audio",
+    "doc": "Document Word",
+    "photo": "Image",
+    "text": "Document texte",
+    "installer": "Application",
+    "app": "Application",
+    "link": "Lien web",
+    "vector": "Image vectorielle",
+    "config": "Thème",
+    "folder": "Dossier"
+  }
+}

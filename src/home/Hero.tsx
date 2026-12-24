@@ -5,6 +5,7 @@ import logo from '@/assets/arke/logo.svg?url';
 import { Icon } from '@/components/Icon';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { Mark } from '@/components/Mark';
+import { StarLink } from '@/components/StarLink';
 import { useLocale } from '@/i18n/locale-context';
 import { LINKS, RELEASE } from '@/lib/release';
 import { stageNow } from '@/stage/current';
@@ -48,7 +49,7 @@ export function Hero() {
         <Link className="optional" to="/$locale/changelog" params={{ locale }}>
           {t('nav.changelog')}
         </Link>
-        <a href={LINKS.repository}>GitHub</a>
+        <StarLink />
         <LanguageMenu />
       </nav>
 

@@ -26,12 +26,14 @@
     "default": "設成預設的檔案總管",
     "update": "更新和移除",
     "linux": "Linux 預覽版",
+    "features": "功能一覽",
     "keyboard": "快速鍵",
     "search": "搜尋語法",
     "computer": "搜尋整台電腦",
     "faq": "常見問題",
     "system": "會改動電腦的哪些地方",
-    "limits": "Arke 不做的事"
+    "limits": "Arke 不做的事",
+    "project": "名字、支持和致謝"
   },
   "keyboard": {
     "label": "鍵盤",
@@ -41,6 +43,7 @@
     "all": "全部快速鍵",
     "or": "或",
     "to": "到",
+    "space": "Space",
     "groups": {
       "files": "檔案",
       "select": "選取",

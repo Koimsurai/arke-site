@@ -257,7 +257,7 @@ export class Finder {
     const to = Math.min(this.results.length, Math.ceil((scrollTop + height) / ROW));
     this.rows.innerHTML = Array.from(this.results.subarray(from, to), (file, i) => {
       const at = from + i;
-      return `<div class="found${at === this.selected ? ' selected' : ''}" data-at="${at}" style="top:${at * ROW}px${arrivalOf(i, age)}"><span class="name">${kindIcon(KINDS[computer.kinds[file]])}<span>${markWords(computer.names[file], this.words)}</span></span><span class="where">${escapeHtml(computer.folders[file])}</span><span>${formatTime(computer.times[file], this.locale)}</span><span>${formatSize(computer.sizes[file])}</span></div>`;
+      return `<div class="found${at === this.selected ? ' selected' : ''}" data-at="${at}" style="top:${at * ROW}px${arrivalOf(i, age)}"><span class="name">${kindIcon(KINDS[computer.kinds[file]])}<span>${markWords(computer.names[file], this.words)}</span></span><span class="where">${escapeHtml(computer.folders[file])}</span><span>${formatTime(computer.times[file], this.locale)}</span><span>${formatSize(computer.sizes[file], this.locale)}</span></div>`;
     }).join('');
     this.schedule();
   }

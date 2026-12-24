@@ -1,0 +1,37 @@
+arke-site, the website of Arke
+Copyright (C) 2026 Koimsurai
+
+This repository has three kinds of material. Each has its own terms.
+
+1. Code
+
+Everything that is not listed under 2 or 3 is free software: you can redistribute it and/or modify
+it under the terms of the GNU Affero General Public License, version 3 only, as published by the Free
+Software Foundation. See LICENSE for the full text.
+
+That includes what comes from Arke itself, which is under the same license:
+
+- the icons in src/assets/arke
+- the changelogs, src/locales/*/changelog.md
+
+2. The Arke name and logo
+
+The license covers the code, not the name "Arke" or the Arke logo (src/assets/arke/logo.svg). As an
+additional term under section 7(e) of the license, no rights are granted to use them as the name or
+logo of a modified version, or of another website. True statements such as "based on Arke" are always
+allowed. TRADEMARK.md in the Arke repository says more.
+
+3. Texts and pictures
+
+These are not under the AGPL. All rights reserved:
+
+- the texts of the website: src/locales/*/*.json and src/locales/*/docs
+- the pictures in src/assets/photos
+
+The programs that draw the pictures (scripts/photos) are code, and so are the short texts inside
+other files.
+
+If you publish a website made from this code, write your own texts, use your own pictures, and give it
+its own name and logo.
+
+Third-party material keeps its own license. See THIRD_PARTY_NOTICES.md.

@@ -1,4 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router';
+import { SiteHeader } from '@/components/SiteHeader';
 import { Desk } from '@/desk/Desk';
 import { Download } from '@/download/Download';
 import { Hero } from '@/home/Hero';
@@ -19,6 +20,7 @@ export const Route = createFileRoute('/$locale/')({
 function Home() {
   return (
     <main>
+      <SiteHeader home />
       <Hero />
       <Speed />
       <Search />

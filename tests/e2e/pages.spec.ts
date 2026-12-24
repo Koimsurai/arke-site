@@ -2,6 +2,15 @@ import { expect, test, type Page } from '@playwright/test';
 
 const fits = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
 
+test('the licenses of the packages and fonts come with the site', async ({ request }) => {
+  const response = await request.get('/licenses.txt', { maxRedirects: 0 });
+  expect(response.status()).toBe(200);
+  const text = await response.text();
+  for (const name of ['react-dom', 'i18next', '@fontsource/instrument-serif', '@fontsource/noto-serif-tc']) {
+    expect(text).toContain(`## ${name} - `);
+  }
+});
+
 test.describe('changelog', () => {
   test('all releases are there, and an old one can be linked to', async ({ page }) => {
     await page.goto('/changelog#0.13.0');
@@ -106,7 +115,7 @@ test.describe('documentation', () => {
     await page.getByRole('button', { name: /搜尋說明/ }).click();
     const box = page.getByRole('combobox', { name: '搜尋說明' });
     const found = page.getByRole('option');
-    await expect(found).toHaveCount(10);
+    await expect(found).toHaveCount(12);
     await box.fill('win+e');
     await expect(found.first()).toContainText('按 Win+E 也開 Arke');
     await box.press('Enter');
@@ -150,11 +159,12 @@ test.describe('documentation', () => {
     test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
     test('a tapped key goes on showing what it does', async ({ page }) => {
       await page.goto('/docs/keyboard');
-      await page
-        .locator('.key')
-        .filter({ has: page.getByText('K', { exact: true }) })
-        .tap();
-      await expect(page.locator('.board-says')).toContainText('搜尋整台電腦');
+      const key = page.locator('.key').filter({ has: page.getByText('K', { exact: true }) });
+      // On a slow computer the first tap can come before the page listens.
+      await expect(async () => {
+        await key.tap();
+        await expect(page.locator('.board-says')).toContainText('搜尋整台電腦', { timeout: 1000 });
+      }).toPass();
     });
   });
 
@@ -179,7 +189,7 @@ test('the first page leads to the others and back', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: '安裝' })).toBeVisible();
   // The styles of the first page are still there. They must not reach the results of the search, which are a list.
   await page.keyboard.press('Control+k');
-  await expect(page.getByRole('option')).toHaveCount(10);
+  await expect(page.getByRole('option')).toHaveCount(12);
   const lefts = await page
     .getByRole('option')
     .evaluateAll((options) => options.map((option) => option.getBoundingClientRect().left));
@@ -204,9 +214,64 @@ test('all pages share one bow, which moves from page to page', async ({ page }) 
   await expect(beside).not.toBeAttached();
   await page.evaluate(() => scrollTo(0, 1.5 * innerHeight));
   await expect(beside).toBeAttached();
+  // The header went away on the way down.
+  await page.evaluate(() => scrollBy(0, -100));
   await page.getByRole('link', { name: 'Arke 首頁' }).click();
   await expect(page.locator('#status')).toHaveText(/^7 /);
   await expect(page.locator('#bow-stage[data-same]')).toBeAttached();
+});
+
+test.describe('the header', () => {
+  // Each with something that is there once the page listens.
+  for (const [path, width, awake] of [
+    ['/changelog', 1280, 'section[id="0.1.1"] li'],
+    ['/docs/faq', 1280, '.docs-toc li.on'],
+    ['/docs/faq', 390, '.docs-toc li.on'],
+  ] as const) {
+    test(`goes and comes with the scrolling on ${path}, ${width} wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 740 });
+      await page.goto(path);
+      const header = page.locator('.site-header');
+      await expect(header).toBeInViewport();
+      await expect(page.locator(awake).first()).toBeAttached();
+      await page.evaluate(() => scrollTo(0, 400));
+      await expect(header).not.toBeInViewport();
+      await page.evaluate(() => scrollTo(0, 360));
+      await expect(header).toBeInViewport({ ratio: 1 });
+      // The bar of the documentation makes room for it.
+      if (width < 900) await expect.poll(async () => (await page.locator('.docs-side').boundingBox())?.y).toBe(60);
+      // With its menu open it stays.
+      await header.getByRole('button').click();
+      await page.evaluate(() => scrollTo(0, 420));
+      await expect(header.locator('.languages ul')).toBeInViewport();
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => scrollTo(0, 0));
+      await expect(header).not.toHaveAttribute('data-over');
+    });
+  }
+
+  test('lies in the sky of the first page, and over the page further down', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#status')).toHaveText(/^7 /);
+    const header = page.locator('.site-header');
+    await expect(header).toBeHidden();
+    await page.evaluate(() => scrollTo(0, 1500));
+    await page.evaluate(() => scrollTo(0, 1400));
+    await expect(header).toBeInViewport({ ratio: 1 });
+    await expect(header.getByRole('link', { name: '在 GitHub 給顆星' })).toHaveAttribute('href', /Koimsurai\/Arke$/);
+    await page.evaluate(() => scrollTo(0, 0));
+    await expect(header).toBeHidden();
+    await expect(page.locator('.hero nav')).toBeInViewport();
+  });
+
+  test('is out of the way of a section one goes to', async ({ page }) => {
+    await page.goto('/docs/faq');
+    await expect(page.locator('.docs-toc li.on')).toHaveCount(1);
+    await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+    await page.locator('.docs-toc li').nth(1).getByRole('link').click();
+    await expect(page.locator('.docs-toc li').nth(1)).toHaveClass(/on/);
+    await expect(page.locator('.site-header')).not.toBeInViewport();
+  });
 });
 
 test('nothing sticks out on a phone', async ({ page }) => {

@@ -19,7 +19,7 @@ const pagesIn = (locale: Locale): Map<PageId, Page> =>
 const shapeOf = (pages: Map<PageId, Page>) =>
   [...pages].map(([id, { intro, body, sections }]) => {
     const count = (tag: string) => `${intro}${body}`.split(`<${tag}`).length - 1;
-    return [id, sections.length, ...['p>', 'a href="http', 'a href="/', 'code', 'tr', 'div'].map(count)];
+    return [id, sections.length, ...['p>', 'a href="http', 'a href="/', 'code', 'tr', 'li', 'div'].map(count)];
   });
 
 describe.each(LOCALES)('the pages in %s', (locale) => {
@@ -84,6 +84,16 @@ test('a page is split before its first section', () => {
   expect(page.summary).toBe('First code.');
   expect(page.body).toMatch(/^<h2 id="One-two"><a href="#One-two">One two<\/a><\/h2>/);
   expect(page.sections.map(({ id }) => id)).toEqual(['One-two', 'Three']);
+});
+
+test('no line breaks before a sign in French, and commands stay as they are', () => {
+  const { body, sections } = renderPage('# A\n\nB.\n\n## Prêt ?\n\n« Oui » : 20 000 `a : b`\n', {
+    ...AROUND,
+    locale: 'fr',
+  });
+  expect(sections).toEqual([{ id: 'Prêt-?', title: 'Prêt\u202f?' }]);
+  expect(body).toContain('<h2 id="Prêt-?"><a href="#Prêt-?">Prêt\u202f?</a></h2>');
+  expect(body).toContain('«\u00a0Oui\u00a0»\u00a0: 20\u00a0000 <code>a : b</code>');
 });
 
 test('every shortcut has its texts and its keys on the keyboard', () => {

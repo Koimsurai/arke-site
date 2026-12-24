@@ -1,16 +1,33 @@
+import japanese from '@fontsource/noto-serif-jp/500.css?url';
+import korean from '@fontsource/noto-serif-kr/500.css?url';
 import simplified from '@fontsource/noto-serif-sc/500.css?url';
 import traditional from '@fontsource/noto-serif-tc/500.css?url';
+import every from '@fontsource/source-serif-4/400.css?url';
 import latin from '@fontsource/source-serif-4/latin-400.css?url';
 import type { Locale } from '@/i18n/locales';
 
+interface Font {
+  family: string;
+  css: string;
+}
+
+const LATIN: Font = { family: 'Source Serif 4', css: latin };
+
 /**
- * The serif for the texts of each language: styles/index.css names the same ones. The Chinese ones have nearly the
+ * The serif for the texts of each language: styles/index.css names the same ones. The East Asian ones have nearly the
  * same letters as the first, but their quotation marks are as wide as a character.
  */
-const FONTS: Record<Locale, { family: string; css: string }> = {
-  en: { family: 'Source Serif 4', css: latin },
+const FONTS: Record<Locale, Font> = {
+  en: LATIN,
   'zh-TW': { family: 'Noto Serif TC', css: traditional },
   'zh-CN': { family: 'Noto Serif SC', css: simplified },
+  ja: { family: 'Noto Serif JP', css: japanese },
+  ko: { family: 'Noto Serif KR', css: korean },
+  de: LATIN,
+  fr: LATIN,
+  es: LATIN,
+  'pt-BR': LATIN,
+  ru: { ...LATIN, css: every },
 };
 
 /** The style sheet that says where the letters are. Only the one for the language of the page is loaded. */
@@ -42,7 +59,7 @@ export async function loadFontSheet(locale: Locale): Promise<void> {
 }
 
 /**
- * A Chinese font comes in many small pieces. Each one that arrives late makes the browser lay out the whole page
+ * An East Asian font comes in many small pieces. Each one that arrives late makes the browser lay out the whole page
  * again, which can be seen. So the pieces for a text are fetched before the page with it is shown.
  */
 export async function fontFor(locale: Locale, text: string): Promise<void> {

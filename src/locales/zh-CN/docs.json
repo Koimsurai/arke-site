@@ -26,12 +26,14 @@
     "default": "设为默认的文件管理器",
     "update": "更新和卸载",
     "linux": "Linux 预览版",
+    "features": "功能一览",
     "keyboard": "快捷键",
     "search": "搜索语法",
     "computer": "搜索整台电脑",
     "faq": "常见问题",
     "system": "会改动电脑的哪些地方",
-    "limits": "Arke 不做的事"
+    "limits": "Arke 不做的事",
+    "project": "名字、支持和致谢"
   },
   "keyboard": {
     "label": "键盘",
@@ -41,6 +43,7 @@
     "all": "全部快捷键",
     "or": "或",
     "to": "到",
+    "space": "Space",
     "groups": {
       "files": "文件",
       "select": "选择",

@@ -1,9 +1,9 @@
 /** The pages by chapter, in the order they are listed. Each is a Markdown file in src/locales/<language>/docs. */
 export const CHAPTERS = [
   { id: 'begin', pages: ['start', 'default', 'update', 'linux'] },
-  { id: 'use', pages: ['keyboard', 'search', 'computer'] },
+  { id: 'use', pages: ['features', 'keyboard', 'search', 'computer'] },
   { id: 'help', pages: ['faq'] },
-  { id: 'about', pages: ['system', 'limits'] },
+  { id: 'about', pages: ['system', 'limits', 'project'] },
 ] as const;
 
 export type ChapterId = (typeof CHAPTERS)[number]['id'];

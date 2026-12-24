@@ -218,11 +218,14 @@
   min-width: 0;
   height: 30px;
   padding: 0 12px;
+  overflow: hidden;
   border-radius: 7px;
   background: rgba(var(--grey), 0.05);
   color: #e6e8eb;
   font-weight: 600;
   line-height: 30px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .desk-path button {
@@ -303,8 +306,11 @@
   inset: 0;
   display: grid;
   place-items: center;
+  padding: 0 8px;
   color: rgba(var(--grey), 0.5);
   font-size: 13px;
+  text-align: center;
+  text-wrap: balance;
 }
 
 .desk-status {
@@ -606,10 +612,11 @@
 .desk-tricks {
   position: relative;
   z-index: 3;
-  display: grid;
-  grid-template-columns: repeat(3, auto);
+  display: flex;
+  flex-wrap: wrap;
   gap: 2px 8px;
-  width: min(760px, 100%);
+  justify-content: center;
+  width: min(840px, 100%);
   margin-top: auto;
   padding-top: 22px;
 }
@@ -687,6 +694,15 @@
     padding: 0 6px 6px;
   }
 
+  .desk-path {
+    gap: 5px;
+    padding: 0 6px 0 8px;
+  }
+
+  .desk-path b {
+    padding: 0 7px;
+  }
+
   .desk-files {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -700,11 +716,17 @@
   }
 
   .desk-tricks {
-    grid-template-columns: minmax(0, 1fr);
+    flex-direction: column;
   }
 
   .desk-tricks button {
-    height: 40px;
+    height: auto;
+    min-height: 40px;
+    white-space: normal;
+  }
+
+  .desk-tricks span {
+    text-align: right;
   }
 }
 

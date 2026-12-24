@@ -95,21 +95,19 @@
 /* ---- Everything else ---- */
 
 .get-others {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 14px;
-  width: min(940px, 100%);
+  width: min(1000px, 100%);
   margin-top: auto;
   padding-top: 56px;
 }
 
 .get-others nav {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px 14px;
+  margin-bottom: 12px;
 }
 
-.get-others a {
+.get-others nav a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -126,25 +124,48 @@
   font-weight: 400;
 }
 
-.get-others a:hover {
+.get-others nav a:hover {
   background: rgba(var(--grey), 0.07);
 }
 
-.get-scoop {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  padding: 0 16px;
+.get-commands {
   border-radius: 10px;
   background: #0d0e10;
   box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.17);
 }
 
-.get-scoop pre {
+.get-commands > div {
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+}
+
+.get-commands > div + div {
+  border-top: 1px solid rgba(var(--grey), 0.09);
+}
+
+.get-commands b {
+  flex: none;
+  width: 128px;
+  padding: 9px 14px 9px 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.get-commands a {
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--grey), 0.4);
+  text-underline-offset: 3px;
+}
+
+.get-commands a:hover {
+  text-decoration-color: currentcolor;
+}
+
+.get-commands pre {
   flex: 1;
   min-width: 0;
-  padding: 14px 0;
+  padding: 11px 0;
   overflow-x: auto;
   color: rgba(var(--grey), 0.86);
   font:
@@ -154,7 +175,7 @@
   scrollbar-width: none;
 }
 
-.get-scoop button {
+.get-commands button {
   display: flex;
   flex: none;
   align-items: center;
@@ -167,7 +188,7 @@
   font-size: 13px;
 }
 
-.get-scoop button:hover {
+.get-commands button:hover {
   background: rgba(var(--grey), 0.09);
   color: #fff;
 }
@@ -219,11 +240,36 @@
   }
 
   .get-others {
-    grid-template-columns: minmax(0, 1fr);
     max-width: 480px;
   }
 
-  .get-others a {
+  .get-others nav {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .get-others nav a {
     height: 40px;
+  }
+
+  /* What it is for goes above the command. */
+  .get-commands > div {
+    flex-wrap: wrap;
+    padding-top: 9px;
+  }
+
+  .get-commands b {
+    flex: 1;
+    order: -2;
+    width: auto;
+    padding: 0 14px 0 0;
+  }
+
+  .get-commands button {
+    order: -1;
+  }
+
+  .get-commands pre {
+    flex-basis: 100%;
+    padding-top: 3px;
   }
 }

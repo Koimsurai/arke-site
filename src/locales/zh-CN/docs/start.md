@@ -1,6 +1,6 @@
 # 安装
 
-Arke 可以在 Windows 11 和 Windows 10（1809 以后的版本）上用。免费，也不用注册账号。
+Arke 可以在 Windows 11 和 Windows 10（1809 以后的版本）上用。免费，也不用注册账号。用 Linux 的话，另外有[预览版](/docs/linux)。
 
 ## 下载哪一个
 
@@ -22,7 +22,7 @@ scoop install arke/arke
 
 ## Windows 弹出警告怎么办
 
-我还没有买代码签名证书，所以第一次打开的时候 SmartScreen 很可能会弹出来。点“更多信息”，再点“仍要运行”就能打开。
+Arke 还没有代码签名，所以第一次打开的时候 SmartScreen 很可能会弹出来。点“更多信息”，再点“仍要运行”就能打开。
 
 > [!WARNING]
 > 点之前请先确认文件是从这个网站、GitHub 或 Scoop 下载的。之前有人[做了假的 Arke 网站，下载的文件里带有木马](https://github.com/Koimsurai/Arke/issues/1034)，那几个已经下架，但之后还是可能有新的。真的 Arke 第一次打开时不会向你要管理员权限，看到它要就不要点。

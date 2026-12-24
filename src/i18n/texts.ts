@@ -9,6 +9,13 @@ const LOADERS: Record<Locale, () => Promise<{ default: Texts }>> = {
   en: () => import('@/locales/en'),
   'zh-TW': () => import('@/locales/zh-TW'),
   'zh-CN': () => import('@/locales/zh-CN'),
+  ja: () => import('@/locales/ja'),
+  ko: () => import('@/locales/ko'),
+  de: () => import('@/locales/de'),
+  fr: () => import('@/locales/fr'),
+  es: () => import('@/locales/es'),
+  'pt-BR': () => import('@/locales/pt-BR'),
+  ru: () => import('@/locales/ru'),
 };
 
 const loaded = new Map<Locale, Texts>();

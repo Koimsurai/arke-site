@@ -1,10 +1,7 @@
 import { stopsOf } from '@/stage/marks';
 
 interface Options {
-  /**
-   * Around everything: the name of the section one is in gets the class `on`, wherever it is listed. It also says
-   * whether the page is scrolled.
-   */
+  /** Around everything: the name of the section one is in gets the class `on`, wherever it is listed. */
   root: HTMLElement;
   /** The list of the sections. It gets the place of that name, for the line beside it. */
   list: HTMLElement;
@@ -19,7 +16,6 @@ export function follow({ root, list, text, signal }: Options): void {
   let current = -1;
 
   const mark = () => {
-    root.toggleAttribute('data-scrolled', scrollY > 1);
     // What comes before the first section is short, and that section is in view then.
     const index = Math.max(
       0,

@@ -7,6 +7,7 @@
     "docs": "說明",
     "changelog": "更新紀錄",
     "download": "下載",
+    "star": "在 GitHub 給顆星",
     "home": "Arke 首頁",
     "languages": "語言"
   },
@@ -14,6 +15,7 @@
     "title": "更新紀錄 — Arke",
     "description": "Arke 每一版的新功能和修正，可以搜尋。",
     "facts": "{{releases}} 個版本，{{changes}} 項改動",
+    "untranslated": "改動的內容只有英文。",
     "hint": "彩虹上的每條線都是一項改動",
     "search": "搜尋更新紀錄",
     "placeholder": "搜尋改動，例如 縮圖 或 #515",
@@ -118,6 +120,7 @@
     "free": "免費、開源",
     "needs": "x64 安裝版，支援 Windows 10 1809 以上和 Windows 11",
     "others": "其他下載",
+    "linux": "Linux 預覽版",
     "files": {
       "portable": { "name": "免安裝版", "for": "只有一個執行檔" },
       "setupArm": { "name": "ARM64 安裝版", "for": "Snapdragon 筆電" },
