@@ -18,7 +18,7 @@ async function draw(size, logoSize, color = 'transparent') {
   return page.screenshot({ omitBackground: true });
 }
 
-/** An .ico file is a list of pictures, and they can be PNGs. */
+/** An .ico file is a list of pictures, which can be in the PNG format. */
 function ico(pictures) {
   const head = Buffer.alloc(6 + 16 * pictures.length);
   head.writeUInt16LE(1, 2);
