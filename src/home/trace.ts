@@ -45,13 +45,15 @@ interface Job {
   dragged: readonly [number, number];
   /** Fills this area first and merges flat areas into bigger dots: for the window. */
   panel: boolean;
+  /** What the area shows, if the elements can't tell. */
+  picture?: HTMLCanvasElement | null;
   icons: IconImages;
 }
 
 const MARGIN = 6;
 
 /** Redraws a part of the page on a canvas and turns every pixel into a dot, so it can break apart in WebGL. */
-export function trace({ hero, elements, bounds, step, dragged, panel, icons }: Job): Dots {
+export function trace({ hero, elements, bounds, step, dragged, panel, picture, icons }: Job): Dots {
   const origin = hero.getBoundingClientRect();
   const left = bounds.x + origin.left - MARGIN;
   const top = bounds.y + origin.top - MARGIN;
@@ -71,6 +73,7 @@ export function trace({ hero, elements, bounds, step, dragged, panel, icons }: J
     g.roundRect(left + MARGIN, top + MARGIN, bounds.width, bounds.height, 10);
     g.fill();
   }
+  if (picture) g.drawImage(picture, left + MARGIN, top + MARGIN, bounds.width, bounds.height);
 
   const drawPath = (path: Element, s: CSSStyleDeclaration) => {
     const shape = new Path2D(path.getAttribute('d') ?? '');

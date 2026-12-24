@@ -237,7 +237,7 @@ test('a workspace has its own tabs and is left as it was', async ({ page }) => {
   const menu = page.locator('#menu');
   await expect(heading).toHaveText('工作');
   await tabs.nth(1).click();
-  await page.locator('#list').evaluate((list) => list.scrollTo(0, 30 * 400));
+  await page.locator('#list').evaluate((list) => list.scrollTo(0, 32 * 400));
   await page.locator('.row[data-row="402"]').click();
   const selected = (await page.locator('.row.selected .name').textContent()) ?? '';
 

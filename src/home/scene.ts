@@ -13,6 +13,7 @@ import { Orbit } from './orbit';
 import { Pacer } from './pacer';
 import { Preview } from './preview';
 import { seededRandom, type Random } from './random';
+import { RealWindow } from './real/window';
 import { Shards } from './shards';
 import { isDaytime, labelOf, type PartId, type SiteFile } from './site-files';
 import { Sky, seconds } from './sky';
@@ -23,6 +24,8 @@ import { tellWindowGone } from './window-gone';
 /** Pixels the pointer moves before a press becomes a drag. */
 const DRAG_START = 6;
 const GRABBABLE: PartId[] = ['title', 'tagline', 'download', 'nav'];
+/** Seconds without a click, a key or a turn of the wheel before the real Arke may take the place of the light one. */
+const CALM = 1.2;
 
 /** The files of the last visit, with the language of their names. */
 let made: { locale: Locale; library: Library } | null = null;
@@ -65,6 +68,10 @@ class HeroScene {
   private growing = 0;
   /** Keys belong to the first screen only while some of it can be seen. */
   private onScreen = true;
+  /** The real Arke, on computers that can run it. */
+  private real: RealWindow | null = null;
+  /** When the light window was last used. */
+  private used = 0;
 
   constructor(
     private readonly hero: HTMLElement,
@@ -108,7 +115,7 @@ class HeroScene {
     this.orbit = new Orbit(
       hero,
       () => this.geometry,
-      () => ({ download: !this.file('download').gone, undo: this.disk.canUndo }),
+      () => ({ download: !this.file('download').gone, undo: this.canUndo }),
       this.reduced,
     );
     this.explorer = new Explorer({
@@ -167,6 +174,8 @@ class HeroScene {
         cancelAnimationFrame(this.frame);
         this.onScreen = entry.intersectionRatio > 0;
         if (this.onScreen) this.frame = requestAnimationFrame(this.draw);
+        // Further down the page the keys scroll again.
+        else if (this.real?.hasFocus) this.real.blur();
       },
       { threshold: [0, 0.0001] },
     );
@@ -182,6 +191,92 @@ class HeroScene {
       const stage = stageNow();
       if (stage) stage.photograph = null;
     });
+    void this.bringReal(locale, signal);
+  }
+
+  // ---- The real Arke ----
+
+  /** The light window is there at once and works everywhere. Behind it the real one is loaded where it runs well. */
+  private async bringReal(locale: Locale, signal: AbortSignal) {
+    const { panel, disk, library, explorer, listen } = this;
+    const before = RealWindow.waiting(locale);
+    if (before) {
+      this.use(before, signal, false);
+      return;
+    }
+    for (const type of ['pointerdown', 'keydown', 'wheel', 'input']) {
+      listen(panel, type, () => (this.used = seconds()), { capture: true, passive: true });
+    }
+    // Who never moves a mouse is a robot, or reads with the keys or a screen reader: a window made of text is better.
+    await new Promise<void>((resolve) => {
+      listen<PointerEvent>(window, 'pointermove', (e) => {
+        if (e.pointerType === 'mouse' && this.sky?.ready) resolve();
+      });
+    });
+    const real = await RealWindow.takeOver({
+      panel,
+      disk,
+      library,
+      locale,
+      state: () => explorer.state,
+      nameOf: explorer.nameOf,
+      moment: () => this.calm(signal),
+    });
+    if (real && !signal.aborted) this.use(real, signal, true);
+  }
+
+  /** Waits until nobody is in the middle of something, or has files deleted that the real Arke knows nothing of. */
+  private async calm(signal: AbortSignal): Promise<boolean> {
+    const { disk, explorer, hero, cardElement } = this;
+    const busy = () =>
+      document.hidden ||
+      disk.canUndo ||
+      explorer.pane.editing !== null ||
+      explorer.pane.query !== '' ||
+      !cardElement.hidden ||
+      !find(hero, '#menu').hidden ||
+      !find(hero, '#ghost').hidden ||
+      hero.matches('.dragging') ||
+      seconds() - this.used < CALM;
+    while (!signal.aborted && busy()) await new Promise((resolve) => setTimeout(resolve, 200));
+    return !signal.aborted;
+  }
+
+  private use(real: RealWindow, signal: AbortSignal, fade: boolean) {
+    const { panel, disk } = this;
+    const { activeElement } = document;
+    const focused = activeElement === document.body || panel.contains(activeElement);
+    this.real = real;
+    real.show(
+      panel,
+      disk,
+      {
+        onFiles: () => this.filesMoved(),
+        onRainbow: (ids, here) => {
+          disk.follow(ids, here);
+          this.settle();
+        },
+        onSelect: (place, ids) => {
+          this.sky?.highlight(new Set(place === 'rainbow' ? ids : []));
+          this.mark(this.files.find(({ id }) => place === 'site' && id === ids[0]) ?? null);
+        },
+        onChanges: () => this.settle(),
+        onCaption: (button) => this.caption(button),
+      },
+      signal,
+      fade,
+    );
+    this.placeDot();
+    if (focused && this.onScreen) real.focus();
+  }
+
+  private get canUndo(): boolean {
+    return this.real ? this.real.canUndo : this.disk.canUndo;
+  }
+
+  private undo() {
+    if (this.real) this.real.undo();
+    else this.actions.undo();
   }
 
   /** Brings in the picture behind the page. */
@@ -285,7 +380,17 @@ class HeroScene {
       cancelAnimationFrame(this.growing);
       this.grown = 0;
       this.placeWindow();
-      this.disk.remove([this.file('window').id]);
+      this.remove('window');
+    }
+  }
+
+  /** Deletes the file of a part of the page. */
+  private remove(part: PartId) {
+    const file = this.file(part);
+    // It tells what became of it (`use`).
+    if (this.real) this.real.remove(file);
+    else {
+      this.disk.remove([file.id]);
       this.filesMoved();
     }
   }
@@ -323,7 +428,7 @@ class HeroScene {
     if (this.sky) this.sky.dawn.goal = night.gone || isDaytime(labelOf(night)) ? 1 : 0;
     const bare = (['title', 'tagline', 'download'] as const).every((part) => this.file(part).gone);
     this.hero.classList.toggle('bare', bare);
-    this.hero.classList.toggle('can-undo', this.disk.canUndo);
+    this.hero.classList.toggle('can-undo', this.canUndo);
     this.orbit.layout();
   }
 
@@ -367,7 +472,8 @@ class HeroScene {
   private leave(file: SiteFile) {
     const { part } = file;
     this.sky?.feed();
-    if (this.parts[part]) this.shatter(part);
+    if (part === 'window' && this.real) void this.shatterReal(this.real);
+    else if (this.parts[part]) this.shatter(part);
     if (part === 'window') {
       this.sky?.glass.jump(0);
       tellWindowGone(true);
@@ -393,18 +499,27 @@ class HeroScene {
     }
   }
 
-  private shatter(part: PartId) {
+  private shatter(part: PartId, picture?: HTMLCanvasElement | null) {
     const panel = part === 'window';
     const bounds = this.boundsOf(part);
     const elements = this.parts[part] ?? [];
     const { hero, dragged, icons } = this;
-    this.shards?.shatter(part, trace({ hero, elements, bounds, step: panel ? 1 : 0.5, dragged, panel, icons }));
+    const step = panel ? 1 : 0.5;
+    this.shards?.shatter(part, trace({ hero, elements, bounds, step, dragged, panel, picture, icons }));
     this.showPart(part, false);
+  }
+
+  /** The window of the real Arke is a picture, which takes a moment to get. */
+  private async shatterReal(real: RealWindow) {
+    const picture = await real.picture();
+    if (!this.file('window').gone) return;
+    this.shatter('window', picture);
+    real.blur();
   }
 
   private showPart(part: PartId, shown: boolean) {
     for (const element of this.parts[part] ?? []) element.style.visibility = shown ? '' : 'hidden';
-    if (shown && part === 'window') this.explorer.pane.focus();
+    if (shown && part === 'window') (this.real ?? this.explorer.pane).focus();
   }
 
   /** Writes a file's name on the page. */
@@ -481,7 +596,8 @@ class HeroScene {
     const { geometry: g, sky } = this;
     const { pane } = this.explorer;
     const { list } = pane;
-    const shows = sky && pane.place === 'rainbow' && pane.length && pane.look.key === 'time' && !pane.query;
+    const shows =
+      sky && !this.real && pane.place === 'rainbow' && pane.length && pane.look.key === 'time' && !pane.query;
     const room = list.scrollHeight - list.clientHeight;
     const row = Math.round((room > 0 ? list.scrollTop / room : 0) * (pane.length - 1));
     const id = shows ? pane.at(row).id : FILE_COUNT;
@@ -517,7 +633,7 @@ class HeroScene {
     });
     listen<MouseEvent>(panel, 'mouseover', (e) => {
       const { pane } = explorer;
-      if (pane.editing !== null || seconds() < this.quietUntil) return;
+      if (this.real || pane.editing !== null || seconds() < this.quietUntil) return;
       const id = explorer.paneAt(e.target as Element)?.under(e)?.id;
       this.mark(this.files.find((file) => file.id === id) ?? null);
     });
@@ -535,7 +651,17 @@ class HeroScene {
     this.listen<KeyboardEvent>(window, 'keydown', (e) => {
       const target = e.target as Element;
       if (target.tagName === 'INPUT' || !this.onScreen) return;
-      const { explorer, actions, cardElement: card } = this;
+      const { explorer, actions, real, cardElement: card } = this;
+      if (real) {
+        if (real.hasFocus) return;
+        const other = e.ctrlKey || e.metaKey || e.altKey;
+        // Its window may be what was deleted, so this one has to work without.
+        if (e.key === 'z' && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          real.undo();
+        } else if (target === document.body && !other && !this.file('window').gone) real.focus();
+        return;
+      }
       if (!card.hidden && (e.key === 'Escape' || e.key === ' ')) {
         e.preventDefault();
         this.look(null);
@@ -550,11 +676,11 @@ class HeroScene {
 
   private wireUndo() {
     const button = find(this.hero, '#undo');
-    this.listen(button, 'click', () => this.actions.undo());
+    this.listen(button, 'click', () => this.undo());
     this.listen<KeyboardEvent>(button, 'keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       e.preventDefault();
-      this.actions.undo();
+      this.undo();
     });
   }
 
@@ -576,8 +702,11 @@ class HeroScene {
     const elements = this.parts[part] ?? [];
     const drag = new AbortController();
     let moving = false;
-    explorer.goToSite();
-    explorer.pane.reveal([this.file(part).id]);
+    if (this.real) this.real.reveal(this.file(part));
+    else {
+      explorer.goToSite();
+      explorer.pane.reveal([this.file(part).id]);
+    }
 
     const lift = (x: number, y: number) => {
       this.dragged = [x, y];
@@ -606,7 +735,7 @@ class HeroScene {
       const distance = Math.hypot(e.clientX - box.left - g.width / 2, e.clientY - box.top - g.centreY);
       if (distance >= g.rim + 6) return;
       finish(false);
-      this.actions.remove();
+      this.remove(part);
       for (const element of elements) element.classList.remove('lifted');
       lift(0, 0);
     };

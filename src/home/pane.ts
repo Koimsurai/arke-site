@@ -28,8 +28,8 @@ export interface Taste {
 
 /** How wide a cell is at least, and how high. Details have one cell in a row. */
 const CELLS: Record<View, { width: number; height: number }> = {
-  details: { width: Infinity, height: 30 },
-  list: { width: 230, height: 30 },
+  details: { width: Infinity, height: 32 },
+  list: { width: 230, height: 32 },
   icons: { width: 116, height: 118 },
   photos: { width: 176, height: 134 },
 };

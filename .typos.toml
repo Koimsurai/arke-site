@@ -4,6 +4,9 @@ extend-exclude = [
   "src/routeTree.gen.ts",
   "*.svg",
   "LICENSE",
+  # Mostly the work of others.
+  "arke-web/arke.patch",
+  "arke-web/std/",
   "src/locales/*/changelog.md",
   # It only knows English, and takes words like "Ordner" for mistakes.
   "src/locales/de/",

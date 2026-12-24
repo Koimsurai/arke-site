@@ -31,6 +31,7 @@ export default defineConfig({
         PORT: String(PORT),
         HOST: '127.0.0.1',
         KEPT_ASSETS: 'tests/e2e/kept',
+        ARKE_WEB: 'tests/e2e/arke',
         SENTRY_DSN: `${SERVICES.replace('//', '//secret@')}/7`,
       },
       url: `http://127.0.0.1:${PORT}/`,

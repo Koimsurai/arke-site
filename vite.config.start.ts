@@ -11,14 +11,17 @@ const HEADERS = {
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'SAMEORIGIN',
   'referrer-policy': 'strict-origin-when-cross-origin',
+  // The threads of the real Arke (src/home/real) share their memory, which browsers only allow a page that keeps to itself.
+  'cross-origin-opener-policy': 'same-origin',
+  'cross-origin-embedder-policy': 'require-corp',
   'content-security-policy': [
     "default-src 'self'",
     "base-uri 'none'",
     "object-src 'none'",
     "form-action 'self'",
     "frame-ancestors 'self'",
-    // The page brings its data in inline scripts, and the drawings set styles.
-    "script-src 'self' 'unsafe-inline'",
+    // The page brings its data in inline scripts, the drawings set styles, and the real Arke is WebAssembly.
+    "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self' data:",

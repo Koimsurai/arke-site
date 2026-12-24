@@ -30,6 +30,19 @@ export interface WorkspaceRow {
   now: boolean;
 }
 
+/** What the visitor has open. */
+export interface State {
+  all: readonly Workspace[];
+  now: Workspace;
+  /** The folder that has the keys, and the file in it if exactly one is selected. */
+  place: Place;
+  only: Entry | undefined;
+  lookOf: (place: Place) => Look;
+}
+
+/** Folders that start with big icons. */
+const PHOTOS: readonly Place[] = ['trip', 'family'];
+
 const tile = ({ icon, color }: Workspace) =>
   `<span class="workspace" style="background:${color}">${lineIcon(icon)}</span>`;
 
@@ -119,7 +132,8 @@ export class Explorer {
   }
 
   private lookOf(place: Place): Look {
-    const look = this.looks.get(place) ?? { key: 'time', descending: true, view: 'details' };
+    const view = PHOTOS.includes(place) ? 'icons' : 'details';
+    const look = this.looks.get(place) ?? { key: 'time', descending: true, view };
     this.looks.set(place, look);
     return look;
   }
@@ -218,11 +232,19 @@ export class Explorer {
     if (next) this.show(next, next.active);
   }
 
+  /** All tabs as they are now, for the real Arke to go on with. */
+  get state(): State {
+    const lookOf = (place: Place) => this.lookOf(place);
+    return { all: this.workspaces, now: this.here, place: this.place, only: this.only, lookOf };
+  }
+
+  readonly nameOf = ({ id }: Workspace): string => this.setup.t(`window.workspaces.${id}`);
+
   workspaceRows(): WorkspaceRow[] {
     const { t } = this.setup;
     return this.workspaces.map((workspace) => ({
       id: workspace.id,
-      name: t(`window.workspaces.${workspace.id}`),
+      name: this.nameOf(workspace),
       icon: tile(workspace),
       tabs: t('window.tabs', counted(this.tabsOf(workspace).length, this.setup.locale)),
       now: workspace === this.here,

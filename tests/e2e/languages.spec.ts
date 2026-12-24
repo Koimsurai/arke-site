@@ -96,7 +96,7 @@ test('the first page changes its files with the language', async ({ page }) => {
   await expect(page.locator('.old-sky')).toHaveCount(0);
   await page.locator('#rows .row').filter({ hasText: 'Rainbow' }).dblclick();
   await expect(page.locator('#status')).toHaveText(/^100,000 items/);
-  await expect(page.locator('#rows')).toContainText(/\d+\/\d+\/2026 \d+:\d\d [AP]M/);
+  await expect(page.locator('#rows')).toContainText(/Yesterday \d\d:\d\d|Dec \d+/);
   await page.locator('.finder').evaluate((section) => section.scrollIntoView({ block: 'start' }));
   await expect(page.locator('.finder input')).toHaveValue('Harlow');
   await expect(page.locator('.found mark').first()).toHaveText('Harlow');

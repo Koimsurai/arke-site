@@ -35,43 +35,31 @@ export function formatSize(bytes: number, locale: Locale): string {
   return `${numbers(locale, value < 10 || unit === 2 ? 1 : 0, false).format(value)} ${units[unit]}`;
 }
 
-interface Moment {
-  year: number;
-  month: number;
-  day: number;
-  hours: number;
-  minutes: string;
-}
+const DAY = 864e5;
+/** "today" and "yesterday", and how other days are written. */
+const words = new Map<string, string>();
+const days = new Map<string, Intl.DateTimeFormat>();
 
-const clock = ({ hours, minutes }: Moment) => `${two(hours)}:${minutes}`;
-const twelve = ({ hours, minutes }: Moment) => `${hours % 12 || 12}:${minutes}`;
-const inChinese = (at: Moment) => `${at.year}/${at.month}/${at.day} ${clock(at)}`;
-const withSlashes = (at: Moment) => `${two(at.day)}/${two(at.month)}/${at.year} ${clock(at)}`;
-const withPoints = (at: Moment) => `${two(at.day)}.${two(at.month)}.${at.year} ${clock(at)}`;
+/** The visitor's own time. Dates of files are read as UTC everywhere. */
+export const localNow = (): number => Date.now() - new Date().getTimezoneOffset() * 60_000;
 
-const TIMES: Record<Locale, (at: Moment) => string> = {
-  en: (at) => `${at.month}/${at.day}/${at.year} ${twelve(at)} ${at.hours < 12 ? 'AM' : 'PM'}`,
-  'zh-TW': inChinese,
-  'zh-CN': inChinese,
-  ja: (at) => `${at.year}/${two(at.month)}/${two(at.day)} ${at.hours}:${at.minutes}`,
-  ko: (at) => `${at.year}-${two(at.month)}-${two(at.day)} ${at.hours < 12 ? '오전' : '오후'} ${twelve(at)}`,
-  de: withPoints,
-  fr: withSlashes,
-  es: withSlashes,
-  'pt-BR': withSlashes,
-  ru: withPoints,
-};
-
-/** The way File Explorer shows a date on a Windows in that language. */
-export function formatTime(time: number, locale: Locale): string {
-  const d = new Date(time);
-  return TIMES[locale]({
-    year: d.getUTCFullYear(),
-    month: d.getUTCMonth() + 1,
-    day: d.getUTCDate(),
-    hours: d.getUTCHours(),
-    minutes: two(d.getUTCMinutes()),
-  });
+/** As the lists of Arke show it: "Yesterday 11:40", then the day alone, and the year once it is another one. */
+export function formatTime(time: number, locale: Locale, now = localNow()): string {
+  const at = new Date(time);
+  const ago = Math.floor(now / DAY) - Math.floor(time / DAY);
+  if (ago === 0 || ago === 1) {
+    const key = `${locale}${ago}`;
+    const day = words.get(key) ?? new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-ago, 'day');
+    words.set(key, day);
+    return `${day.charAt(0).toLocaleUpperCase(locale)}${day.slice(1)} ${two(at.getUTCHours())}:${two(at.getUTCMinutes())}`;
+  }
+  const year = at.getUTCFullYear() === new Date(now).getUTCFullYear() ? undefined : 'numeric';
+  const key = `${locale}${year}`;
+  const format =
+    days.get(key) ?? new Intl.DateTimeFormat(locale, { year, month: 'short', day: 'numeric', timeZone: 'UTC' });
+  days.set(key, format);
+  const text = format.format(at);
+  return locale.startsWith('zh') ? text.replace(/\d+/g, ' $& ').trim() : text;
 }
 
 /** A date such as `2026-12-22` for a text, where 12/11 could be two different days. */

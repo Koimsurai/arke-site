@@ -1,8 +1,10 @@
 /* The window of the first screen. Its glass and its lit edge are drawn in shaders.ts, what all Arke windows share is in
-   chrome.css; this is the rest. */
+   chrome.css; this is the rest. Everything is where the real Arke has it, which takes its place (real/window.ts). */
 .hero .window {
   --wide: max(74%, min(1200px, 100% - 160px));
-  --panel: rgba(20, 21, 23, 0.72);
+  --panel: rgba(32, 33, 36, 0.72);
+  --selected: rgba(var(--signal), 0.19);
+  --side: 247px;
 
   position: absolute;
   top: calc(28px + 13.1 * var(--degree));
@@ -10,7 +12,7 @@
   left: calc((100% - var(--wide)) / 2);
   width: var(--wide);
   z-index: 4;
-  grid-template-columns: 232px minmax(0, 1fr) 280px;
+  grid-template-columns: var(--side) minmax(0, 1fr) 245px;
   background: none;
   box-shadow: none;
 }
@@ -22,12 +24,40 @@
   box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
 }
 
+/* The real Arke, over the light one until that has faded away. What is below stays in place without being drawn. */
+#arke-window {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: 0;
+}
+
+#arke-window.on {
+  opacity: 1;
+}
+
+/* While another page is shown it waits here. */
+body > #arke-window {
+  position: fixed;
+  inset: 0 auto auto 0;
+  width: 1200px;
+  height: 600px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.window.real > :not(#arke-window) {
+  visibility: hidden;
+}
+
 .hero .window:is(.slim, .no-preview) {
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: var(--side) minmax(0, 1fr);
 }
 
 .hero .window.no-side {
-  grid-template-columns: minmax(0, 1fr) 280px;
+  grid-template-columns: minmax(0, 1fr) 245px;
 }
 
 .hero .window.no-side:is(.slim, .no-preview) {
@@ -35,7 +65,7 @@
 }
 
 .hero .window.split {
-  grid-template-columns: 232px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: var(--side) minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .hero .window.split.no-side {
@@ -55,7 +85,7 @@
 /* Too narrow for the preview, and scene.ts has not said so yet. */
 @media (max-width: 1199.98px) {
   .hero .window:not([style]) {
-    grid-template-columns: 232px minmax(0, 1fr);
+    grid-template-columns: var(--side) minmax(0, 1fr);
   }
 
   .window:not([style]) :is(.preview, .preview-toggle) {
@@ -63,7 +93,70 @@
   }
 }
 
+/* ---- The top ---- */
+
+.hero .title-bar {
+  gap: 2px;
+}
+
+.hero .title-bar .logo {
+  margin-right: 6px;
+}
+
+/* Over the edge of the sidebar. The search is in the middle of the folder, so as much stays free here as the buttons at
+   the other end take. */
+#side-toggle {
+  margin: 0 116px 0 64px;
+}
+
 /* ---- The sidebar ---- */
+
+.hero .side {
+  padding: 3px 7px 4px 12px;
+}
+
+.hero .side .nav-row {
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.hero .side .heading {
+  height: 36px;
+}
+
+.hero .side .heading .workspace {
+  margin-right: -2px;
+}
+
+.hero .side .branch .contents:first-child svg {
+  margin-right: 0;
+}
+
+.hero .side .disk {
+  height: 40px;
+}
+
+.hero .side .disk::after {
+  right: 8px;
+  bottom: 6px;
+  left: 52px;
+}
+
+.hero .side .separator {
+  margin: 5px 8px 4px;
+}
+
+.hero .favorites {
+  margin: 0;
+}
+
+.hero .favorites > * {
+  height: 56px;
+}
+
+.tab + .tab {
+  margin-top: 2px;
+}
 
 .side-top {
   flex: 1;
@@ -111,7 +204,7 @@
   display: flex;
   flex: 0 1 auto;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
@@ -196,7 +289,17 @@
 /* ---- The folder ---- */
 
 .window .main {
+  /* How far the list stays away from the edges. */
+  --before: 17px;
+  --after: 29px;
+
   container-type: inline-size;
+  margin: 0 4px 4px 0;
+}
+
+.hero .status {
+  height: 26px;
+  padding: 0 29px;
 }
 
 .window .main.active {
@@ -241,20 +344,15 @@
 .columns,
 [data-view="details"] .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--time, 124px) var(--kind, 84px) var(--size, 78px);
+  grid-template-columns: minmax(0, 1fr) var(--time, 138px) var(--kind, 120px) var(--size, 92px);
   align-items: center;
   column-gap: 14px;
 }
 
-/* Longer words: "Data de modificação", "Carpeta de archivos", "100 000 elementos". */
+/* Longer words: "Data de modificação", "100 000 elementos". */
 .window:lang(es),
 .window:lang(pt) {
   --time: 148px;
-  --kind: 112px;
-}
-
-.window:lang(ko) {
-  --time: 132px;
 }
 
 .window:lang(de),
@@ -266,11 +364,11 @@
 
 .columns {
   flex: none;
-  height: 32px;
-  padding: 0 14px;
+  height: 30px;
+  padding: 0 calc(var(--after) + 16px) 0 calc(var(--before) + 13px);
   border-bottom: 1px solid var(--rule);
   color: var(--subtle);
-  font-size: 12.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -315,7 +413,6 @@
   position: relative;
   flex: 1;
   min-height: 0;
-  margin-top: 4px;
   overflow: hidden auto;
   outline: 0;
   scrollbar-width: thin;
@@ -325,7 +422,7 @@
 .window .rows {
   position: relative;
   min-height: 100%;
-  margin: 0 6px;
+  margin: 0 var(--after) 0 var(--before);
 }
 
 .row {
@@ -333,11 +430,18 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  height: 30px;
-  padding: 0 8px;
-  border-radius: 6px;
+  height: 32px;
+  padding: 0 16px 0 13px;
+  border-radius: 8px;
   color: var(--bright);
-  font-size: 13px;
+  font-size: 14px;
+}
+
+/* The gap between two rows belongs to them as well. */
+:is([data-view="details"], [data-view="list"]) .row {
+  border: 2px solid transparent;
+  border-width: 2px 0;
+  background-clip: padding-box;
 }
 
 [data-view="details"] .row {
@@ -351,7 +455,7 @@
 }
 
 .row.selected {
-  background-color: rgba(var(--signal), 0.17);
+  background-color: var(--selected);
   --subtle: var(--muted);
 }
 
@@ -568,7 +672,7 @@
   flex-direction: column;
   min-width: 0;
   min-height: 0;
-  margin: 0 8px 8px 0;
+  margin: 0 4px 4px 0;
   padding: 12px;
   overflow: hidden;
   border-radius: 8px;
@@ -927,10 +1031,16 @@
 
 /* ---- Narrow folders: a divided window, and phones ---- */
 
-@container (max-width: 560px) {
+@container (max-width: 620px) {
+  .columns,
+  .rows {
+    --before: 8px;
+    --after: 8px;
+  }
+
   .columns,
   [data-view="details"] .row {
-    grid-template-columns: minmax(0, 1fr) var(--time, 124px) var(--size, 78px);
+    grid-template-columns: minmax(0, 1fr) var(--time, 138px) var(--size, 92px);
   }
 
   .columns > :nth-child(3),
@@ -943,7 +1053,7 @@
 @container (max-width: 460px) {
   .columns,
   [data-view="details"] .row {
-    grid-template-columns: minmax(0, 1fr) var(--size, 84px);
+    grid-template-columns: minmax(0, 1fr) var(--size, 92px);
   }
 
   .columns > :nth-child(2),

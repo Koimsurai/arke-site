@@ -15,9 +15,10 @@ const MB = 1048576;
 
 /** The files get the numbers from `first` on. */
 export function siteFiles(t: TFunction, first: number): SiteFile[] {
+  const bytesOf = (text: string) => new TextEncoder().encode(text).length;
   const files: [PartId, string, Kind, number][] = [
-    ['title', `${t('hero.title')}.txt`, 'text', 9],
-    ['tagline', `${t('hero.tagline')}.txt`, 'text', 36],
+    ['title', `${t('hero.title')}.txt`, 'text', bytesOf(t('hero.title'))],
+    ['tagline', `${t('hero.tagline')}.txt`, 'text', bytesOf(t('hero.tagline'))],
     ['download', `${t('hero.download')}.exe`, 'installer', 17.2 * MB],
     ['nav', `${t('site.nav')}.url`, 'link', 212],
     ['rainbow', t('site.rainbow'), 'folder', 0],

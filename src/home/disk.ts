@@ -1,4 +1,5 @@
 import type { TFunction } from 'i18next';
+import { localNow } from './format';
 import { byKey, FILE_COUNT, kindIndex, KINDS, kindOfName, NEWEST, type Library, type SortKey } from './library';
 import type { NameBook } from './names';
 import { labelOf, siteFiles, type SiteFile } from './site-files';
@@ -65,8 +66,6 @@ const SITE = 'arke.page';
 
 const stateOf = ({ name, place, from }: Item): State => ({ name, place, from });
 const extensionOf = (name: string) => /\.[^.]*$/.exec(name)?.[0] ?? '';
-/** Dates are read as UTC everywhere, so this is the visitor's own time. */
-const now = () => Date.now() - new Date().getTimezoneOffset() * 60_000;
 
 /** All folders and files of the window, and what has been done to them. */
 export class Disk {
@@ -112,7 +111,7 @@ export class Disk {
 
   private make(name: string, place: Place | null, more: Partial<Item>): Item {
     const kind = more.opens ? FOLDER : kindIndex(kindOfName(name));
-    return { id: this.next++, name, kind, time: now(), size: 0, from: null, ...more, place };
+    return { id: this.next++, name, kind, time: localNow(), size: 0, from: null, ...more, place };
   }
 
   // ---- What there is ----
@@ -151,6 +150,16 @@ export class Disk {
     if (place === 'rainbow') count += this.counts[HERE];
     if (place === 'bin') count += this.counts[BINNED];
     return count;
+  }
+
+  /** Everything that can be found somewhere, except for the files of the rainbow. */
+  all(): Item[] {
+    return [...this.items.values()].filter(({ place }) => place !== null && place !== 'bin' && this.exists(place));
+  }
+
+  /** Files of the rainbow left it or came back in the real Arke. */
+  follow(ids: number[], here: boolean) {
+    this.shift(ids, here ? BINNED : HERE, here ? HERE : BINNED);
   }
 
   /** A folder is there as long as it and all folders around it are. */

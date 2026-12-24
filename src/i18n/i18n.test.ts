@@ -106,15 +106,18 @@ test('numbers are written the way each language writes them', () => {
   expect(formatSize(1.5 * 1_048_576, 'ru')).toBe('1,5 MB');
 });
 
-test('dates look like those of a Windows in that language', () => {
+test('dates say as much as they have to', () => {
   const evening = Date.UTC(2026, 11, 3, 21, 5);
-  expect(formatTime(evening, 'zh-TW')).toBe('2026/12/3 21:05');
-  expect(formatTime(evening, 'en')).toBe('12/3/2026 9:05 PM');
-  expect(formatTime(Date.UTC(2026, 0, 3, 0, 5), 'en')).toBe('1/3/2026 12:05 AM');
-  expect(formatTime(evening, 'ja')).toBe('2026/12/03 21:05');
-  expect(formatTime(evening, 'ko')).toBe('2026-12-03 오후 9:05');
-  expect(formatTime(evening, 'de')).toBe('03.12.2026 21:05');
-  expect(formatTime(evening, 'pt-BR')).toBe('03/12/2026 21:05');
+  const written = (locale: Locale, now: number) => formatTime(evening, locale, now);
+  expect(written('en', evening + 60_000)).toBe('Today 21:05');
+  // Less than a day later, but on the next one.
+  const morning = Date.UTC(2026, 11, 4, 8);
+  expect(written('zh-TW', morning)).toBe('昨天 21:05');
+  expect(written('de', morning)).toBe('Gestern 21:05');
+  const christmas = Date.UTC(2026, 11, 25);
+  expect(written('zh-TW', christmas)).toBe('12 月 3 日');
+  expect(written('en', christmas)).toBe('Dec 3');
+  expect(written('en', Date.UTC(2027, 0, 9))).toBe('Dec 3, 2026');
   expect(formatDay('2026-12-03', 'zh-CN')).toBe('2026/12/3');
   expect(formatDay('2026-12-03', 'en')).toBe('Dec 3, 2026');
   expect(formatDay('2026-12-03', 'de')).toBe('03.12.2026');

@@ -8,6 +8,15 @@ SIL Open Font License 1.1.
 The pictures in `src/assets/photos` are not photographs. `scripts/photos/render.mjs` draws them with
 `scene.glsl`; no other pictures are used in them.
 
+## Arke in the browser
+
+`arke-web/std` has files of the [Rust standard library](https://github.com/rust-lang/rust) with changes,
+and `arke-web/arke.patch` contains `gpui-pre-web` (from [GPUI](https://github.com/zed-industries/zed)) and
+[parking_lot_core](https://github.com/Amanieu/parking_lot), also with changes. The standard library and
+parking_lot_core are under the MIT License or the Apache License 2.0, gpui-pre-web is under the Apache
+License 2.0. The patch has their license texts, and every build has those of all of Arke's parts in
+`licenses.txt`.
+
 ## Hash without Sine
 
 The function `h2` in `scripts/photos/scene.glsl` is `hash12` from
