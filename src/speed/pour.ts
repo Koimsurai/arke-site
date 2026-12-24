@@ -1,8 +1,9 @@
 import { arrivalOf } from '@/home/arrival';
-import { find, listenUntil } from '@/home/dom';
+import { find, listenUntil, newest } from '@/home/dom';
 import { formatCount, formatSeconds, formatSize } from '@/home/format';
 import { gapBelow, type Rect } from '@/home/geometry';
 import { folderIcon, kindIcon } from '@/home/icons';
+import type { Kind } from '@/home/library';
 import { Pacer } from '@/home/pacer';
 import { seededRandom } from '@/home/random';
 import { seconds } from '@/home/sky';
@@ -24,6 +25,7 @@ const FOLDER = -1;
 /** The texts that change while a task runs. */
 export interface PourTexts {
   items: (count: number) => string;
+  kind: (kind: Kind) => string;
   folder: string;
 }
 
@@ -44,9 +46,8 @@ interface Side {
   filledAt: number | null;
 }
 
-/** Parts of the flight: where the head of the stream waits under the first screen, above the title, and at a window. */
+/** Parts of the flight: where the head of the stream waits under the first screen, and at a window. */
 const HIDDEN = 0.16;
-const QUEUE = 0.24;
 const ABOVE_WINDOW = 0.8;
 
 const smooth = (x: number): number => {
@@ -139,21 +140,21 @@ export class Pour {
     });
 
     const seen = new IntersectionObserver(
-      ([entry]) => {
+      newest((entry) => {
         // On a low screen the section never shows as a whole, so filling the view counts as well.
         const filled = entry.intersectionRect.height / (entry.rootBounds?.height ?? window.innerHeight);
         this.visible = Math.max(entry.intersectionRatio, filled);
         // The first time it starts by itself, as if someone had pressed the keys.
         if (this.visible >= 0.6 && !this.autoStart) this.autoStart = window.setTimeout(() => this.start(), 150);
-      },
+      }),
       { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
     // The picture begins under the window of the first screen. One that only touches the view counts as intersecting too.
     const drawn = new IntersectionObserver(
-      ([entry]) => {
+      newest((entry) => {
         this.inView = entry.intersectionRatio > 0;
         this.schedule();
-      },
+      }),
       { threshold: [0, 0.0001] },
     );
     seen.observe(section);
@@ -202,6 +203,8 @@ export class Pour {
       });
     }
     this.startedAt = null;
+    // With none in the air the next round begins right now, or a task would wait for the end of one that nobody sees.
+    if (Math.max(...this.heads) === 0) this.epoch = seconds();
     for (const side of this.sides) {
       side.filledAt = null;
       side.selected = this.task.asFolder ? FOLDER : null;
@@ -340,19 +343,20 @@ export class Pour {
     // Without a window to hide under, the head stays out of sight until someone scrolls.
     const hidden = HIDDEN * (1 - smooth(this.uncovered));
     const waiting = hidden + (ABOVE_WINDOW - hidden) * smooth(scrolled / 0.8);
-    RACERS.forEach((racer, i) => {
+    RACERS.forEach((_, i) => {
       const running = startedAt !== null && elapsed >= 0;
-      // Now they land, which is not a matter of the head any more. Deleted files go up where these would come down.
-      if (task.removes || (running && elapsed < task[racer])) {
+      // Now they land, which is not a matter of the head any more, and no others follow. Deleted files go up where these
+      // would come down.
+      if (task.removes || running) {
         heads[i] = 0;
         return;
       }
-      if (startedAt !== null && !running) {
+      if (startedAt !== null) {
         const { at, heads: from } = this.setOff;
         heads[i] = from[i] + (1 - from[i]) * Math.max(0, 1 + elapsed / (startedAt - at)) ** 1.3;
         return;
       }
-      const way = (running ? QUEUE : waiting) - heads[i];
+      const way = waiting - heads[i];
       // Never much faster than the files themselves.
       heads[i] += Math.min(way * (1 - Math.exp(-passed * 4)), (passed / FLIGHT) * 1.4);
     });
@@ -391,9 +395,12 @@ export class Pour {
       .map((id, i) => {
         const selected = id === side.selected ? ' selected' : '';
         const row = `<div class="poured${selected}" data-file="${id}" style="top:${(top + i) * ROW}px${arrivalOf(i, age)}">`;
-        if (id === FOLDER) return `${row}${folderIcon}<span>${this.texts.folder}</span><span></span></div>`;
+        const { texts, locale } = this;
+        if (id === FOLDER) {
+          return `${row}${folderIcon}<span>${texts.folder}</span><span>${texts.kind('folder')}</span><span></span></div>`;
+        }
         const { name, kind, size } = (task.asFolder ? NEIGHBOURS : files)[id];
-        return `${row}${kindIcon(kind)}<span>${name}</span><span>${formatSize(size, this.locale)}</span></div>`;
+        return `${row}${kindIcon(kind)}<span>${name}</span><span>${texts.kind(kind)}</span><span>${formatSize(size, locale)}</span></div>`;
       })
       .join('');
   }

@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "ユーザーフォルダー",
+    "desktop": "デスクトップ",
+    "downloads": "ダウンロード",
+    "documents": "ドキュメント"
+  },
+  "col": {
+    "location": "場所"
+  },
+  "search": {
+    "results_in": "{{place}} の検索結果"
+  },
+  "filter": {
+    "computer_placeholder": "PC を検索"
+  },
+  "menu": {
+    "cut": "切り取り",
+    "copy": "コピー",
+    "paste": "貼り付け",
+    "paste_into": "フォルダーに貼り付け",
+    "rename": "名前の変更",
+    "delete": "削除",
+    "open": "開く",
+    "open_in_new_tab": "新しいタブで開く",
+    "open_in_split": "分割ペインで開く",
+    "move_to_new_folder": "新しいフォルダーに移動",
+    "compress": "「{{name}}」に圧縮",
+    "extract_here": "ここに展開",
+    "add_to_shelf": "シェルフに追加",
+    "copy_path": "パスのコピー",
+    "properties": "プロパティ",
+    "new": "新規作成",
+    "new_sub_folder": "フォルダー",
+    "new_text_file": "新しいテキスト ドキュメント",
+    "view": "表示",
+    "refresh": "最新の情報に更新",
+    "undo": "元に戻す",
+    "select_all": "すべて選択"
+  },
+  "ctx": {
+    "view_details": "詳細",
+    "view_list": "一覧",
+    "view_icons": "大アイコン",
+    "view_photos": "写真",
+    "new_folder": "新しいフォルダー",
+    "split_on": "2 つのペインに分割"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "close": "ウィンドウを閉じる"
+  },
+  "drive": {
+    "local": "ローカル ディスク"
+  },
+  "recycle": {
+    "title": "ごみ箱",
+    "empty": "ごみ箱は空です",
+    "restore": "元に戻す",
+    "purge": "完全に削除",
+    "restore_all": "すべて元に戻す",
+    "empty_bin": "ごみ箱を空にする",
+    "col_from": "元の場所",
+    "col_deleted": "削除日時"
+  },
+  "shelf": {
+    "title": "シェルフ",
+    "empty": "別々のフォルダーからファイルをここにドラッグして、あとでまとめてコピーや移動ができます。元のファイルはそのままです。",
+    "copy_here": "ここにコピー",
+    "move_here": "ここに移動",
+    "clear": "シェルフをクリア",
+    "remove": "シェルフから削除"
+  },
+  "ops": {
+    "new_folder_name": "新しいフォルダー",
+    "new_text_file_name": "新しいテキスト ドキュメント"
+  },
+  "settings": {
+    "title": "設定",
+    "appearance": "外観",
+    "show_extensions": "ファイル名拡張子を表示",
+    "sort_by": "並べ替え",
+    "ascending": "昇順",
+    "descending": "降順",
+    "folders": "フォルダー",
+    "folders_first": "並べ替えの向きに従う",
+    "folders_always_first": "常に先頭",
+    "folders_mixed": "ファイルと混在"
+  },
+  "home": {
+    "title": "ホーム",
+    "recent": "最近使用したファイル",
+    "drives": "ドライブ",
+    "space": "{{total}} 中 {{free}} が空き"
+  },
+  "sidebar": {
+    "this_pc": "PC",
+    "network": "ネットワーク",
+    "network_hint": "開いた共有フォルダーがここに表示されます",
+    "favorites": "お気に入り",
+    "tabs": "タブ",
+    "new_tab": "新しいタブ"
+  },
+  "cmd": {
+    "refresh": "最新の情報に更新",
+    "quick_look": "クイックルック",
+    "toggle_sidebar": "サイドバーの折りたたみ / 展開"
+  }
+}

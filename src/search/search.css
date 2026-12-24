@@ -33,68 +33,28 @@
   text-align: center;
 }
 
-.finder-window {
-  width: min(780px, 100%);
+/* The ribbon passes behind it, and only a little of its light comes through. */
+.finder-window.arke {
+  grid-template-rows: 48px auto;
+  grid-template-columns: 208px minmax(0, 1fr);
+  width: min(920px, 100%);
   margin-top: 24px;
-  overflow: hidden;
-  border-radius: 12px;
+  background: rgba(16, 16, 18, 0.93);
 }
 
-.flat .finder-window {
-  background: #101113;
-  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
-}
-
-.finder-bar {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  height: 52px;
-  padding: 0 16px;
-  color: rgba(var(--grey), 0.6);
-}
-
-.finder-bar img {
-  width: 18px;
-  height: 18px;
-}
-
-.finder-bar svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-}
-
-.finder-bar label {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: 9px;
-  min-width: 0;
-  max-width: 500px;
-  height: 34px;
-  margin: 0 auto;
-  padding: 0 5px 0 11px;
-  border-radius: 7px;
+.finder .search {
+  flex-basis: 460px;
+  padding-right: 4px;
   background: rgba(var(--grey), 0.075);
-  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.4);
-  cursor: text;
+  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.45);
 }
 
-.finder-bar label:focus-within {
+.finder .search:focus-within {
   background: rgba(var(--grey), 0.1);
-  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.85);
+  box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.9);
 }
 
-.finder-bar input {
-  flex: 1;
-  min-width: 0;
-  outline: 0;
-  color: #f2f3f5;
-  font-size: 14px;
-}
-
-.finder-bar button {
+.finder .search button {
   display: grid;
   width: 24px;
   height: 24px;
@@ -103,21 +63,21 @@
   visibility: hidden;
 }
 
-.finder-bar button svg {
+.finder .search button svg {
   width: 12px;
   height: 12px;
 }
 
-.asked .finder-bar button {
+.asked .search button {
   visibility: visible;
 }
 
-.finder-bar button:hover {
+.finder .search button:hover {
   background: rgba(var(--grey), 0.12);
   color: #f2f3f5;
 }
 
-.finder-bar .scope {
+.finder .scope {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -130,17 +90,7 @@
   white-space: nowrap;
 }
 
-.finder-bar .scope svg {
-  width: 14px;
-  height: 14px;
-}
-
-.finder-bar .controls {
-  display: flex;
-  gap: 18px;
-}
-
-.finder-bar .controls svg {
+.finder .scope svg {
   width: 14px;
   height: 14px;
 }
@@ -148,7 +98,7 @@
 .finder-heads,
 .found {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 122px 68px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 122px 68px;
   align-items: center;
   column-gap: 14px;
 }
@@ -172,7 +122,8 @@
 
 .finder-list {
   position: relative;
-  height: round(down, clamp(270px, 45vh, 540px), 30px);
+  /* What the rest of the screen leaves, in whole rows. */
+  height: round(down, clamp(270px, 100vh - 450px, 720px), 30px);
   margin-top: 4px;
   outline: 0;
   overflow-y: auto;
@@ -223,7 +174,7 @@
 }
 
 .found.selected {
-  background: rgba(251, 146, 60, 0.17);
+  background: var(--selected);
   color: rgba(var(--grey), 0.77);
 }
 
@@ -264,35 +215,7 @@
 }
 
 .examples {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 2px 20px;
-  width: min(720px, 100%);
-  margin-top: auto;
-  padding-top: 24px;
-}
-
-.examples button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  height: 32px;
-  padding: 0 14px;
-  border-radius: 6px;
-  color: rgba(var(--grey), 0.66);
-  font-size: 13px;
-  text-align: left;
-}
-
-.examples button:hover {
-  background: rgba(var(--grey), 0.07);
-}
-
-.examples code {
-  color: #e6e8eb;
-  font: inherit;
-  white-space: nowrap;
+  width: min(1040px, 100%);
 }
 
 .finder-note {
@@ -315,7 +238,7 @@
   color: #fff;
 }
 
-.finder :is(.examples button, .finder-bar button):focus-visible {
+.finder .search button:focus-visible {
   outline: 2px solid var(--color-signal);
 }
 
@@ -326,7 +249,7 @@
   }
 
   .finder-list {
-    height: round(down, clamp(270px, 34vh, 480px), 30px);
+    height: round(down, clamp(270px, 100vh - 600px, 600px), 30px);
   }
 }
 
@@ -344,17 +267,28 @@
     margin-top: 20px;
   }
 
-  .finder-bar {
-    padding: 0 9px;
+  .finder-window.arke {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .finder .title-bar {
+    padding: 0 8px;
+  }
+
+  .finder .main {
+    margin: 0 6px 6px;
   }
 
   /* Phones zoom into boxes with smaller text. */
-  .finder-bar input {
+  .finder .search input {
     font-size: 16px;
   }
 
-  .finder-bar img,
-  .finder-bar .controls {
+  .finder .search {
+    flex: 1;
+  }
+
+  .finder :is(.side, .logo, .title-bar .tool, .path-bar) {
     display: none;
   }
 
@@ -369,10 +303,6 @@
   }
 
   .examples {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .examples button {
-    height: 40px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

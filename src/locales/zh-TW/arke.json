@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "使用者資料夾",
+    "desktop": "桌面",
+    "downloads": "下載",
+    "documents": "文件"
+  },
+  "col": {
+    "location": "位置"
+  },
+  "search": {
+    "results_in": "「{{place}}」的搜尋結果"
+  },
+  "filter": {
+    "computer_placeholder": "搜尋整台電腦"
+  },
+  "menu": {
+    "cut": "剪下",
+    "copy": "複製",
+    "paste": "貼上",
+    "paste_into": "貼到資料夾",
+    "rename": "重新命名",
+    "delete": "刪除",
+    "open": "開啟",
+    "open_in_new_tab": "在新分頁開啟",
+    "open_in_split": "在分割窗格開啟",
+    "move_to_new_folder": "移到新資料夾",
+    "compress": "壓縮成「{{name}}」",
+    "extract_here": "解壓縮到此處",
+    "add_to_shelf": "加到暫存架",
+    "copy_path": "複製路徑",
+    "properties": "內容",
+    "new": "新增",
+    "new_sub_folder": "資料夾",
+    "new_text_file": "新增文字文件",
+    "view": "檢視",
+    "refresh": "重新整理",
+    "undo": "復原",
+    "select_all": "全選"
+  },
+  "ctx": {
+    "view_details": "詳細資料",
+    "view_list": "清單",
+    "view_icons": "大圖示",
+    "view_photos": "相片",
+    "new_folder": "新增資料夾",
+    "split_on": "分割成兩個窗格"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "close": "關閉視窗"
+  },
+  "drive": {
+    "local": "本機磁碟"
+  },
+  "recycle": {
+    "title": "資源回收筒",
+    "empty": "資源回收筒是空的",
+    "restore": "還原",
+    "purge": "永久刪除",
+    "restore_all": "全部還原",
+    "empty_bin": "清空資源回收筒",
+    "col_from": "原來的位置",
+    "col_deleted": "刪除日期"
+  },
+  "shelf": {
+    "title": "暫存架",
+    "empty": "從不同資料夾拖檔案到這裡，之後再一起複製或移動。原檔不會動。",
+    "copy_here": "複製到這裡",
+    "move_here": "移動到這裡",
+    "clear": "清空暫存架",
+    "remove": "從暫存架移除"
+  },
+  "ops": {
+    "new_folder_name": "新增資料夾",
+    "new_text_file_name": "新增文字文件"
+  },
+  "settings": {
+    "title": "設定",
+    "appearance": "外觀",
+    "show_extensions": "顯示副檔名",
+    "sort_by": "排序方式",
+    "ascending": "遞增",
+    "descending": "遞減",
+    "folders": "資料夾",
+    "folders_first": "跟著排序方向",
+    "folders_always_first": "永遠在最前面",
+    "folders_mixed": "和檔案一起排"
+  },
+  "home": {
+    "title": "首頁",
+    "recent": "最近使用的檔案",
+    "drives": "磁碟",
+    "space": "剩餘 {{free}}，共 {{total}}"
+  },
+  "sidebar": {
+    "this_pc": "此電腦",
+    "network": "網路",
+    "network_hint": "開啟過的共用資料夾會顯示在這裡",
+    "favorites": "最愛",
+    "tabs": "分頁",
+    "new_tab": "新分頁"
+  },
+  "cmd": {
+    "refresh": "重新整理",
+    "quick_look": "快速預覽",
+    "toggle_sidebar": "收合或展開側邊欄"
+  }
+}

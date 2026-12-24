@@ -2,17 +2,20 @@ import type { TFunction } from 'i18next';
 import type { Locale } from '@/i18n/locales';
 import { textsIn } from '@/i18n/texts';
 import { stageNow } from '@/stage/current';
-import { find, listenUntil, type Listen } from './dom';
+import { Actions } from './actions';
+import { Disk } from './disk';
+import { find, listenUntil, newest, type Listen } from './dom';
 import { Explorer } from './explorer';
 import { BOW_INNER, BOW_WIDTH, measure, type Geometry, type Rect } from './geometry';
-import { Library } from './library';
-import { ContextMenu, type Command } from './menu';
+import { FILE_COUNT, Library } from './library';
+import { ContextMenu } from './menu';
 import { Orbit } from './orbit';
 import { Pacer } from './pacer';
 import { Preview } from './preview';
 import { seededRandom, type Random } from './random';
+import { RealWindow } from './real/window';
 import { Shards } from './shards';
-import { isDaytime, labelOf, siteFiles, type PartId, type SiteFile } from './site-files';
+import { isDaytime, labelOf, type PartId, type SiteFile } from './site-files';
 import { Sky, seconds } from './sky';
 import { IconImages, trace } from './trace';
 import { graphicsAwake } from './wake';
@@ -21,11 +24,8 @@ import { tellWindowGone } from './window-gone';
 /** Pixels the pointer moves before a press becomes a drag. */
 const DRAG_START = 6;
 const GRABBABLE: PartId[] = ['title', 'tagline', 'download', 'nav'];
-
-type Step =
-  | { kind: 'parts'; files: SiteFile[] }
-  | { kind: 'library'; ids: number[] }
-  | { kind: 'rename'; file: SiteFile; name: string };
+/** Seconds without a click, a key or a turn of the wheel before the real Arke may take the place of the light one. */
+const CALM = 1.2;
 
 /** The files of the last visit, with the language of their names. */
 let made: { locale: Locale; library: Library } | null = null;
@@ -37,9 +37,13 @@ class HeroScene {
   private readonly files: SiteFile[];
   private readonly parts: Partial<Record<PartId, (HTMLElement | SVGElement)[]>>;
   private readonly library: Library;
+  private readonly disk: Disk;
   private readonly explorer: Explorer;
+  private readonly actions: Actions;
+  /** The pane on the right, and the card that shows one file large. */
   private readonly preview: Preview;
-  private readonly menu: ContextMenu;
+  private readonly card: Preview;
+  private readonly cardElement: HTMLElement;
   private readonly orbit: Orbit;
   /** Both come a moment after the page, and never without a graphics card. */
   private sky: Sky | null = null;
@@ -53,15 +57,21 @@ class HeroScene {
   private readonly panel: HTMLElement;
 
   private geometry: Geometry;
-  private readonly history: Step[] = [];
   /** Deletes of several parts are spread out a little; undo cancels the ones still to come. */
   private pending: number[] = [];
   private dragged: [number, number] = [0, 0];
   /** Right after a delete the row under the pointer changes; don't mark that one. */
   private quietUntil = 0;
   private frame = 0;
+  /** How far the window has grown, from 0 to 1 when it is maximized. */
+  private grown = 0;
+  private growing = 0;
   /** Keys belong to the first screen only while some of it can be seen. */
   private onScreen = true;
+  /** The real Arke, on computers that can run it. */
+  private real: RealWindow | null = null;
+  /** When the light window was last used. */
+  private used = 0;
 
   constructor(
     private readonly hero: HTMLElement,
@@ -71,8 +81,8 @@ class HeroScene {
   ) {
     if (this.oldSky) hero.prepend(this.oldSky);
     this.listen = listenUntil(signal);
-    this.files = siteFiles(t);
     this.panel = find(hero, '#window');
+    this.cardElement = find(hero, '#look');
     this.marker = find(hero, '#marker');
     this.dot = find(hero, '#bow-dot');
     this.parts = {
@@ -88,7 +98,14 @@ class HeroScene {
     const { names } = textsIn(locale);
     if (made?.locale !== locale) made = { locale, library: new Library(random, names) };
     this.library = made.library;
-    this.library.removed.fill(0);
+    this.disk = new Disk(t, names, this.library, (ids, here) => {
+      if (here) this.sky?.bringBack(ids);
+      else {
+        this.sky?.feed();
+        this.sky?.drop(ids);
+      }
+    });
+    this.files = this.disk.site;
     // A bow that comes along from another page is there first: building the sky would make it stumble.
     void Promise.all([graphicsAwake(), stageNow()?.still()]).then(() => {
       if (!signal.aborted) this.light(random);
@@ -98,29 +115,40 @@ class HeroScene {
     this.orbit = new Orbit(
       hero,
       () => this.geometry,
-      () => ({ download: !this.file('download').gone, undo: this.history.length > 0 }),
+      () => ({ download: !this.file('download').gone, undo: this.canUndo }),
       this.reduced,
     );
     this.explorer = new Explorer({
       window: this.panel,
       t,
       locale,
-      library: this.library,
-      book: names,
-      files: this.files,
+      disk: this.disk,
       listen: this.listen,
       onChange: () => this.selectionChanged(),
       onScroll: () => this.placeDot(),
-      onWorkspaces: (button, above) => this.menu.openWorkspaces(button, above, this.explorer.workspaceRows()),
+      onWorkspaces: (button, above) => {
+        const rows = this.explorer.workspaceRows().map(({ id, name, icon, tabs, now }) => {
+          return { label: name, icon, keys: tabs, on: now, run: () => this.explorer.openWorkspace(id) };
+        });
+        menu.openBy(button, rows, above);
+      },
+      onGrab: (e) => this.actions.grab(e),
     });
-    this.preview = new Preview(this.panel, t, locale, this.explorer, this.files);
-    this.menu = new ContextMenu({
+    const menu = new ContextMenu({ hero, listen: this.listen, onEscape: () => this.explorer.pane.focus() });
+    this.preview = new Preview(find(hero, '.preview'), t, locale, this.explorer, this.disk);
+    this.card = new Preview(this.cardElement, t, locale, this.explorer, this.disk, true);
+    this.actions = new Actions({
+      window: this.panel,
       hero,
       t,
       listen: this.listen,
-      run: (command) => this.run(command),
-      openWorkspace: (id) => this.explorer.openWorkspace(id),
-      onEscape: () => this.explorer.focus(),
+      disk: this.disk,
+      explorer: this.explorer,
+      menu,
+      onMoved: () => this.filesMoved(),
+      onNaming: (id, name) => this.naming(id, name),
+      openPart: (id) => this.openPart(id),
+      look: (details) => this.look(details),
     });
 
     this.wireWindow();
@@ -129,8 +157,7 @@ class HeroScene {
     for (const part of GRABBABLE) this.wireDragging(part);
 
     this.layout();
-    this.explorer.renderChrome();
-    this.explorer.refresh();
+    this.explorer.start();
     this.listen(window, 'resize', () => this.layout());
     // The Chinese font comes in many small pieces, so measure the text again whenever some arrive.
     this.listen(document.fonts, 'loadingdone', () => {
@@ -143,11 +170,13 @@ class HeroScene {
     // Nothing is drawn while the first screen is scrolled out of sight.
     // Sections that only touch count as intersecting too, hence the second threshold: it reports that last pixel.
     const visible = new IntersectionObserver(
-      ([entry]) => {
+      newest((entry) => {
         cancelAnimationFrame(this.frame);
         this.onScreen = entry.intersectionRatio > 0;
         if (this.onScreen) this.frame = requestAnimationFrame(this.draw);
-      },
+        // Further down the page the keys scroll again.
+        else if (this.real?.hasFocus) this.real.blur();
+      }),
       { threshold: [0, 0.0001] },
     );
     visible.observe(hero);
@@ -158,9 +187,96 @@ class HeroScene {
       visible.disconnect();
       this.orbit.stop();
       cancelAnimationFrame(this.frame);
+      cancelAnimationFrame(this.growing);
       const stage = stageNow();
       if (stage) stage.photograph = null;
     });
+    void this.bringReal(locale, signal);
+  }
+
+  // ---- The real Arke ----
+
+  /** The light window is there at once and works everywhere. Behind it the real one is loaded where it runs well. */
+  private async bringReal(locale: Locale, signal: AbortSignal) {
+    const { panel, disk, library, explorer, listen } = this;
+    const before = RealWindow.waiting(locale);
+    if (before) {
+      this.use(before, signal, false);
+      return;
+    }
+    for (const type of ['pointerdown', 'keydown', 'wheel', 'input']) {
+      listen(panel, type, () => (this.used = seconds()), { capture: true, passive: true });
+    }
+    // Who never moves a mouse is a robot, or reads with the keys or a screen reader: a window made of text is better.
+    await new Promise<void>((resolve) => {
+      listen<PointerEvent>(window, 'pointermove', (e) => {
+        if (e.pointerType === 'mouse' && this.sky?.ready) resolve();
+      });
+    });
+    const real = await RealWindow.takeOver({
+      panel,
+      disk,
+      library,
+      locale,
+      state: () => explorer.state,
+      nameOf: explorer.nameOf,
+      moment: () => this.calm(signal),
+    });
+    if (real && !signal.aborted) this.use(real, signal, true);
+  }
+
+  /** Waits until nobody is in the middle of something, or has files deleted that the real Arke knows nothing of. */
+  private async calm(signal: AbortSignal): Promise<boolean> {
+    const { disk, explorer, hero, cardElement } = this;
+    const busy = () =>
+      document.hidden ||
+      disk.canUndo ||
+      explorer.pane.editing !== null ||
+      explorer.pane.query !== '' ||
+      !cardElement.hidden ||
+      !find(hero, '#menu').hidden ||
+      !find(hero, '#ghost').hidden ||
+      hero.matches('.dragging') ||
+      seconds() - this.used < CALM;
+    while (!signal.aborted && busy()) await new Promise((resolve) => setTimeout(resolve, 200));
+    return !signal.aborted;
+  }
+
+  private use(real: RealWindow, signal: AbortSignal, fade: boolean) {
+    const { panel, disk } = this;
+    const { activeElement } = document;
+    const focused = activeElement === document.body || panel.contains(activeElement);
+    this.real = real;
+    real.show(
+      panel,
+      disk,
+      {
+        onFiles: () => this.filesMoved(),
+        onRainbow: (ids, here) => {
+          disk.follow(ids, here);
+          this.settle();
+        },
+        onSelect: (place, ids) => {
+          this.sky?.highlight(new Set(place === 'rainbow' ? ids : []));
+          this.mark(this.files.find(({ id }) => place === 'site' && id === ids[0]) ?? null);
+        },
+        onChanges: () => this.settle(),
+        onCaption: (button) => this.caption(button),
+      },
+      signal,
+      fade,
+    );
+    this.placeDot();
+    if (focused && this.onScreen) real.focus();
+  }
+
+  private get canUndo(): boolean {
+    return this.real ? this.real.canUndo : this.disk.canUndo;
+  }
+
+  private undo() {
+    if (this.real) this.real.undo();
+    else this.actions.undo();
   }
 
   /** Brings in the picture behind the page. */
@@ -216,12 +332,67 @@ class HeroScene {
 
   private layout() {
     this.geometry = measure(this.hero.clientWidth, this.hero.clientHeight);
-    const { x, y, width, height } = this.geometry.window;
-    Object.assign(this.panel.style, { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px` });
-    this.panel.classList.toggle('slim', width < 1040);
+    this.placeWindow();
     this.sky?.resize(this.geometry);
     this.orbit.layout();
     this.explorer.renderRows();
+  }
+
+  /** The window between its own place and all the room below the menu of the page. */
+  private placeWindow() {
+    const { width, height } = this.geometry;
+    const { window: own } = measure(width, height);
+    const between = (from: number, to: number) => Math.round(from + (to - from) * this.grown);
+    const place = {
+      x: between(own.x, 12),
+      y: between(own.y, 68),
+      width: between(own.width, width - 24),
+      height: between(own.height, height - 80),
+    };
+    this.geometry.window = place;
+    Object.assign(this.panel.style, {
+      left: `${place.x}px`,
+      top: `${place.y}px`,
+      width: `${place.width}px`,
+      height: `${place.height}px`,
+    });
+    this.panel.classList.toggle('slim', place.width < 1040);
+    this.panel.classList.toggle('large', this.grown > 0);
+  }
+
+  private maximize(large: boolean) {
+    cancelAnimationFrame(this.growing);
+    const [from, since, duration] = [this.grown, performance.now(), this.reduced ? 1 : 240];
+    const step = () => {
+      const done = Math.min(1, (performance.now() - since) / duration);
+      this.grown = from + ((large ? 1 : 0) - from) * (1 - (1 - done) ** 3);
+      this.placeWindow();
+      this.explorer.renderRows();
+      if (done < 1) this.growing = requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  /** The three buttons at the top right. A window that is closed can be brought back like everything else. */
+  private caption(button: string | undefined) {
+    if (button === 'max' || (button === 'min' && this.grown)) this.maximize(!this.grown);
+    else {
+      cancelAnimationFrame(this.growing);
+      this.grown = 0;
+      this.placeWindow();
+      this.remove('window');
+    }
+  }
+
+  /** Deletes the file of a part of the page. */
+  private remove(part: PartId) {
+    const file = this.file(part);
+    // It tells what became of it (`use`).
+    if (this.real) this.real.remove(file);
+    else {
+      this.disk.remove([file.id]);
+      this.filesMoved();
+    }
   }
 
   private file(part: PartId): SiteFile {
@@ -230,22 +401,25 @@ class HeroScene {
     return file;
   }
 
-  private selectedFile(): SiteFile | undefined {
-    const { place, only } = this.explorer;
-    return place === 'site' && only ? this.files[only.id] : undefined;
-  }
-
-  /** Only the page itself and the rainbow can be changed; the other folders are there to look at. */
-  private get canChange(): boolean {
-    return this.explorer.place === 'site' || this.explorer.place === 'rainbow';
-  }
-
   private selectionChanged() {
     this.preview.show();
+    this.actions.update();
+    if (!this.cardElement.hidden) {
+      if (this.explorer.only) this.card.show();
+      else this.look(null);
+    }
     const { place, selection } = this.explorer;
-    find<HTMLButtonElement>(this.panel, '#rename').disabled = !this.selectedFile();
-    find<HTMLButtonElement>(this.panel, '#delete').disabled = !selection.size || !this.canChange;
     this.sky?.highlight(place === 'rainbow' ? selection : new Set());
+  }
+
+  /** Opens the card with the selected file, and closes it if that is open already or with null. */
+  private look(details: boolean | null) {
+    const { cardElement: card, explorer } = this;
+    const open = details !== null && card.hidden && explorer.only !== undefined;
+    card.hidden = !open;
+    card.classList.toggle('details', !!details);
+    if (open) this.card.show();
+    else explorer.pane.focus();
   }
 
   /** The state of the page that follows from which files are left and what they are called. */
@@ -254,99 +428,52 @@ class HeroScene {
     if (this.sky) this.sky.dawn.goal = night.gone || isDaytime(labelOf(night)) ? 1 : 0;
     const bare = (['title', 'tagline', 'download'] as const).every((part) => this.file(part).gone);
     this.hero.classList.toggle('bare', bare);
-    this.hero.classList.toggle('can-undo', this.history.length > 0);
+    this.hero.classList.toggle('can-undo', this.canUndo);
     this.orbit.layout();
   }
 
   // ---- Delete, rename, undo ----
 
-  private run(command: Command) {
-    if (command === 'rename') this.rename(this.selectedFile());
-    else if (command === 'delete') this.remove();
-    else if (command === 'open') this.open(this.selectedFile());
-    else if (command === 'selectAll') this.explorer.selectAll();
-    else this.undo();
-  }
-
-  /** Folders open, the download goes to its page, anything else shows where it is on the page. */
-  private open(file: SiteFile | undefined) {
-    if (!file) return;
-    if (file.part === 'rainbow') this.explorer.go('rainbow');
-    else if (file.part === 'download') window.open(find(this.hero, '#download').getAttribute('href') ?? '');
+  /** Opens a file of the page: the download goes to its page, and the others show where they are. */
+  private openPart(id: number): boolean {
+    const file = this.files.find((f) => f.id === id);
+    if (!file || file.gone) return false;
+    if (file.part === 'download') window.open(find(this.hero, '#download').getAttribute('href') ?? '');
     else {
       this.mark(file);
       setTimeout(() => this.mark(null), 1100);
     }
+    return true;
   }
 
-  private remove() {
-    const { explorer } = this;
-    if (!explorer.selection.size || !this.canChange) return;
+  /** The page is what is in its folder: whatever left it goes, one thing after the other, and the rest comes back. */
+  private filesMoved() {
     this.mark(null);
     this.quietUntil = seconds() + 0.9;
-    if (explorer.place === 'site') this.removeParts();
-    else {
-      const ids = [...explorer.selection];
-      for (const id of ids) this.library.removed[id] = 1;
-      this.history.push({ kind: 'library', ids });
-      explorer.select([]);
-      this.sky?.feed();
-      this.sky?.drop(ids);
-      explorer.refresh(true);
-    }
-    this.settle();
-  }
-
-  private removeParts() {
-    const { explorer } = this;
-    const files = this.files.filter((f) => explorer.selection.has(f.id) && !f.gone);
-    const first = Math.min(...files.map((f) => explorer.rowOf(f.id)));
-    // Like Arke, select the file that moves up into the empty place.
-    const rest: SiteFile[] = [];
-    for (let row = 0; row < explorer.length; row++) {
-      const file = this.files[explorer.at(row).id];
-      if (!files.includes(file)) rest.push(file);
-    }
-    explorer.anchor = Math.max(0, Math.min(first, rest.length - 1));
-    explorer.select(rest.length ? [rest[explorer.anchor].id] : []);
-    this.history.push({ kind: 'parts', files });
-    files.forEach((file, i) => {
-      const leave = () => {
-        this.leave(file);
-        explorer.refresh(true);
-        explorer.renderChrome();
-        this.settle();
-      };
-      if (i) this.pending.push(window.setTimeout(leave, i * (files.length > 3 ? 230 : 90)));
-      else leave();
-    });
-  }
-
-  private undo() {
-    const step = this.history.pop();
-    if (!step) return;
-    const { explorer } = this;
     this.pending.forEach(clearTimeout);
     this.pending = [];
-    if (step.kind === 'parts') {
-      for (const file of step.files) if (file.gone) this.enter(file);
-      if (explorer.place === 'site') explorer.select(step.files.length === 1 ? [step.files[0].id] : []);
-    } else if (step.kind === 'library') {
-      for (const id of step.ids) this.library.removed[id] = 0;
-      this.sky?.bringBack(step.ids);
-    } else {
-      step.file.name = step.name;
-      this.showName(step.file);
+    for (const file of this.files) {
+      if (file.gone && file.place === 'site') this.enter(file);
+      if (!file.gone) this.showName(file);
     }
-    explorer.refresh(true);
-    explorer.renderChrome();
+    const left = this.files.filter((file) => !file.gone && file.place !== 'site');
+    left.forEach((file, i) => {
+      const leave = () => {
+        this.leave(file);
+        this.settle();
+      };
+      if (i) this.pending.push(window.setTimeout(leave, i * (left.length > 3 ? 230 : 90)));
+      else leave();
+    });
+    this.explorer.refresh();
     this.settle();
   }
 
   private leave(file: SiteFile) {
     const { part } = file;
     this.sky?.feed();
-    if (this.parts[part]) this.shatter(part);
+    if (part === 'window' && this.real) void this.shatterReal(this.real);
+    else if (this.parts[part]) this.shatter(part);
     if (part === 'window') {
       this.sky?.glass.jump(0);
       tellWindowGone(true);
@@ -372,68 +499,55 @@ class HeroScene {
     }
   }
 
-  private shatter(part: PartId) {
+  private shatter(part: PartId, picture?: HTMLCanvasElement | null) {
     const panel = part === 'window';
     const bounds = this.boundsOf(part);
     const elements = this.parts[part] ?? [];
     const { hero, dragged, icons } = this;
-    this.shards?.shatter(part, trace({ hero, elements, bounds, step: panel ? 1 : 0.5, dragged, panel, icons }));
+    const step = panel ? 1 : 0.5;
+    this.shards?.shatter(part, trace({ hero, elements, bounds, step, dragged, panel, picture, icons }));
     this.showPart(part, false);
+  }
+
+  /** The window of the real Arke is a picture, which takes a moment to get. */
+  private async shatterReal(real: RealWindow) {
+    const picture = await real.picture();
+    if (!this.file('window').gone) return;
+    this.shatter('window', picture);
+    real.blur();
   }
 
   private showPart(part: PartId, shown: boolean) {
     for (const element of this.parts[part] ?? []) element.style.visibility = shown ? '' : 'hidden';
-    if (shown && part === 'window') this.explorer.focus();
+    if (shown && part === 'window') (this.real ?? this.explorer.pane).focus();
   }
 
   /** Writes a file's name on the page. */
-  private showName(file: SiteFile) {
+  private showName({ part, ...file }: SiteFile) {
+    const places: Partial<Record<PartId, string>> = {
+      title: '#title',
+      tagline: '#tagline tspan',
+      download: '#download tspan',
+    };
+    const place = places[part];
+    if (!place) return;
+    const element = find(this.hero, place);
     const label = labelOf(file);
-    if (file.part === 'title') find(this.hero, '#title').textContent = label;
-    if (file.part === 'tagline') find(this.hero, '#tagline tspan').textContent = label;
-    if (file.part === 'download') find(this.hero, '#download tspan').textContent = label;
-    if (file.part === 'rainbow') this.explorer.renderChrome();
-    this.settle();
+    if (element.textContent !== label) element.textContent = label;
   }
 
-  private rename(file: SiteFile | undefined) {
-    const { explorer } = this;
+  /** A file gets another name: the page shows it while it is typed. */
+  private naming(id: number, name: string | null) {
+    const file = this.files.find((f) => f.id === id);
     if (!file || file.gone) return;
-    explorer.editing = file;
-    explorer.select([file.id]);
-    explorer.renderRows();
-    this.selectionChanged();
-    const input = explorer.rows.querySelector('input');
-    if (!input) return;
-    const old = file.name;
-    input.focus({ preventScroll: true });
-    // Like Arke, leave the extension out.
-    input.setSelectionRange(0, labelOf(file).length);
-    this.mark(file);
-
-    const finish = (keep: boolean) => {
-      if (explorer.editing !== file) return;
-      explorer.editing = null;
-      const name = input.value.trim();
-      file.name = keep && labelOf({ name, kind: file.kind }) ? name : old;
-      if (file.name !== old) this.history.push({ kind: 'rename', file, name: old });
-      this.showName(file);
-      explorer.refresh(true);
-      this.mark(null);
-      explorer.focus();
-    };
-    input.addEventListener('input', () => {
-      file.name = input.value;
-      this.showName(file);
-      this.mark(file);
-      this.preview.show();
-    });
-    input.addEventListener('keydown', (e) => {
-      e.stopPropagation();
-      if (e.key === 'Enter') finish(true);
-      if (e.key === 'Escape') finish(false);
-    });
-    input.addEventListener('blur', () => finish(true));
+    const kept = file.name;
+    if (name !== null) file.name = name;
+    this.showName(file);
+    this.settle();
+    this.mark(name === null ? null : file);
+    this.preview.show();
+    // It is only a name once the typing ends.
+    file.name = kept;
   }
 
   // ---- Files and the things on the page point at each other ----
@@ -470,31 +584,26 @@ class HeroScene {
   }
 
   private hoverRow(part: PartId | null) {
-    const { explorer } = this;
-    for (const element of explorer.rowElements()) {
-      const id = explorer.at(Number(element.dataset.row)).id;
-      element.classList.toggle('hover', explorer.place === 'site' && part !== null && this.files[id].part === part);
+    const { pane } = this.explorer;
+    const file = part && this.file(part);
+    for (const element of pane.rowElements()) {
+      element.classList.toggle('hover', !!file && pane.at(Number(element.dataset.row)).id === file.id);
     }
   }
 
   /** The orange dot on the bow: where the list is scrolled to. */
   private placeDot() {
-    const { explorer, geometry: g, sky } = this;
-    const { list } = explorer;
-    // Leave room for the scroll bar so the headers line up with the cells.
-    const lastCell = explorer.rows.querySelector('.row > :last-child');
-    const columns = find(this.panel, '#columns');
-    if (lastCell) {
-      const room = columns.getBoundingClientRect().right - lastCell.getBoundingClientRect().right;
-      columns.style.paddingRight = `${room}px`;
-    }
+    const { geometry: g, sky } = this;
+    const { pane } = this.explorer;
+    const { list } = pane;
     const shows =
-      sky && explorer.place === 'rainbow' && explorer.length && explorer.sortKey === 'time' && !explorer.searching;
-    this.dot.classList.toggle('on', !!shows && (this.reduced || sky.age > 3.4));
-    if (!shows) return;
+      sky && !this.real && pane.place === 'rainbow' && pane.length && pane.look.key === 'time' && !pane.query;
     const room = list.scrollHeight - list.clientHeight;
-    const row = Math.round((room > 0 ? list.scrollTop / room : 0) * (explorer.length - 1));
-    const angle = (sky.placeOf(explorer.at(row).id) - 0.5) * 2 * (g.span - 0.022);
+    const row = Math.round((room > 0 ? list.scrollTop / room : 0) * (pane.length - 1));
+    const id = shows ? pane.at(row).id : FILE_COUNT;
+    this.dot.classList.toggle('on', id < FILE_COUNT && (this.reduced || (sky?.age ?? 0) > 3.4));
+    if (!sky || id >= FILE_COUNT) return;
+    const angle = (sky.placeOf(id) - 0.5) * 2 * (g.span - 0.022);
     const radius = (BOW_INNER + BOW_WIDTH + 0.75) * g.degree;
     this.dot.style.transform = `translate(${g.width / 2 + Math.sin(angle) * radius}px,${g.centreY - Math.cos(angle) * radius}px)`;
   }
@@ -503,34 +612,38 @@ class HeroScene {
 
   private wireWindow() {
     const { listen, explorer, panel } = this;
-    listen(find(panel, '#rename'), 'click', () => this.rename(this.selectedFile()));
-    listen(find(panel, '#delete'), 'click', () => this.remove());
-    const toggle = find(panel, '#preview-toggle');
-    listen(toggle, 'click', () => {
-      const closed = panel.classList.toggle('no-preview');
-      toggle.classList.toggle('on', !closed);
+    const toggles = panel.querySelectorAll<HTMLElement>('.preview-toggle');
+    for (const toggle of toggles) {
+      listen(toggle, 'click', () => {
+        const closed = panel.classList.toggle('no-preview');
+        for (const each of toggles) each.classList.toggle('on', !closed);
+        explorer.renderRows();
+      });
+    }
+    listen(find(panel, '#side-toggle'), 'click', () => {
+      panel.classList.toggle('no-side');
       explorer.renderRows();
     });
-    listen<MouseEvent>(explorer.rows, 'dblclick', () => {
-      if (!explorer.editing) this.open(this.selectedFile());
+    listen<MouseEvent>(find(panel, '.title-bar'), 'click', (e) => {
+      const button = (e.target as Element).closest<HTMLElement>('[data-caption]');
+      if (button) this.caption(button.dataset.caption);
     });
-    listen<MouseEvent>(explorer.rows, 'mouseover', (e) => {
-      if (explorer.place !== 'site' || explorer.editing || seconds() < this.quietUntil) return;
-      const row = (e.target as Element).closest<HTMLElement>('.row');
-      this.mark(row ? this.files[explorer.at(Number(row.dataset.row)).id] : null);
+    listen<MouseEvent>(find(panel, '.title-bar'), 'dblclick', (e) => {
+      if (!(e.target as Element).closest('button, label')) this.caption('max');
     });
-    listen(explorer.list, 'mouseleave', () => {
-      if (!explorer.editing) this.mark(null);
+    listen<MouseEvent>(panel, 'mouseover', (e) => {
+      const { pane } = explorer;
+      if (this.real || pane.editing !== null || seconds() < this.quietUntil) return;
+      const id = explorer.paneAt(e.target as Element)?.under(e)?.id;
+      this.mark(this.files.find((file) => file.id === id) ?? null);
     });
-    listen<MouseEvent>(explorer.list, 'contextmenu', (e) => {
-      e.preventDefault();
-      if (explorer.editing) return;
-      const row = (e.target as Element).closest<HTMLElement>('.row');
-      if (row) this.menu.openForFiles(e, !!this.selectedFile(), this.canChange);
-      else {
-        explorer.clearSelection();
-        this.menu.openForFolder(e, this.history.length > 0);
-      }
+    listen(panel, 'mouseleave', () => {
+      if (explorer.pane.editing === null) this.mark(null);
+    });
+    listen<MouseEvent>(this.cardElement, 'click', (e) => {
+      const target = e.target as Element;
+      // On the dark around the card, or its button.
+      if (target === this.cardElement || target.closest('button')) this.look(null);
     });
   }
 
@@ -538,14 +651,26 @@ class HeroScene {
     this.listen<KeyboardEvent>(window, 'keydown', (e) => {
       const target = e.target as Element;
       if (target.tagName === 'INPUT' || !this.onScreen) return;
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      const { explorer, actions, real, cardElement: card } = this;
+      if (real) {
+        if (real.hasFocus) return;
+        const other = e.ctrlKey || e.metaKey || e.altKey;
+        // Its window may be what was deleted, so this one has to work without.
+        if (e.key === 'z' && (e.ctrlKey || e.metaKey)) {
+          e.preventDefault();
+          real.undo();
+        } else if (target === document.body && !other && !this.file('window').gone) real.focus();
+        return;
+      }
+      if (!card.hidden && (e.key === 'Escape' || e.key === ' ')) {
         e.preventDefault();
-        this.undo();
-      } else if (e.key === 'F2' && this.selectedFile()) {
-        e.preventDefault();
-        this.rename(this.selectedFile());
-      } else if (e.key === 'Delete') this.remove();
-      else if (e.key === 'Enter' && !target.closest('a,button,[role=button]')) this.open(this.selectedFile());
+        this.look(null);
+        return;
+      }
+      const onButton = target.closest('a,button,[role=button]') !== null;
+      if (onButton && (e.key === 'Enter' || e.key === ' ')) return;
+      if (actions.key(e, this.panel.contains(target))) e.preventDefault();
+      else if (e.key === 'Enter' && explorer.only) actions.open(explorer.only);
     });
   }
 
@@ -577,8 +702,11 @@ class HeroScene {
     const elements = this.parts[part] ?? [];
     const drag = new AbortController();
     let moving = false;
-    explorer.goToSite();
-    explorer.selectRow(explorer.rowOf(this.file(part).id));
+    if (this.real) this.real.reveal(this.file(part));
+    else {
+      explorer.goToSite();
+      explorer.pane.reveal([this.file(part).id]);
+    }
 
     const lift = (x: number, y: number) => {
       this.dragged = [x, y];
@@ -607,7 +735,7 @@ class HeroScene {
       const distance = Math.hypot(e.clientX - box.left - g.width / 2, e.clientY - box.top - g.centreY);
       if (distance >= g.rim + 6) return;
       finish(false);
-      this.remove();
+      this.remove(part);
       for (const element of elements) element.classList.remove('lifted');
       lift(0, 0);
     };

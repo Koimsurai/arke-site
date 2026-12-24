@@ -1,0 +1,107 @@
+.tries {
+  --chalk: 236, 234, 226;
+
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin-top: auto;
+  padding-top: 20px;
+}
+
+.tries button {
+  display: grid;
+  grid-template-rows: 48px auto;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 3px;
+  justify-items: center;
+  outline: 0;
+  color: rgba(var(--chalk), 0.62);
+  font: 12.5px / 1.45 var(--font-sans);
+  text-align: center;
+}
+
+.tries svg,
+.tries :is(b, code) {
+  grid-area: 1 / 1;
+}
+
+.tries svg {
+  width: 100%;
+  height: 48px;
+}
+
+.tries :is(b, code) {
+  position: relative;
+  align-self: center;
+  color: var(--color-paper);
+  font: 500 16px / 1.2 var(--font-serif);
+  letter-spacing: 0.04em;
+  transition: color 0.15s;
+}
+
+.tries span {
+  text-shadow:
+    0 0 3px #000,
+    0 0 5px #000,
+    0 0 8px #000;
+}
+
+.tries path {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+  transition:
+    fill 0.15s,
+    stroke 0.15s;
+}
+
+.tries .line {
+  stroke: rgba(var(--chalk), 0.32);
+}
+
+.tries .rim {
+  stroke: rgba(var(--chalk), 0.72);
+}
+
+/* What passes behind must not disturb the text. */
+.tries .fill {
+  fill: rgba(10, 10, 12, 0.86);
+}
+
+.tries .engraved {
+  stroke: rgba(var(--chalk), 0.2);
+  stroke-width: 0.9;
+}
+
+/* Pointed at, it is the button from the first screen. */
+.tries button:hover .rim {
+  stroke: #f6f4ee;
+}
+
+.tries button:hover .fill {
+  fill: var(--color-paper);
+}
+
+.tries button:active .fill {
+  fill: #cfccc3;
+}
+
+.tries button:hover .engraved {
+  stroke: rgba(18, 18, 20, 0.42);
+}
+
+.tries button:hover :is(b, code) {
+  color: #121214;
+}
+
+.tries button:focus-visible .rim {
+  stroke: var(--color-signal);
+  stroke-width: 2;
+}
+
+@media (max-width: 899.98px) {
+  .tries {
+    grid-auto-flow: row;
+    row-gap: 12px;
+    width: 100%;
+  }
+}

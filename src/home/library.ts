@@ -33,6 +33,25 @@ const YEARS = 5.2 * 365 * DAY;
 
 export type SortKey = 'name' | 'time' | 'kind' | 'size';
 
+interface Sortable {
+  id: number;
+  name: string;
+  kind: number;
+  time: number;
+  size: number;
+}
+
+/** Which of two files comes first. */
+export const byKey: Record<SortKey, (a: Sortable, b: Sortable) => number> = {
+  name: (a, b) => {
+    const [first, second] = [a.name.toLowerCase(), b.name.toLowerCase()];
+    return first < second ? -1 : first > second ? 1 : a.id - b.id;
+  },
+  kind: (a, b) => a.kind - b.kind || b.time - a.time,
+  time: (a, b) => a.time - b.time || a.id - b.id,
+  size: (a, b) => a.size - b.size || a.id - b.id,
+};
+
 const two = (n: number) => String(n).padStart(2, '0');
 
 /** The folder of 100,000 files, one flat column per property so sorting and filtering stay quick. */
@@ -42,6 +61,7 @@ export class Library {
   readonly kinds = new Uint8Array(FILE_COUNT);
   readonly times = new Float64Array(FILE_COUNT);
   readonly sizes = new Float64Array(FILE_COUNT);
+  /** 0 for the files that are there; see disk.ts for the others. */
   readonly removed = new Uint8Array(FILE_COUNT);
   private readonly orders = new Map<SortKey, Int32Array>();
 
@@ -80,14 +100,14 @@ export class Library {
     return order;
   }
 
-  /** What the list shows: files that are still there and match the search. */
-  view(key: SortKey, descending: boolean, query: string): Int32Array {
+  /** What a list shows: the files that are there, or in another state, and match the search. */
+  view(key: SortKey, descending: boolean, query: string, state = 0): Int32Array {
     const order = this.sorted(key);
     const out = new Int32Array(FILE_COUNT);
     let count = 0;
     for (let j = 0; j < FILE_COUNT; j++) {
       const i = order[descending ? FILE_COUNT - 1 - j : j];
-      if (!this.removed[i] && (!query || this.lower[i].includes(query))) out[count++] = i;
+      if (this.removed[i] === state && (!query || this.lower[i].includes(query))) out[count++] = i;
     }
     return out.subarray(0, count);
   }
@@ -102,6 +122,7 @@ const EXTENSIONS: Record<string, Kind | undefined> = {
   xlsx: 'sheet',
   mp3: 'audio',
   docx: 'doc',
+  txt: 'text',
 };
 
 export const kindOfName = (name: string): Kind => EXTENSIONS[name.split('.').pop() ?? ''] ?? 'photo';

@@ -23,7 +23,8 @@
     "lighthouse": "pnpm dlx @lhci/cli@0.15.1 autorun --config=.config/lighthouserc.cjs",
     "check:links": "node scripts/check-links.mjs",
     "sync:changelog": "node scripts/sync-changelog.mjs",
-    "sync:icons": "node scripts/sync-icons.mjs"
+    "sync:icons": "node scripts/sync-icons.mjs",
+    "sync:texts": "node scripts/sync-texts.mjs"
   },
   "dependencies": {
     "@fontsource/instrument-serif": "5.3.0",

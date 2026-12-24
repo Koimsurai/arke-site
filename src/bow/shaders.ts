@@ -32,12 +32,12 @@ precision highp float;in float vOff;in vec4 vBand;out vec4 o;
 uniform vec2 uSize;uniform float uRatio,uTime,uPart,uOpen,uGrown,uPulse,uGain;uniform vec4 uWindow;${COMMON}
 void main(){vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio,w=abs(p-uWindow.xy-uWindow.zw*.5)-uWindow.zw*.5;
   float wide=vBand.x,gap=vBand.y*.5,along=vBand.z,away=abs(vOff),q=clamp(.5-sign(vOff)*(away-gap)/wide,0.,1.);
-  // Behind the glass of the window only its light can be seen, until a photo is open: then it runs over the window.
+  // It passes behind the window, until a photo is open: then it runs over it.
   float glass=smoothstep(.5,-.5,max(w.x,w.y)),covered=glass*(1.-uOpen);
   float there=vBand.w*smoothstep(0.,220.,uGrown-along),head=exp(-pow((along-uGrown+110.)/120.,2.)),pulse=exp(-pow((along-uPulse)/190.,2.));
   vec3 hue=spec(q),c;
   if(uPart==0.){float d=max(0.,max(away-gap-wide*.5,gap-away))/wide;
-    c=hue*exp(-d*d*1.5)*(mix(.026,.0065,covered)+.05*pulse+.05*head)*uGain;}
+    c=hue*exp(-d*d*1.5)*(.026+.05*pulse+.05*head)*(1.-covered)*uGain;}
   else{
     float line=q*27.,row=floor(line),e=fwidth(line);
     float light=vn(vec2(along*.0042-uTime*.11,row*3.1))*.5+vn(vec2(along*.013-uTime*.30+row*7.,row*1.7))*.32+vn(vec2(along*.06-uTime*.8,row*5.3))*.18;

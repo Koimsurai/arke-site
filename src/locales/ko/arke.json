@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "사용자 폴더",
+    "desktop": "바탕 화면",
+    "downloads": "다운로드",
+    "documents": "문서"
+  },
+  "col": {
+    "location": "위치"
+  },
+  "search": {
+    "results_in": "{{place}}의 검색 결과"
+  },
+  "filter": {
+    "computer_placeholder": "내 PC 검색"
+  },
+  "menu": {
+    "cut": "잘라내기",
+    "copy": "복사",
+    "paste": "붙여넣기",
+    "paste_into": "폴더에 붙여넣기",
+    "rename": "이름 바꾸기",
+    "delete": "삭제",
+    "open": "열기",
+    "open_in_new_tab": "새 탭에서 열기",
+    "open_in_split": "분할 창에서 열기",
+    "move_to_new_folder": "새 폴더로 이동",
+    "compress": "“{{name}}”(으)로 압축",
+    "extract_here": "여기에 압축 풀기",
+    "add_to_shelf": "임시 보관함에 추가",
+    "copy_path": "경로 복사",
+    "properties": "속성",
+    "new": "새로 만들기",
+    "new_sub_folder": "폴더",
+    "new_text_file": "새 텍스트 문서",
+    "view": "보기",
+    "refresh": "새로 고침",
+    "undo": "실행 취소",
+    "select_all": "모두 선택"
+  },
+  "ctx": {
+    "view_details": "자세히",
+    "view_list": "목록",
+    "view_icons": "큰 아이콘",
+    "view_photos": "사진",
+    "new_folder": "새 폴더",
+    "split_on": "창 2개로 나누기"
+  },
+  "window": {
+    "minimize": "최소화",
+    "maximize": "최대화",
+    "close": "창 닫기"
+  },
+  "drive": {
+    "local": "로컬 디스크"
+  },
+  "recycle": {
+    "title": "휴지통",
+    "empty": "휴지통이 비어 있습니다",
+    "restore": "복원",
+    "purge": "영구 삭제",
+    "restore_all": "모두 복원",
+    "empty_bin": "휴지통 비우기",
+    "col_from": "원래 위치",
+    "col_deleted": "삭제한 날짜"
+  },
+  "shelf": {
+    "title": "임시 보관함",
+    "empty": "여러 폴더의 파일을 여기로 끌어다 놓고 나중에 한꺼번에 복사하거나 이동하세요. 원본 파일은 그대로 있습니다.",
+    "copy_here": "여기에 복사",
+    "move_here": "여기로 이동",
+    "clear": "임시 보관함 비우기",
+    "remove": "임시 보관함에서 제거"
+  },
+  "ops": {
+    "new_folder_name": "새 폴더",
+    "new_text_file_name": "새 텍스트 문서"
+  },
+  "settings": {
+    "title": "설정",
+    "appearance": "모양",
+    "show_extensions": "파일 확장명 표시",
+    "sort_by": "정렬 기준",
+    "ascending": "오름차순",
+    "descending": "내림차순",
+    "folders": "폴더",
+    "folders_first": "정렬 방향을 따름",
+    "folders_always_first": "항상 맨 앞",
+    "folders_mixed": "파일과 섞기"
+  },
+  "home": {
+    "title": "홈",
+    "recent": "최근 파일",
+    "drives": "드라이브",
+    "space": "{{total}} 중 {{free}} 사용 가능"
+  },
+  "sidebar": {
+    "this_pc": "내 PC",
+    "network": "네트워크",
+    "network_hint": "연 공유 폴더가 여기에 표시됩니다",
+    "favorites": "즐겨찾기",
+    "tabs": "탭",
+    "new_tab": "새 탭"
+  },
+  "cmd": {
+    "refresh": "새로 고침",
+    "quick_look": "빠른 미리 보기",
+    "toggle_sidebar": "사이드바 접기 또는 펼치기"
+  }
+}

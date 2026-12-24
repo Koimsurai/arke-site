@@ -1,11 +1,13 @@
 import type { TFunction } from 'i18next';
 import { LANGUAGES, type Locale } from '@/i18n/locales';
+import type { Disk } from './disk';
 import { find } from './dom';
 import type { Explorer } from './explorer';
 import { counted, escapeHtml, formatSize, formatTime } from './format';
-import { folderIcon, kindIcon, largeKindIcon, lineIcon } from './icons';
-import { FILE_COUNT, KINDS } from './library';
-import { labelOf, type PartId, type SiteFile } from './site-files';
+import { kindIcon, largeKindIcon, lineIcon } from './icons';
+import { KINDS } from './library';
+import { iconOf, pictureOf } from './pane';
+import { labelOf, type PartId } from './site-files';
 
 const WIDTH = 240;
 const HEIGHT = 150;
@@ -84,7 +86,7 @@ function smallWindow(g: Pen) {
   for (let i = 0; i < 4; i++) g.fillRect(56, 72 + i * 13, 24, 4);
 }
 
-/** The pane on the right: a picture of what is selected and its details. */
+/** A picture of what is selected and its details: the pane on the right, and the card of Quick Look. */
 export class Preview {
   private readonly picture: HTMLCanvasElement;
   private readonly large: HTMLElement;
@@ -94,49 +96,62 @@ export class Preview {
     private readonly t: TFunction,
     private readonly locale: Locale,
     private readonly explorer: Explorer,
-    private readonly files: SiteFile[],
+    private readonly disk: Disk,
+    /** Has room for photos in full size. */
+    private readonly wide = false,
   ) {
-    this.picture = find<HTMLCanvasElement>(root, '#picture');
-    this.large = find(root, '#large-icon');
+    this.picture = find<HTMLCanvasElement>(root, 'canvas');
+    this.large = find(root, '.large-icon');
   }
 
   show() {
-    const { root, t, explorer, locale } = this;
-    const { place, selection, only } = explorer;
-    const part = place === 'site' ? this.files.find((f) => f === only)?.part : undefined;
+    const { root, t, explorer, disk, locale } = this;
+    const { pane, only } = explorer;
+    const { place, selection } = pane;
+    const part = disk.site.find((file) => file === only)?.part;
     const ordinary = only !== undefined && !part;
     this.picture.hidden = ordinary;
     this.large.hidden = !ordinary;
-    if (ordinary) this.large.innerHTML = largeKindIcon(KINDS[only.kind]);
-    else this.paint(part ?? (place === 'rainbow' ? 'rainbow' : 'folder'));
+    const photo = only && pictureOf(only, this.wide);
+    root.classList.toggle('photo', photo !== undefined);
+    if (ordinary) {
+      this.large.innerHTML = photo ? `<img src="${photo}" alt="">` : largeKindIcon(KINDS[only.kind]);
+    } else this.paint(part ?? (place === 'rainbow' ? 'rainbow' : 'folder'));
 
-    find(root, '#preview-icon').innerHTML = only ? kindIcon(KINDS[only.kind]) : folderIcon;
-    find(root, '#preview-name').textContent =
-      only?.name ?? (selection.size ? t('window.selectedItems', counted(selection.size, locale)) : explorer.title);
+    find(root, '.preview-name').innerHTML =
+      `${only ? kindIcon(KINDS[only.kind]) : iconOf(place)}<b>${escapeHtml(this.title)}</b>`;
 
+    const kindOf = t('window.columns.kind');
     const size = t('window.columns.size');
     let details: [icon: string, name: string, value: string][];
     if (only) {
       const kind = KINDS[only.kind];
+      const opens = disk.item(only.id)?.opens;
+      const at = disk.placeOf(only.id);
       details = [
-        ['page-line', t('window.columns.kind'), t(`kinds.${kind}`)],
-        [
-          'drive',
-          size,
-          kind === 'folder' ? t('window.items', counted(FILE_COUNT, locale)) : formatSize(only.size, locale),
-        ],
+        ['page-line', kindOf, t(`kinds.${kind}`)],
+        ['drive', size, opens ? t('window.items', counted(disk.count(opens), locale)) : formatSize(only.size, locale)],
         ['calendar', t('window.columns.time'), formatTime(only.time, locale)],
       ];
-    } else if (selection.size) details = [['drive', size, formatSize(explorer.selectedSize, locale)]];
+      if (at) details.push(['folder-back', t('arke:col.location'), disk.titleOf(at)]);
+    } else if (selection.size) details = [['drive', size, formatSize(pane.selectedSize, locale)]];
+    else if (place === 'home' || place === 'network') details = [];
     else {
       details = [
-        ['page-line', t('window.columns.kind'), t('window.folderKind')],
-        ['drive', t('window.contents'), t('window.items', counted(explorer.length, locale))],
+        ['page-line', kindOf, t('window.folderKind')],
+        ['drive', t('window.contents'), t('window.items', counted(disk.count(place), locale))],
       ];
     }
-    find(root, '#details').innerHTML = details
+    find(root, 'h2').hidden = !details.length;
+    find(root, 'dl').innerHTML = details
       .map(([icon, name, value]) => `<dt>${lineIcon(icon)}${name}</dt><dd>${escapeHtml(value)}</dd>`)
       .join('');
+  }
+
+  private get title(): string {
+    const { only, selection, title } = this.explorer;
+    if (only) return only.name;
+    return selection.size ? this.t('window.selectedItems', counted(selection.size, this.locale)) : title;
   }
 
   private paint(what: PartId | 'folder') {
@@ -146,7 +161,7 @@ export class Preview {
     this.picture.height = HEIGHT * 2;
     g.scale(2, 2);
     const label = (part: PartId) => {
-      const file = this.files.find((f) => f.part === part);
+      const file = this.disk.site.find((f) => f.part === part);
       return file ? labelOf(file) : '';
     };
     const pictures: Record<PartId | 'folder', () => void> = {
@@ -175,7 +190,7 @@ export class Preview {
       window: () => smallWindow(g),
       night: () => starField(g),
       folder: () => {
-        if (!this.files.some((f) => f.part === 'rainbow' && f.gone)) arcs(g, 205, 142, 176, 16, bowColor, 1);
+        if (!this.disk.site.some((f) => f.part === 'rainbow' && f.gone)) arcs(g, 205, 142, 176, 16, bowColor, 1);
         arcs(g, 205, 92, 106, 7, () => '#e9e6dc', 4);
       },
     };

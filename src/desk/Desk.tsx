@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import logo from '@/assets/arke/logo.svg?url';
+import { Art, Crumbs, Sidebar, TitleBar, Tools } from '@/arke/Chrome';
 import { Backdrop } from '@/bow/backdrop';
 import { Icon } from '@/components/Icon';
-import { find } from '@/home/dom';
+import { Tries } from '@/components/Tries';
+import { find, newest } from '@/home/dom';
 import { counted, formatSize } from '@/home/format';
 import { folderIcon, kindIcon } from '@/home/icons';
 import { useLocale } from '@/i18n/locale-context';
@@ -13,11 +14,8 @@ import { lightUrl, PHOTO_HEIGHT, PHOTO_SIZES, PHOTO_WIDTH, photoUrl, thumbnailUr
 import './desk.css';
 
 const TRICKS: Trick[] = ['split', 'move', 'look'];
-
-function Art({ svg }: { svg: string }) {
-  // oxlint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- our own SVG files
-  return <span className="contents" dangerouslySetInnerHTML={{ __html: svg }} />;
-}
+/** What the bar over a folder has room for while there is only one. */
+const EDIT_TOOLS = ['cut', 'copy', 'rename', 'trash', 'sort', 'view-photos', 'preview'];
 
 /** The fourth screen: tabs, two panes and Quick Look, with six photos that all have the bow in the same place. */
 export function Desk() {
@@ -67,9 +65,10 @@ export function Desk() {
   }, []);
 
   useEffect(() => {
-    const arrives = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), {
-      rootMargin: '100%',
-    });
+    const arrives = new IntersectionObserver(
+      newest((entry) => entry.isIntersecting && setNear(true)),
+      { rootMargin: '100%' },
+    );
     if (sectionRef.current) arrives.observe(sectionRef.current);
     return () => arrives.disconnect();
   }, []);
@@ -101,45 +100,34 @@ export function Desk() {
       <canvas aria-hidden="true" />
       <h2>{t('desk.title')}</h2>
       <div className="desk-place">
-        <div className="desk-window">
-          <div className="desk-bar">
-            <img src={logo} alt="" />
-            <i />
-            {['win-min', 'win-max', 'win-close'].map((name) => (
-              <Icon key={name} name={name} />
-            ))}
-          </div>
-
-          <div className="desk-tabs">
-            <p>
-              <span>
-                <Icon name="brush" />
-              </span>
-              {t('window.workspaces.work')}
-            </p>
-            {desk.tabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                data-tab={tab.id}
-                className={`desk-tab${tab === active ? ' on' : ''}${tab === carriedTab ? ' away' : ''}`}
-                onKeyDown={(e) => e.key === 'Enter' && act({ type: 'open', tab: tab.id })}
-              >
-                {tab.panes.map((folder, half) => (
-                  <span
-                    // oxlint-disable-next-line @eslint-react/no-array-index-key -- both halves can be the same folder
-                    key={half}
-                    data-half={half}
-                    data-drop={folder}
-                    className={`${tab.panes.length > 1 && tab === active && half === desk.pane ? 'on' : ''}${cargo && drag.over === folder ? ' target' : ''}`}
-                  >
-                    <Art svg={folderIcon} />
-                    <span>{titleOf(folder)}</span>
-                  </span>
-                ))}
-              </button>
-            ))}
-          </div>
+        <div className="desk-window arke">
+          <TitleBar search={t('window.searchIn', { folder: titleOf(active.panes[desk.pane] ?? active.panes[0]) })} />
+          <Sidebar>
+            <div className="desk-tabs">
+              {desk.tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  data-tab={tab.id}
+                  className={`desk-tab${tab === active ? ' on' : ''}${tab === carriedTab ? ' away' : ''}`}
+                  onKeyDown={(e) => e.key === 'Enter' && act({ type: 'open', tab: tab.id })}
+                >
+                  {tab.panes.map((folder, half) => (
+                    <span
+                      // oxlint-disable-next-line @eslint-react/no-array-index-key -- both halves can be the same folder
+                      key={half}
+                      data-half={half}
+                      data-drop={folder}
+                      className={`${tab.panes.length > 1 && tab === active && half === desk.pane ? 'on' : ''}${cargo && drag.over === folder ? ' target' : ''}`}
+                    >
+                      <Art svg={folderIcon} />
+                      <span>{titleOf(folder)}</span>
+                    </span>
+                  ))}
+                </button>
+              ))}
+            </div>
+          </Sidebar>
 
           <div className={`desk-main${active.panes.length > 1 ? ' split' : ''}`}>
             {active.panes.map((folder, pane) => {
@@ -153,12 +141,13 @@ export function Desk() {
                   data-drop={folder}
                   className={`desk-pane${mine ? ' on' : ''}${cargo && drag.over === folder ? ' target' : ''}`}
                 >
-                  <div className="desk-path">
-                    <Icon name="arrow-up" />
-                    <b>{titleOf(folder)}</b>
+                  <div className="path-bar">
+                    <Tools names={['arrow-up']} />
+                    <Crumbs names={['D:', titleOf(folder)]} />
+                    <Tools names={active.panes.length > 1 ? ['sort', 'view-photos'] : EDIT_TOOLS} />
                     <button
                       type="button"
-                      className={active.panes.length > 1 ? 'on' : ''}
+                      className={`tool${active.panes.length > 1 ? ' on' : ''}`}
                       aria-label={t(active.panes.length > 1 ? 'desk.unsplit' : 'desk.split')}
                       title={t(active.panes.length > 1 ? 'desk.unsplit' : 'desk.split')}
                       onClick={() => {
@@ -289,14 +278,15 @@ export function Desk() {
         </div>
       </div>
 
-      <div className="desk-tricks">
-        {TRICKS.map((trick) => (
-          <button key={trick} type="button" onClick={() => void handsRef.current?.play([trick])}>
-            <b>{t(`desk.tricks.${trick}.how`)}</b>
-            <span>{t(`desk.tricks.${trick}.what`)}</span>
-          </button>
-        ))}
-      </div>
+      <Tries
+        className="desk-tricks"
+        items={TRICKS.map((trick) => ({
+          id: trick,
+          label: <b>{t(`desk.tricks.${trick}.how`)}</b>,
+          meaning: t(`desk.tricks.${trick}.what`),
+          onTry: () => void handsRef.current?.play([trick]),
+        }))}
+      />
       <p className="desk-note">{t('desk.note')}</p>
 
       <div className="desk-ghost" ref={ghostRef} hidden={!drag} aria-hidden="true">

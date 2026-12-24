@@ -1,14 +1,13 @@
 import { Link } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import logo from '@/assets/arke/logo.svg?url';
-import { Icon } from '@/components/Icon';
 import { LanguageMenu } from '@/components/LanguageMenu';
 import { Mark } from '@/components/Mark';
 import { StarLink } from '@/components/StarLink';
 import { useLocale } from '@/i18n/locale-context';
 import { DOWNLOADS, LINKS, RELEASE } from '@/lib/release';
 import { stageNow } from '@/stage/current';
+import { ArkeWindow } from './ArkeWindow';
 import { startHero } from './scene';
 import './hero.css';
 
@@ -102,109 +101,7 @@ export function Hero() {
       </svg>
       <h1 id="title">{t('hero.title')}</h1>
 
-      <div className="window" id="window" role="application" aria-label={t('window.label')}>
-        <div className="title-bar">
-          <img className="logo" src={logo} alt="" />
-          <button type="button" className="tool" id="back" disabled aria-label={t('window.back')}>
-            <Icon name="arrow-left" />
-          </button>
-          <button type="button" className="tool" id="forward" disabled aria-label={t('window.forward')}>
-            <Icon name="arrow-right" />
-          </button>
-          <label className="search">
-            <Icon name="search" />
-            <input id="search" spellCheck={false} autoComplete="off" aria-label={t('window.search')} />
-          </label>
-          {['win-min', 'win-max', 'win-close'].map((name) => (
-            <span key={name} className="tool" aria-hidden="true">
-              <Icon name={name} />
-            </span>
-          ))}
-        </div>
-
-        <div className="side">
-          <div className="nav-row heading">
-            <Icon name="pin" />
-            <span>{t('window.favorites')}</span>
-          </div>
-          <div className="favorites" id="favorites" />
-          <div className="separator" />
-          <button type="button" className="nav-row heading" id="workspace" aria-haspopup="menu">
-            {t('window.workspaces.work')}
-          </button>
-          <div id="tabs" />
-          <div className="side-foot">
-            <span className="tool" aria-hidden="true">
-              <Icon name="settings" />
-            </span>
-            <div id="workspaces" />
-            <span className="tool" aria-hidden="true">
-              <Icon name="shelf" />
-            </span>
-            <span className="tool" aria-hidden="true">
-              <Icon name="trash" />
-            </span>
-          </div>
-        </div>
-
-        <div className="main">
-          <div className="path-bar">
-            <button type="button" className="tool" id="up" disabled aria-label={t('window.up')} title={t('window.up')}>
-              <Icon name="arrow-up" />
-            </button>
-            <div className="path" id="path" />
-            <button
-              type="button"
-              className="tool"
-              id="rename"
-              aria-label={t('window.rename')}
-              title={t('window.renameTip')}
-            >
-              <Icon name="rename" />
-            </button>
-            <button
-              type="button"
-              className="tool"
-              id="delete"
-              aria-label={t('window.delete')}
-              title={t('window.deleteTip')}
-            >
-              <Icon name="trash" />
-            </button>
-            <hr />
-            <button
-              type="button"
-              className="tool on"
-              id="preview-toggle"
-              aria-label={t('window.previewPane')}
-              title={t('window.previewPane')}
-            >
-              <Icon name="preview" />
-            </button>
-          </div>
-          <div className="columns" id="columns" />
-          {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the arrow keys move through the list */}
-          <div className="list" id="list" tabIndex={0}>
-            <div id="rows" />
-          </div>
-          <div className="status" id="status" />
-        </div>
-
-        <div className="preview">
-          <div className="picture">
-            <canvas id="picture" />
-            <div id="large-icon" hidden />
-          </div>
-          <div className="preview-name">
-            <span id="preview-icon" />
-            <b id="preview-name" />
-          </div>
-          <h2>{t('window.info')}</h2>
-          <dl id="details" />
-        </div>
-      </div>
-
-      <div id="menu" hidden />
+      <ArkeWindow />
     </section>
   );
 }

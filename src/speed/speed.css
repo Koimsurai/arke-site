@@ -3,7 +3,8 @@
   --chalk: 236, 234, 226;
   --pane: min(37vw, 620px);
   --gap: clamp(12px, 5vw, 88px);
-  --list: clamp(182px, 22.5vh, 340px);
+  /* What the rest of the screen leaves, in whole rows. */
+  --list: round(down, clamp(156px, 85vh - 606px, 468px), 26px);
 
   position: relative;
   display: flex;
@@ -94,90 +95,98 @@
   opacity: 0.7;
 }
 
-/* Each row starts its task, and its bars grow while that runs. */
+/* Set like the titles, not like a window. Each row starts its task, and its bars grow while that runs. */
 .tasks {
   width: calc(2 * var(--pane) + var(--gap));
   margin-top: auto;
-  padding-top: 20px;
+}
+
+/* The space above it, however little room there is. */
+.panes {
+  margin-bottom: 18px;
 }
 
 .task {
   display: grid;
-  grid-template-columns: minmax(0, 340px) minmax(0, 1fr) 72px 84px;
+  grid-template-columns: minmax(0, 396px) minmax(0, 1fr) 72px 84px;
   align-items: center;
   column-gap: 16px;
   width: 100%;
   min-height: 32px;
-  padding: 0 14px;
-  border-radius: 6px;
-  color: rgba(var(--grey), 0.77);
-  font-size: 13px;
+  padding: 0 4px;
+  border-top: 1px solid rgba(var(--chalk), 0.13);
+  color: rgba(var(--chalk), 0.62);
+  font: 500 15px / 1.3 var(--font-serif);
+  letter-spacing: 0.03em;
   text-align: left;
+  transition: color 0.2s;
 }
 
 .task > :nth-child(n + 3) {
-  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
 .task > :nth-child(3) {
-  color: #e6e8eb;
+  color: var(--color-paper);
 }
 
 button.task > :first-child {
   display: flex;
-  gap: 11px;
-  color: #e6e8eb;
+  gap: 13px;
+  align-items: center;
+}
+
+button.task > :nth-child(n + 3) {
+  font-size: 17px;
 }
 
 .task svg {
   flex: none;
-  width: 8px;
+  width: 26px;
   height: 10px;
-  margin-top: 5px;
-  fill: rgba(var(--grey), 0.36);
+  fill: transparent;
+  stroke: rgba(var(--chalk), 0.42);
+  transition:
+    fill 0.2s,
+    stroke 0.2s;
 }
 
-.task:hover svg,
+.task:hover svg {
+  stroke: var(--color-paper);
+}
+
 .task[aria-pressed="true"] svg {
-  fill: var(--color-signal);
+  fill: var(--color-paper);
+  stroke: var(--color-paper);
 }
 
 .lanes {
   display: grid;
-  gap: 4px;
+  gap: 5px;
+  container-type: inline-size;
 }
 
 .lanes i {
-  height: 5px;
-  border-radius: 2.5px;
-  background: rgba(var(--grey), 0.3);
-  clip-path: inset(0 calc(100% - 100% * var(--done, 1)) 0 0 round 2.5px);
+  height: 2px;
+  background: rgba(var(--chalk), 0.34);
+  clip-path: inset(0 calc(100% - 100% * var(--done, 1)) 0 0);
 }
 
+/* A piece of the bow, which would be whole at the longest time. */
 .lanes [data-lane="arke"] {
-  background: var(--color-signal);
+  height: 3px;
+  background: linear-gradient(90deg, #e8643c, #eda04a, #e6d06a, #7cc47e, #5aa9d6, #8a7bd8) 0 0 / 100cqw 100%;
 }
 
 .task.head {
-  margin-bottom: 4px;
-  border-bottom: 1px solid rgba(var(--grey), 0.085);
-  border-radius: 0;
-  color: rgba(var(--grey), 0.58);
-  font-size: 12.5px;
-  line-height: 1.2;
+  min-height: 28px;
+  border-top: 0;
+  font-size: 14px;
 }
 
-.task.head > :nth-child(3) {
-  color: var(--color-signal);
-}
-
-button.task:hover {
-  background: rgba(var(--grey), 0.05);
-}
-
+button.task:hover,
 button.task[aria-pressed="true"] {
-  background: rgba(251, 146, 60, 0.17);
+  color: var(--color-paper);
 }
 
 .speed .note {
@@ -253,16 +262,154 @@ button.task[aria-pressed="true"] {
   font-variant-numeric: tabular-nums;
 }
 
-/* The glass and its edge are drawn on the canvas. */
+/* Both windows are as high as each other. The files fall behind them, and only a little of their light comes through. */
 .frame {
   overflow: hidden;
   border-radius: 10px;
   user-select: none;
 }
 
-.flat .frame {
-  background: #101113;
-  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+.frame.arke {
+  grid-template-rows: 40px auto;
+  grid-template-columns: minmax(0, 1fr);
+  background: rgba(16, 16, 18, 0.9);
+}
+
+.frame.arke .main {
+  margin: 0 8px 8px;
+  background: rgba(24, 25, 27, 0.96);
+}
+
+.frame.arke .title-bar {
+  padding: 0 6px 0 14px;
+}
+
+.frame.arke .search {
+  height: 28px;
+  margin: 0 8px;
+  flex: 1;
+  font-size: 13px;
+}
+
+.frame.arke .path-bar {
+  height: 40px;
+  padding: 0 6px;
+}
+
+.frame.arke .path {
+  height: 28px;
+}
+
+.frame :is(.tool, .windows-tabs, .windows-path) svg {
+  width: 14px;
+  height: 14px;
+}
+
+.frame .tool {
+  width: 28px;
+  height: 28px;
+}
+
+.frame .path svg {
+  width: 10px;
+  height: 10px;
+}
+
+/* File Explorer in the dark colours of Windows 11. */
+.windows {
+  border-radius: 8px;
+  background: rgba(25, 25, 25, 0.97);
+  box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.24);
+  color: #f0f0f0;
+  font: 13px / 1.5 var(--font-sans);
+}
+
+.windows-tabs,
+.windows-path,
+.windows-tab,
+.windows-search {
+  display: flex;
+  align-items: center;
+}
+
+.windows-tabs {
+  gap: 10px;
+  height: 40px;
+  padding: 7px 0 0 8px;
+  background: rgba(32, 32, 32, 0.9);
+  color: #cfcfcf;
+}
+
+.windows-tabs > i {
+  flex: 1;
+}
+
+.windows-tabs .tool {
+  width: 34px;
+  margin-top: -7px;
+  color: #dcdcdc;
+}
+
+.windows-tab {
+  gap: 9px;
+  width: min(196px, 46%);
+  height: 33px;
+  padding: 0 10px;
+  border-radius: 8px 8px 0 0;
+  background: #2c2c2c;
+}
+
+.windows-tab b {
+  flex: 1;
+  overflow: hidden;
+  color: #fff;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.frame .windows-tab > :last-child svg {
+  width: 11px;
+  height: 11px;
+}
+
+.windows-path {
+  gap: 14px;
+  height: 48px;
+  padding: 0 10px 0 14px;
+  background: #2c2c2c;
+  color: #d8d8d8;
+}
+
+.windows-path .path,
+.windows-search {
+  height: 32px;
+  border-radius: 4px;
+  background: #383838;
+  color: #d0d0d0;
+}
+
+.windows-path .path {
+  margin: 0;
+}
+
+.windows-path .path b {
+  color: #fff;
+  font-weight: 400;
+}
+
+.windows-search {
+  flex: 0 1 34%;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 0 10px;
+}
+
+.windows-search > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .speed .bar {
@@ -275,16 +422,6 @@ button.task[aria-pressed="true"] {
   font-size: 13px;
 }
 
-.speed .bar img {
-  width: 16px;
-  height: 16px;
-}
-
-.speed .bar b {
-  color: #e6e8eb;
-  font-weight: 600;
-}
-
 .speed .bar i {
   flex: 1;
 }
@@ -294,16 +431,12 @@ button.task[aria-pressed="true"] {
   height: 14px;
 }
 
-.speed .bar i ~ svg,
-.speed .bar i ~ span svg {
-  margin-left: 12px;
-}
-
 .heads,
 .poured {
-  display: flex;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) 108px 74px;
   align-items: center;
-  gap: 10px;
+  column-gap: 10px;
   padding: 0 14px;
   font-size: 12.5px;
 }
@@ -311,16 +444,24 @@ button.task[aria-pressed="true"] {
 .heads {
   height: 28px;
   border-bottom: 1px solid rgba(var(--grey), 0.09);
-  color: rgba(var(--grey), 0.58);
+  color: rgba(var(--grey), 0.62);
   font-size: 12px;
 }
 
-.heads :first-child,
-.poured :nth-child(2) {
-  flex: 1;
+.heads > :first-child {
+  grid-column: 1 / 3;
+}
+
+.heads > *,
+.poured > span {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.heads > :last-child,
+.poured > :last-child {
+  text-align: right;
 }
 
 .speed .list {
@@ -361,32 +502,32 @@ button.task[aria-pressed="true"] {
   left: 4px;
   height: 26px;
   padding: 0 10px;
-  border-radius: 5px;
-  color: #eceef1;
-  text-shadow:
-    0 0 3px #000,
-    0 0 6px #000;
+  border-radius: 6px;
+  color: rgba(var(--grey), 0.77);
 }
 
-.poured :last-child {
-  color: rgba(var(--grey), 0.85);
+.poured > :nth-child(2) {
+  color: #eceef1;
+}
+
+.poured > :last-child {
   font-variant-numeric: tabular-nums;
 }
 
-.poured svg {
-  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.8));
-}
-
 .poured:hover {
-  background: rgba(0, 0, 0, 0.38);
+  background: rgba(var(--grey), 0.05);
 }
 
 .poured.selected {
-  background: rgba(150, 76, 22, 0.72);
+  background: rgba(251, 146, 60, 0.2);
 }
 
-[data-racer="explorer"] .poured.selected {
-  background: rgba(70, 74, 80, 0.86);
+.windows .poured {
+  border-radius: 4px;
+}
+
+.windows .poured.selected {
+  background: rgba(255, 255, 255, 0.14);
 }
 
 .foot {
@@ -478,17 +619,37 @@ button.task[aria-pressed="true"] {
   .speed {
     --gap: 12px;
     --pane: calc(50vw - 18px);
-    --list: 182px;
+    --list: 156px;
 
     padding: 96px 12px 18px;
+  }
+
+  .frame :is(.title-bar .tool, .search, .path-bar .tool, .windows-search, .windows-tabs > .contents),
+  .windows-tabs .tool:not(:last-child),
+  .windows-path > .contents:not(:first-child),
+  .frame .crumb:not(:last-child) {
+    display: none;
+  }
+
+  .frame.arke .main {
+    margin: 0 5px 8px;
+  }
+
+  .windows-path {
+    gap: 8px;
+    padding: 0 8px;
+  }
+
+  .windows-tab {
+    width: 80%;
   }
 
   .task {
     grid-template-columns: minmax(0, 1fr) 58px 64px;
     align-content: center;
     gap: 5px 6px;
-    min-height: 46px;
-    padding: 6px 10px;
+    min-height: 44px;
+    padding: 4px 10px;
   }
 
   .task.head {
@@ -523,10 +684,13 @@ button.task[aria-pressed="true"] {
     font-size: 40px;
   }
 
-  .heads :last-child,
-  .poured :last-child,
-  .speed .frame .bar i ~ span,
-  .speed .frame .bar i ~ svg {
+  .heads,
+  .poured {
+    grid-template-columns: 16px minmax(0, 1fr);
+  }
+
+  .heads > :nth-child(n + 2),
+  .poured > :nth-child(n + 3) {
     display: none;
   }
 

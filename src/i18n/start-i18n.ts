@@ -5,10 +5,10 @@ import { textsIn } from './texts';
 
 /** One instance per render, so concurrent server requests never share a language. */
 export function createI18n(locale: Locale): I18nInstance {
-  const { common, docs } = textsIn(locale);
+  const { arke, common, docs } = textsIn(locale);
   const instance = createInstance();
   void instance.use(initReactI18next).init({
-    resources: { [locale]: { common, docs } },
+    resources: { [locale]: { arke, common, docs } },
     lng: locale,
     fallbackLng: false,
     defaultNS: 'common',

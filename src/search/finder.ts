@@ -1,5 +1,5 @@
 import { arrivalOf } from '@/home/arrival';
-import { find, listenUntil } from '@/home/dom';
+import { find, listenUntil, newest } from '@/home/dom';
 import { escapeHtml, formatSize, formatTime } from '@/home/format';
 import type { Rect } from '@/home/geometry';
 import { kindIcon } from '@/home/icons';
@@ -109,22 +109,23 @@ export class Finder {
     listen(window, 'resize', () => this.layout());
 
     // Making the computer takes a moment, so it happens while the visitor is still a screen away.
-    const near = new IntersectionObserver(([entry]) => entry.isIntersecting && void this.open(), {
-      rootMargin: '100%',
-    });
+    const near = new IntersectionObserver(
+      newest((entry) => entry.isIntersecting && void this.open()),
+      { rootMargin: '100%' },
+    );
     const seen = new IntersectionObserver(
-      ([entry]) => {
+      newest((entry) => {
         const filled = entry.intersectionRect.height / (entry.rootBounds?.height ?? window.innerHeight);
         if (Math.max(entry.intersectionRatio, filled) >= 0.6) this.greet();
-      },
+      }),
       { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
     // The picture starts on the screen before. One that only touches the view counts as intersecting too.
     const drawn = new IntersectionObserver(
-      ([entry]) => {
+      newest((entry) => {
         this.visible = entry.intersectionRatio > 0;
         this.schedule();
-      },
+      }),
       { threshold: [0, 0.0001] },
     );
     near.observe(section);

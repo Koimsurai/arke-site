@@ -5,6 +5,15 @@ export function find<T extends Element = HTMLElement>(root: ParentNode, selector
   return element;
 }
 
+/**
+ * For an IntersectionObserver that watches one element. A busy browser hands over several reports at once, and only the
+ * last one says how things are now.
+ */
+export const newest =
+  (tell: (entry: IntersectionObserverEntry) => void): IntersectionObserverCallback =>
+  (entries) =>
+    tell(entries[entries.length - 1]);
+
 export type Listen = <E extends Event>(
   target: EventTarget,
   type: string,

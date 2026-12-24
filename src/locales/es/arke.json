@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "Carpeta de usuario",
+    "desktop": "Escritorio",
+    "downloads": "Descargas",
+    "documents": "Documentos"
+  },
+  "col": {
+    "location": "Ubicación"
+  },
+  "search": {
+    "results_in": "Resultados de búsqueda en {{place}}"
+  },
+  "filter": {
+    "computer_placeholder": "Buscar en este equipo"
+  },
+  "menu": {
+    "cut": "Cortar",
+    "copy": "Copiar",
+    "paste": "Pegar",
+    "paste_into": "Pegar en la carpeta",
+    "rename": "Cambiar nombre",
+    "delete": "Eliminar",
+    "open": "Abrir",
+    "open_in_new_tab": "Abrir en pestaña nueva",
+    "open_in_split": "Abrir en panel dividido",
+    "move_to_new_folder": "Mover a carpeta nueva",
+    "compress": "Comprimir en “{{name}}”",
+    "extract_here": "Extraer aquí",
+    "add_to_shelf": "Agregar a la bandeja",
+    "copy_path": "Copiar ruta",
+    "properties": "Propiedades",
+    "new": "Nuevo",
+    "new_sub_folder": "Carpeta",
+    "new_text_file": "Documento de texto nuevo",
+    "view": "Ver",
+    "refresh": "Actualizar",
+    "undo": "Deshacer",
+    "select_all": "Seleccionar todo"
+  },
+  "ctx": {
+    "view_details": "Detalles",
+    "view_list": "Lista",
+    "view_icons": "Iconos grandes",
+    "view_photos": "Fotos",
+    "new_folder": "Nueva carpeta",
+    "split_on": "Dividir en dos paneles"
+  },
+  "window": {
+    "minimize": "Minimizar",
+    "maximize": "Maximizar",
+    "close": "Cerrar ventana"
+  },
+  "drive": {
+    "local": "Disco local"
+  },
+  "recycle": {
+    "title": "Papelera de reciclaje",
+    "empty": "La Papelera de reciclaje está vacía",
+    "restore": "Restaurar",
+    "purge": "Eliminar permanentemente",
+    "restore_all": "Restaurar todo",
+    "empty_bin": "Vaciar la Papelera de reciclaje",
+    "col_from": "Ubicación original",
+    "col_deleted": "Fecha de eliminación"
+  },
+  "shelf": {
+    "title": "Bandeja",
+    "empty": "Arrastre aquí archivos de distintas carpetas y cópielos o muévalos juntos después. Los archivos originales no se tocan.",
+    "copy_here": "Copiar aquí",
+    "move_here": "Mover aquí",
+    "clear": "Vaciar bandeja",
+    "remove": "Quitar de la bandeja"
+  },
+  "ops": {
+    "new_folder_name": "Nueva carpeta",
+    "new_text_file_name": "Nuevo documento de texto"
+  },
+  "settings": {
+    "title": "Configuración",
+    "appearance": "Apariencia",
+    "show_extensions": "Mostrar extensiones de nombre de archivo",
+    "sort_by": "Ordenar por",
+    "ascending": "Ascendente",
+    "descending": "Descendente",
+    "folders": "Carpetas",
+    "folders_first": "Seguir el sentido del orden",
+    "folders_always_first": "Siempre primero",
+    "folders_mixed": "Mezcladas con los archivos"
+  },
+  "home": {
+    "title": "Inicio",
+    "recent": "Archivos recientes",
+    "drives": "Unidades",
+    "space": "{{free}} libres de {{total}}"
+  },
+  "sidebar": {
+    "this_pc": "Este equipo",
+    "network": "Red",
+    "network_hint": "Las carpetas compartidas que abra aparecen aquí",
+    "favorites": "Favoritos",
+    "tabs": "Pestañas",
+    "new_tab": "Nueva pestaña"
+  },
+  "cmd": {
+    "refresh": "Actualizar",
+    "quick_look": "Vista rápida",
+    "toggle_sidebar": "Contraer o expandir la barra lateral"
+  }
+}

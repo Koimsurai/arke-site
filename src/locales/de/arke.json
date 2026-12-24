@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "Benutzerordner",
+    "desktop": "Desktop",
+    "downloads": "Downloads",
+    "documents": "Dokumente"
+  },
+  "col": {
+    "location": "Ort"
+  },
+  "search": {
+    "results_in": "Suchergebnisse in {{place}}"
+  },
+  "filter": {
+    "computer_placeholder": "Auf diesem PC suchen"
+  },
+  "menu": {
+    "cut": "Ausschneiden",
+    "copy": "Kopieren",
+    "paste": "Einfügen",
+    "paste_into": "In Ordner einfügen",
+    "rename": "Umbenennen",
+    "delete": "Löschen",
+    "open": "Öffnen",
+    "open_in_new_tab": "In neuer Registerkarte öffnen",
+    "open_in_split": "Im geteilten Bereich öffnen",
+    "move_to_new_folder": "In neuen Ordner verschieben",
+    "compress": "In „{{name}}“ komprimieren",
+    "extract_here": "Hier extrahieren",
+    "add_to_shelf": "Zur Ablage hinzufügen",
+    "copy_path": "Pfad kopieren",
+    "properties": "Eigenschaften",
+    "new": "Neu",
+    "new_sub_folder": "Ordner",
+    "new_text_file": "Neues Textdokument",
+    "view": "Ansicht",
+    "refresh": "Aktualisieren",
+    "undo": "Rückgängig",
+    "select_all": "Alle auswählen"
+  },
+  "ctx": {
+    "view_details": "Details",
+    "view_list": "Liste",
+    "view_icons": "Große Symbole",
+    "view_photos": "Fotos",
+    "new_folder": "Neuer Ordner",
+    "split_on": "In zwei Bereiche teilen"
+  },
+  "window": {
+    "minimize": "Minimieren",
+    "maximize": "Maximieren",
+    "close": "Fenster schließen"
+  },
+  "drive": {
+    "local": "Lokaler Datenträger"
+  },
+  "recycle": {
+    "title": "Papierkorb",
+    "empty": "Der Papierkorb ist leer",
+    "restore": "Wiederherstellen",
+    "purge": "Endgültig löschen",
+    "restore_all": "Alle wiederherstellen",
+    "empty_bin": "Papierkorb leeren",
+    "col_from": "Ursprünglicher Ort",
+    "col_deleted": "Löschdatum"
+  },
+  "shelf": {
+    "title": "Ablage",
+    "empty": "Ziehen Sie Dateien aus verschiedenen Ordnern hierher und kopieren oder verschieben Sie sie später zusammen. Die Dateien selbst bleiben, wo sie sind.",
+    "copy_here": "Hierher kopieren",
+    "move_here": "Hierher verschieben",
+    "clear": "Ablage leeren",
+    "remove": "Von der Ablage entfernen"
+  },
+  "ops": {
+    "new_folder_name": "Neuer Ordner",
+    "new_text_file_name": "Neues Textdokument"
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "appearance": "Darstellung",
+    "show_extensions": "Dateinamenerweiterungen anzeigen",
+    "sort_by": "Sortieren nach",
+    "ascending": "Aufsteigend",
+    "descending": "Absteigend",
+    "folders": "Ordner",
+    "folders_first": "Der Sortierrichtung folgen",
+    "folders_always_first": "Immer zuerst",
+    "folders_mixed": "Mit Dateien gemischt"
+  },
+  "home": {
+    "title": "Start",
+    "recent": "Zuletzt verwendete Dateien",
+    "drives": "Laufwerke",
+    "space": "{{free}} frei von {{total}}"
+  },
+  "sidebar": {
+    "this_pc": "Dieser PC",
+    "network": "Netzwerk",
+    "network_hint": "Geöffnete freigegebene Ordner erscheinen hier",
+    "favorites": "Favoriten",
+    "tabs": "Registerkarten",
+    "new_tab": "Neue Registerkarte"
+  },
+  "cmd": {
+    "refresh": "Aktualisieren",
+    "quick_look": "Schnellansicht",
+    "toggle_sidebar": "Seitenleiste ein- oder ausklappen"
+  }
+}

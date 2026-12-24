@@ -47,6 +47,9 @@ says how long (`src/start.ts`): after five minutes the next visitor still gets t
 that the new one. Pages from before an update find their scripts and pictures, because the container keeps the files of
 earlier builds for 30 days (`deploy/start.sh`, `server/routes/assets`).
 
+The first screen shows the real Arke to visitors whose computer can run it. It is built apart from the site, with
+`bash arke-web/build.sh <Arke checkout>` on the server, see [arke-web/README.md](arke-web/README.md).
+
 Visits are counted by Plausible and errors are collected by GlitchTip, both on the same server and both without cookies.
 They are named in `.env`, see `.env.example`; without it nothing is counted or reported. Browsers only ever talk to
 `arke.page`: nginx passes the visits on, and the site itself the errors (`server/glitchtip.ts`), so the address of the
@@ -62,6 +65,10 @@ GlitchTip project is not in the pages. To leave yourself out of the numbers, run
 - `src/home`: the first screen. `Hero.tsx` is the markup, `scene.ts` ties the rest together: the sky and the falling
   pieces are WebGL (`sky.ts`, `shards.ts`, `shaders.ts`), the window is plain HTML (`explorer.ts`,
   `workspaces.ts`, `preview.ts`, `menu.ts`), and the curved text and buttons are SVG (`orbit.ts`).
+- `src/home/real`: the real Arke, in place of that window. `load.ts` decides who gets it and downloads it once the mouse
+  has moved, `files.ts` gives it the files and folders of the window it takes over from, and `window.ts` tells the page
+  what happens to them. Everything has to work in both.
+- `arke-web`: how Arke is built for browsers.
 - `src/speed`: the second screen. The same files go into Arke and into File Explorer, side by side at the speed that was
   measured: `pour.ts` runs the windows and `stream.ts` draws the files on their way, which come down from the first
   screen. The numbers are in `tasks.ts`; they come from Arke's `docs/benchmarks.md`.

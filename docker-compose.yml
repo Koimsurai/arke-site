@@ -8,7 +8,7 @@ services:
       # From .env, see .env.example.
       args: [VITE_PLAUSIBLE_SCRIPT, VITE_RELEASE, SENTRY_URL, SENTRY_ORG, SENTRY_PROJECT]
       secrets: [sentry_token]
-    environment: [SENTRY_DSN]
+    environment: [SENTRY_DSN, ARKE_WEB=/app/arke-web]
     networks: [default, observability]
     image: arke-site
     # Never look for that name on Docker Hub.
@@ -18,6 +18,8 @@ services:
       - '127.0.0.1:13590:3000'
     volumes:
       - kept:/app/kept
+      # Made by arke-web/build.sh. It may be empty.
+      - ./.arke-web:/app/arke-web:ro
     restart: unless-stopped
     init: true
     # It only answers requests: it needs no rights and writes nothing but the files it keeps for old pages.

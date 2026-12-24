@@ -1,39 +1,24 @@
 import type { TFunction } from 'i18next';
 import type { Locale } from '@/i18n/locales';
+import { FAVORITES, type Disk, type Entry, type Place } from './disk';
 import { find, type Listen } from './dom';
-import { counted, escapeHtml, formatSize, formatTime } from './format';
-import { folderIcon, kindIcon, lineIcon, placeIcon } from './icons';
-import { FILE_COUNT, KINDS, NEWEST, kindIndex, kindOfName, type Library, type SortKey } from './library';
-import type { NameBook } from './names';
-import type { SiteFile } from './site-files';
-import { makeWorkspaces, tabOn, type Place, type Tab, type Workspace, type WorkspaceId } from './workspaces';
-
-export interface Entry {
-  id: number;
-  name: string;
-  kind: number;
-  time: number;
-  size: number;
-}
-
-const ROW_HEIGHT = 30;
-const COLUMNS: SortKey[] = ['name', 'time', 'kind', 'size'];
-const SORT_ARROW =
-  '<svg width="9" height="9" viewBox="0 0 9 9" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 6 4.5 3l3 3"/></svg>';
+import { counted, escapeHtml } from './format';
+import { lineIcon } from './icons';
+import { iconOf, Pane, type Look, type Taste } from './pane';
+import { makeWorkspaces, sideOn, tabOn, type Side, type Tab, type Workspace, type WorkspaceId } from './workspaces';
 
 interface Setup {
   window: HTMLElement;
   t: TFunction;
   locale: Locale;
-  library: Library;
-  book: NameBook;
-  files: SiteFile[];
+  disk: Disk;
   listen: Listen;
   /** The selection, the folder or the list changed. */
   onChange: () => void;
   onScroll: () => void;
   /** The list of all workspaces is asked for at `button`, above or below it. */
   onWorkspaces: (button: HTMLElement, above: boolean) => void;
+  onGrab: (e: MouseEvent) => void;
 }
 
 /** A row in the list of workspaces. */
@@ -45,8 +30,18 @@ export interface WorkspaceRow {
   now: boolean;
 }
 
-const FAVORITES = ['desktop', 'downloads', 'documents'] as const;
-const isFavorite = (place: Place): place is (typeof FAVORITES)[number] => FAVORITES.some((name) => name === place);
+/** What the visitor has open. */
+export interface State {
+  all: readonly Workspace[];
+  now: Workspace;
+  /** The folder that has the keys, and the file in it if exactly one is selected. */
+  place: Place;
+  only: Entry | undefined;
+  lookOf: (place: Place) => Look;
+}
+
+/** Folders that start with big icons. */
+const PHOTOS: readonly Place[] = ['trip', 'family'];
 
 const tile = ({ icon, color }: Workspace) =>
   `<span class="workspace" style="background:${color}">${lineIcon(icon)}</span>`;
@@ -54,49 +49,53 @@ const tile = ({ icon, color }: Workspace) =>
 /** The buttons of the sidebar are written anew; this is how to find the one that had the focus again. */
 const FOCUSABLE = ['place', 'tab', 'workspace'];
 
-/** The small Arke in the page: workspaces, tabs, folders, search, sorting and selection. */
+/** The small Arke in the page: workspaces, tabs, one or two folders side by side, and the way between them. */
 export class Explorer {
+  readonly taste: Taste = { extensions: true, foldersFirst: false };
   private readonly workspaces = makeWorkspaces();
   private here: Workspace = this.workspaces[0];
-  readonly selection = new Set<number>();
-  /** The row keyboard moves and Shift selections start from. */
-  anchor = 0;
-  /** The file whose name is being typed. */
-  editing: SiteFile | null = null;
-  sortKey: SortKey = 'time';
-
-  readonly list: HTMLElement;
-  readonly rows: HTMLElement;
+  private readonly panes: Pane[];
   private readonly search: HTMLInputElement;
-  private descending = true;
-  private query = '';
-  private small: Entry[] = [];
-  private view: Int32Array = new Int32Array(0);
-  private readonly sorts = new Map<Place, [SortKey, boolean]>();
+  private readonly looks = new Map<Place, Look>();
 
   constructor(private readonly setup: Setup) {
-    const { window: root, listen } = setup;
-    this.list = find(root, '#list');
-    this.rows = find(root, '#rows');
+    const { window: root, listen, disk, t, locale } = setup;
     this.search = find<HTMLInputElement>(root, '#search');
-    this.selection.add(0);
+    this.panes = [...root.querySelectorAll<HTMLElement>('.main')].map((element, at) => {
+      return new Pane({
+        root: element,
+        t,
+        locale,
+        disk,
+        listen,
+        taste: this.taste,
+        lookOf: (place) => this.lookOf(place),
+        onChange: () => at === this.tab.active && setup.onChange(),
+        onScroll: () => at === this.tab.active && setup.onScroll(),
+        onFocus: () => this.focusSide(at),
+        onGo: (place, select) => {
+          this.go(place);
+          if (select !== undefined) this.pane.reveal([select]);
+        },
+        onGrab: setup.onGrab,
+      });
+    });
+    this.side.selected = [disk.site[0].id];
 
-    listen(find(root, '#back'), 'click', () => this.travel(this.tab.before, this.tab.after));
-    listen(find(root, '#forward'), 'click', () => this.travel(this.tab.after, this.tab.before));
-    listen(find(root, '#up'), 'click', () => this.go('site'));
+    listen(find(root, '#back'), 'click', () => this.travel(-1));
+    listen(find(root, '#forward'), 'click', () => this.travel(1));
+    listen(find(root, '#refresh'), 'click', () => this.refresh());
     this.wireSidebar(find(root, '.side'));
-    listen<MouseEvent>(find(root, '#columns'), 'click', (e) => {
-      const button = (e.target as Element).closest('button');
-      if (button) this.sortBy(button.dataset.key as SortKey);
-    });
     listen(this.search, 'input', () => {
-      this.query = this.search.value.trim().toLowerCase();
-      this.selection.clear();
-      this.refresh();
+      this.pane.query = this.search.value.trim().toLowerCase();
+      this.pane.select([]);
+      this.pane.refresh();
     });
-    listen(this.list, 'scroll', () => this.renderRows(), { passive: true });
-    listen<MouseEvent>(this.list, 'mousedown', (e) => this.press(e));
-    listen<KeyboardEvent>(this.list, 'keydown', (e) => this.key(e));
+  }
+
+  /** Draws the window for the first time. */
+  start() {
+    this.enter();
   }
 
   /** Clicks do what they do in Arke; with the middle button or Ctrl a favourite opens in a tab of its own. */
@@ -108,9 +107,10 @@ export class Explorer {
       const { place, tab, close, workspace } = button?.dataset ?? {};
       if (place && (e.ctrlKey || e.metaKey)) this.openBeside(place as Place, e.shiftKey);
       else if (place) this.go(place as Place);
-      else if (tab) this.show(this.here, Number(tab));
-      else if (close) this.close(this.here.tabs[Number(close)]);
+      else if (tab) this.show(this.here, Number(tab), this.halfOf(e));
+      else if (close) this.close(Number(close));
       else if (button?.id === 'workspace') this.setup.onWorkspaces(button, false);
+      else if (button?.id === 'new-tab') this.openBeside('home', true);
       else if (button && workspace === this.here.id) this.setup.onWorkspaces(button, true);
       else if (workspace) this.openWorkspace(workspace as WorkspaceId);
     });
@@ -118,7 +118,7 @@ export class Explorer {
       const { place, tab } = buttonOf(e)?.dataset ?? {};
       if (e.button !== 1) return;
       if (place) this.openBeside(place as Place, e.shiftKey);
-      if (tab) this.close(this.here.tabs[Number(tab)]);
+      if (tab) this.close(Number(tab));
     });
     // Otherwise the middle button starts to scroll the page.
     listen<MouseEvent>(side, 'mousedown', (e) => {
@@ -126,60 +126,105 @@ export class Explorer {
     });
   }
 
+  private halfOf(e: Event): number | undefined {
+    const half = (e.target as Element).closest<HTMLElement>('[data-half]')?.dataset.half;
+    return half === undefined ? undefined : Number(half);
+  }
+
+  private lookOf(place: Place): Look {
+    const view = PHOTOS.includes(place) ? 'icons' : 'details';
+    const look = this.looks.get(place) ?? { key: 'time', descending: true, view };
+    this.looks.set(place, look);
+    return look;
+  }
+
   private get tab(): Tab {
     return this.here.tabs[this.here.active];
   }
 
-  /** The folder that is shown. */
+  private get side(): Side {
+    return this.tab.sides[this.tab.active];
+  }
+
+  /** The side that has the keys. */
+  get pane(): Pane {
+    return this.panes[this.tab.active];
+  }
+
+  /** The other side of a split. */
+  get otherPane(): Pane | undefined {
+    return this.isSplit ? this.panes[1 - this.tab.active] : undefined;
+  }
+
+  get isSplit(): boolean {
+    return this.tab.sides.length > 1;
+  }
+
   get place(): Place {
-    return this.tab.place;
+    return this.pane.place;
   }
 
-  get length(): number {
-    return this.place === 'rainbow' ? this.view.length : this.small.length;
+  get selection(): Set<number> {
+    return this.pane.selection;
   }
 
-  get searching(): boolean {
-    return this.query !== '';
-  }
-
-  /** The folder's name as shown in the sidebar and the path bar. */
-  get title(): string {
-    return this.titleOf(this.place);
-  }
-
-  at(row: number): Entry {
-    return this.place === 'rainbow' ? this.libraryEntry(this.view[row]) : this.small[row];
-  }
-
-  /** The selected entry when exactly one is selected. */
   get only(): Entry | undefined {
-    if (this.selection.size !== 1) return undefined;
-    const [id] = this.selection;
-    return this.place === 'rainbow' ? this.libraryEntry(id) : this.small.find((entry) => entry.id === id);
+    return this.pane.only;
   }
 
-  get selectedSize(): number {
-    let total = 0;
-    if (this.place === 'rainbow') for (const id of this.selection) total += this.setup.library.sizes[id];
-    else for (const entry of this.small) if (this.selection.has(entry.id)) total += entry.size;
-    return total;
+  get title(): string {
+    return this.setup.disk.titleOf(this.place);
   }
+
+  /** The pane an element is in. */
+  paneAt(element: Element): Pane | undefined {
+    return this.panes.find(({ root }) => root.contains(element));
+  }
+
+  // ---- From one folder to another ----
 
   /** Goes to a folder in the tab that is shown. */
   go(place: Place) {
-    const { tab } = this;
-    if (place === tab.place) return;
-    tab.before.push(tab.place);
-    tab.after.length = 0;
-    this.open(place);
+    const { side } = this;
+    if (place === side.place || !this.setup.disk.exists(place)) return;
+    this.pane.leave();
+    side.before.push(side.place);
+    side.after.length = 0;
+    this.enterPlace(place);
+  }
+
+  goUp() {
+    const up = this.setup.disk.parentOf(this.place);
+    if (up) this.go(up);
+  }
+
+  travel(step: -1 | 1) {
+    const { side } = this;
+    const { disk } = this.setup;
+    const [from, to] = step < 0 ? [side.before, side.after] : [side.after, side.before];
+    let place = from.pop();
+    while (place && (!disk.exists(place) || place === side.place)) place = from.pop();
+    if (!place) return;
+    to.push(side.place);
+    this.enterPlace(place);
+  }
+
+  private enterPlace(place: Place) {
+    Object.assign(this.side, { place, selected: [], anchor: 0, scroll: 0 });
+    this.enter();
   }
 
   /** Shows the page as a folder, in the tab that already has it if there is one. */
   goToSite() {
-    const at = this.here.tabs.findIndex((tab) => tab.place === 'site');
+    if (this.place === 'site') return;
+    const at = this.here.tabs.findIndex(({ sides }) => sides.some(({ place }) => place === 'site'));
     if (at < 0) this.go('site');
-    else this.show(this.here, at);
+    else
+      this.show(
+        this.here,
+        at,
+        this.here.tabs[at].sides.findIndex(({ place }) => place === 'site'),
+      );
   }
 
   openWorkspace(id: WorkspaceId) {
@@ -187,27 +232,31 @@ export class Explorer {
     if (next) this.show(next, next.active);
   }
 
+  /** All tabs as they are now, for the real Arke to go on with. */
+  get state(): State {
+    const lookOf = (place: Place) => this.lookOf(place);
+    return { all: this.workspaces, now: this.here, place: this.place, only: this.only, lookOf };
+  }
+
+  readonly nameOf = ({ id }: Workspace): string => this.setup.t(`window.workspaces.${id}`);
+
   workspaceRows(): WorkspaceRow[] {
     const { t } = this.setup;
     return this.workspaces.map((workspace) => ({
       id: workspace.id,
-      name: t(`window.workspaces.${workspace.id}`),
+      name: this.nameOf(workspace),
       icon: tile(workspace),
       tabs: t('window.tabs', counted(this.tabsOf(workspace).length, this.setup.locale)),
       now: workspace === this.here,
     }));
   }
 
-  /** The rainbow can be deleted while a tab or a way back still leads to it. */
-  private exists(place: Place): boolean {
-    return place !== 'rainbow' || this.setup.files.some((file) => file.part === 'rainbow' && !file.gone);
-  }
-
+  /** A folder can be deleted while a tab or a way back still leads to it. */
   private tabsOf(workspace: Workspace): Tab[] {
-    return workspace.tabs.filter((tab) => this.exists(tab.place));
+    return workspace.tabs.filter(({ sides }) => sides.some(({ place }) => this.setup.disk.exists(place)));
   }
 
-  private openBeside(place: Place, show: boolean) {
+  openBeside(place: Place, show: boolean) {
     const at = this.here.active + 1;
     this.here.tabs.splice(at, 0, tabOn(place));
     if (show) this.show(this.here, at);
@@ -215,8 +264,9 @@ export class Explorer {
   }
 
   /** The last tab stays: closing it would close Arke. */
-  private close(tab: Tab) {
+  private close(index: number) {
     const { here } = this;
+    const tab = here.tabs[index];
     const shown = this.tabsOf(here);
     if (shown.length < 2) return;
     const at = shown.indexOf(tab);
@@ -228,89 +278,107 @@ export class Explorer {
   }
 
   /** Changes the tab or the workspace. What is shown now will be there again on the way back. */
-  private show(workspace: Workspace, active: number) {
-    if (workspace === this.here && active === this.here.active) return;
-    this.tab.selected = [...this.selection];
-    this.tab.anchor = this.anchor;
-    this.tab.scroll = this.list.scrollTop;
-    this.keepOrder();
+  private show(workspace: Workspace, active: number, half?: number) {
+    if (workspace === this.here && active === this.here.active) {
+      if (half !== undefined) this.focusSide(half);
+      return;
+    }
+    this.leave();
     this.here = workspace;
     workspace.active = active;
-    if (!this.exists(this.place)) {
-      const other = workspace.tabs.findIndex((tab) => this.exists(tab.place));
-      if (other < 0) this.tab.place = 'site';
-      else workspace.active = other;
-    }
-    const { selected, anchor, scroll } = this.tab;
+    if (half !== undefined) this.tab.active = half;
     this.enter();
-    const { library } = this.setup;
-    this.select(selected.filter((id) => (this.place === 'rainbow' ? !library.removed[id] : this.rowOf(id) >= 0)));
-    this.anchor = Math.max(0, Math.min(anchor, this.length - 1));
-    this.list.scrollTop = scroll;
-    this.renderRows();
-    this.showStatus();
   }
 
-  select(ids: Iterable<number>) {
-    this.selection.clear();
-    for (const id of ids) this.selection.add(id);
+  private leave() {
+    this.tab.sides.forEach((_, at) => this.panes[at].leave());
   }
 
-  selectRow(row: number) {
-    this.select([this.at(row).id]);
-    this.anchor = row;
-    this.tint();
-    this.showStatus();
+  // ---- Two sides ----
+
+  /** Divides the tab, with `place` on the new side, or leaves only the side that has the keys. */
+  split(place = this.place) {
+    this.leave();
+    const { tab } = this;
+    if (tab.sides.length > 1) tab.sides.splice(1 - tab.active, 1);
+    else tab.sides.push(sideOn(place));
+    tab.active = tab.sides.length - 1;
+    this.enter();
   }
 
-  selectAll() {
-    this.selection.clear();
-    for (let row = 0; row < this.length; row++) this.selection.add(this.at(row).id);
-    this.renderRows();
-    this.showStatus();
+  openInSplit(place: Place) {
+    if (this.isSplit) {
+      this.focusSide(1 - this.tab.active);
+      this.go(place);
+    } else this.split(place);
   }
 
-  clearSelection() {
-    this.selection.clear();
-    this.tint();
-    this.showStatus();
+  private focusSide(at: number) {
+    if (at === this.tab.active || !this.tab.sides[at]) return;
+    this.tab.active = at;
+    this.renderChrome();
+    this.setup.onChange();
   }
 
-  rowOf(id: number): number {
-    return this.small.findIndex((entry) => entry.id === id);
+  // ---- Drawing ----
+
+  /** Reads and draws the folders of the tab that is shown now. */
+  private enter() {
+    const { disk, window: root } = this.setup;
+    const gone = this.tab.sides.filter(({ place }) => !disk.exists(place));
+    if (gone.length === this.tab.sides.length) {
+      // The folder was deleted while another tab was shown.
+      const other = this.here.tabs.findIndex((tab) => this.tabsOf(this.here).includes(tab));
+      if (other >= 0) this.here.active = other;
+      else this.side.place = 'site';
+    } else for (const side of gone) side.place = 'site';
+    root.classList.toggle('split', this.isSplit);
+    this.panes[1].root.hidden = !this.isSplit;
+    this.tab.sides.forEach((side, at) => this.panes[at].open(side));
+    this.renderChrome();
+    this.setup.onChange();
   }
 
-  /** Reads the folder again and draws the list. */
-  refresh(keepScroll = false) {
-    this.read();
-    if (!keepScroll) this.list.scrollTop = 0;
-    this.renderColumns();
-    this.renderRows();
-    this.showStatus();
+  /** Draws everything again after files have moved. */
+  refresh() {
+    const { disk } = this.setup;
+    if (this.tab.sides.some(({ place }) => !disk.exists(place))) {
+      this.leave();
+      this.enter();
+      return;
+    }
+    this.tab.sides.forEach((_, at) => this.panes[at].refresh(true));
+    this.renderChrome();
   }
 
-  focus() {
-    this.list.focus({ preventScroll: true });
+  renderRows() {
+    this.tab.sides.forEach((_, at) => this.panes[at].renderRows());
   }
 
   renderChrome() {
-    const { window: root, t } = this.setup;
+    const { window: root, t, disk } = this.setup;
     const { focused } = this;
-    const name = (place: Place) => `<span>${escapeHtml(this.titleOf(place))}</span>`;
+    const name = (place: Place) => `<span>${escapeHtml(disk.titleOf(place))}</span>`;
     find(root, '#favorites').innerHTML = FAVORITES.map(
       (place) =>
-        `<button data-place="${place}"${this.lit(place === this.place)}>${placeIcon(place)}${name(place)}</button>`,
+        `<button data-place="${place}"${this.lit(place === this.place)}>${iconOf(place, 20)}${name(place)}</button>`,
     ).join('');
+    for (const button of root.querySelectorAll<HTMLElement>('.side :is(.nav-row, .tool)[data-place]')) {
+      button.classList.toggle('on', button.dataset.place === this.place);
+    }
     const tabs = this.tabsOf(this.here);
     find(root, '#tabs').innerHTML = tabs
       .map((tab) => {
         const at = this.here.tabs.indexOf(tab);
-        const icon = isFavorite(tab.place) ? placeIcon(tab.place, 16) : folderIcon;
+        const sides = tab.sides.map(
+          ({ place }, half) =>
+            `<span class="half${tab.sides.length > 1 && tab === this.tab && half === tab.active ? ' on' : ''}" data-half="${half}">${iconOf(place)}${name(place)}</span>`,
+        );
         const close =
           tabs.length > 1
             ? `<button data-close="${at}" class="close" aria-label="${t('window.closeTab')}">${lineIcon('close')}</button>`
             : '';
-        return `<div class="tab"><button data-tab="${at}"${this.lit(tab === this.tab, 'nav-row')}>${icon}${name(tab.place)}</button>${close}</div>`;
+        return `<div class="tab"><button data-tab="${at}"${this.lit(tab === this.tab, 'nav-row')}>${sides.join('')}</button>${close}</div>`;
       })
       .join('');
     const rows = this.workspaceRows();
@@ -322,14 +390,13 @@ export class Explorer {
       .map((row) => `<button data-workspace="${row.id}"${this.lit(row.now)} title="${row.name}">${row.icon}</button>`)
       .join('');
     if (focused) root.querySelector<HTMLElement>(focused)?.focus({ preventScroll: true });
-    const here = `<b>${escapeHtml(this.title)}</b>`;
-    find(root, '#path').innerHTML =
-      this.place === 'rainbow' ? `<span>${escapeHtml(this.titleOf('site'))}</span><span>›</span>${here}` : here;
-    this.search.placeholder = t('window.searchIn', { folder: this.title });
-    const leads = (places: Place[]) => places.some((place) => this.exists(place));
-    find<HTMLButtonElement>(root, '#back').disabled = !leads(this.tab.before);
-    find<HTMLButtonElement>(root, '#forward').disabled = !leads(this.tab.after);
-    find<HTMLButtonElement>(root, '#up').disabled = this.place !== 'rainbow';
+    this.search.value = this.pane.query;
+    this.search.placeholder =
+      this.place === 'home' ? t('arke:filter.computer_placeholder') : t('window.searchIn', { folder: this.title });
+    this.panes.forEach((pane) => pane.root.classList.toggle('active', this.isSplit && pane === this.pane));
+    const leads = (places: Place[]) => places.some((place) => disk.exists(place));
+    find<HTMLButtonElement>(root, '#back').disabled = !leads(this.side.before);
+    find<HTMLButtonElement>(root, '#forward').disabled = !leads(this.side.after);
   }
 
   private lit(on: boolean, className = ''): string {
@@ -344,192 +411,25 @@ export class Explorer {
     return key ? `[data-${key}="${activeElement.dataset[key]}"]` : null;
   }
 
-  renderRows() {
-    const { t } = this.setup;
-    const first = Math.max(0, Math.floor(this.list.scrollTop / ROW_HEIGHT) - 4);
-    const last = Math.min(this.length, first + Math.floor(this.list.clientHeight / ROW_HEIGHT) + 10);
-    const html = (from: number, to: number) => {
-      let rows = '';
-      for (let row = from; row < to; row++) rows += this.rowHtml(row);
-      return rows;
-    };
-    this.rows.style.height = `${this.length * ROW_HEIGHT}px`;
-    // Taking the input away would end the renaming, so that row stays when the window changes its size meanwhile,
-    // as it does when a phone shows its keyboard.
-    const edited = this.editing && this.rows.querySelector('input')?.closest<HTMLElement>('.row');
-    if (edited) {
-      const at = Number(edited.dataset.row);
-      for (const row of this.rows.querySelectorAll('.row')) if (row !== edited) row.remove();
-      edited.insertAdjacentHTML('beforebegin', html(first, Math.min(last, at)));
-      edited.insertAdjacentHTML('afterend', html(Math.max(first, at + 1), last));
-    } else if (this.length) this.rows.innerHTML = html(first, last);
-    else this.rows.innerHTML = `<div class="nothing">${t(this.searching ? 'window.noMatch' : 'window.empty')}</div>`;
-    this.setup.onScroll();
-  }
+  // ---- Dragging files ----
 
-  private rowHtml(row: number): string {
-    const { t, locale } = this.setup;
-    const entry = this.at(row);
-    const kind = KINDS[entry.kind];
-    const name =
-      this.editing === entry
-        ? `<input value="${escapeHtml(entry.name)}" spellcheck="false" aria-label="${t('window.newName')}">`
-        : `<span>${this.marked(entry.name)}</span>`;
-    const size =
-      kind === 'folder' ? t('window.folderSize', counted(FILE_COUNT, locale)) : formatSize(entry.size, locale);
-    return `<div class="row${this.selection.has(entry.id) ? ' selected' : ''}" data-row="${row}" style="top:${row * ROW_HEIGHT}px"><div class="name">${kindIcon(kind)}${name}</div><div class="cell">${formatTime(entry.time, locale)}</div><div class="cell">${t(`kinds.${kind}`)}</div><div class="cell">${size}</div></div>`;
-  }
-
-  /** The name with the part that matches the search highlighted. */
-  private marked(name: string): string {
-    const at = this.query ? name.toLowerCase().indexOf(this.query) : -1;
-    if (at < 0) return escapeHtml(name);
-    const end = at + this.query.length;
-    return `${escapeHtml(name.slice(0, at))}<mark>${escapeHtml(name.slice(at, end))}</mark>${escapeHtml(name.slice(end))}`;
-  }
-
-  private renderColumns() {
-    const { window: root, t } = this.setup;
-    find(root, '#columns').innerHTML = COLUMNS.map(
-      (key) =>
-        `<button data-key="${key}" class="${key === this.sortKey ? 'on' : ''}${this.descending ? ' descending' : ''}">${t(`window.columns.${key}`)}${SORT_ARROW}</button>`,
-    ).join('');
-  }
-
-  private showStatus() {
-    const { window: root, t, locale } = this.setup;
-    let status = t('window.items', counted(this.length, locale));
-    if (this.selection.size) {
-      status += `　　${t('window.selected', counted(this.selection.size, locale))}　${formatSize(this.selectedSize, locale)}`;
+  /** The folder that files would go to when they are let go over this element. */
+  dropAt(element: Element | null): { place: Place | 'shelf'; element: HTMLElement } | null {
+    const { disk } = this.setup;
+    const over = element?.closest<HTMLElement>('[data-place], [data-tab], [data-go], [data-do], .row, .list');
+    if (!over || !this.setup.window.contains(over)) return null;
+    const { place, tab, go, do: button, row } = over.dataset;
+    if (button === 'shelf') return { place: button, element: over };
+    const pane = this.paneAt(over);
+    let to = (place ?? go) as Place | undefined;
+    if (tab) to = this.here.tabs[Number(tab)].sides[0].place;
+    if (row && pane) {
+      const opens = disk.item(pane.at(Number(row)).id)?.opens;
+      if (!opens || this.selection.has(pane.at(Number(row)).id)) return this.dropAt(over.closest('.list'));
+      to = opens;
     }
-    find(root, '#status').textContent = status;
-    this.setup.onChange();
-  }
-
-  /** Changes the row colours only: redrawing the rows would swallow the second click of a double click. */
-  private tint() {
-    for (const element of this.rowElements()) {
-      element.classList.toggle('selected', this.selection.has(this.at(Number(element.dataset.row)).id));
-    }
-  }
-
-  rowElements(): NodeListOf<HTMLElement> {
-    return this.rows.querySelectorAll<HTMLElement>('.row');
-  }
-
-  private read() {
-    const { library, files, book } = this.setup;
-    if (this.place === 'rainbow') {
-      this.view = library.view(this.sortKey, this.descending, this.query);
-      return;
-    }
-    const all: Entry[] =
-      this.place === 'site'
-        ? files.filter((f) => !f.gone)
-        : book.folders[this.place].files.map((name, id) => ({
-            id,
-            name,
-            kind: kindIndex(kindOfName(name)),
-            time: NEWEST - (id * 7 + 3) * 36e5 * 3,
-            size: 18e3 * (id * id * 31 + 5),
-          }));
-    const key = this.sortKey;
-    const sign = this.descending ? -1 : 1;
-    this.small = all
-      .filter((entry) => entry.name.toLowerCase().includes(this.query))
-      .sort((a, b) => (a[key] < b[key] ? -sign : a[key] > b[key] ? sign : 0));
-  }
-
-  private libraryEntry(id: number): Entry {
-    const { names, kinds, times, sizes } = this.setup.library;
-    return { id, name: names[id], kind: kinds[id], time: times[id], size: sizes[id] };
-  }
-
-  private titleOf(place: Place): string {
-    const { t, files, book } = this.setup;
-    if (place === 'site') return t('site.folder');
-    if (place === 'rainbow') return files.find((f) => f.part === 'rainbow')?.name ?? '';
-    return book.folders[place].title;
-  }
-
-  private travel(from: Place[], to: Place[]) {
-    let place = from.pop();
-    while (place && (!this.exists(place) || place === this.place)) place = from.pop();
-    if (!place) return;
-    to.push(this.place);
-    this.open(place);
-  }
-
-  private open(place: Place) {
-    this.keepOrder();
-    this.tab.place = place;
-    this.enter();
-  }
-
-  private keepOrder() {
-    this.sorts.set(this.place, [this.sortKey, this.descending]);
-  }
-
-  /** Reads and draws the folder of the tab that is shown now. */
-  private enter() {
-    [this.sortKey, this.descending] = this.sorts.get(this.place) ?? ['time', true];
-    this.query = '';
-    this.search.value = '';
-    this.selection.clear();
-    this.anchor = 0;
-    this.renderChrome();
-    this.refresh();
-  }
-
-  private sortBy(key: SortKey) {
-    this.descending = key === this.sortKey ? !this.descending : key === 'time' || key === 'size';
-    this.sortKey = key;
-    this.refresh();
-  }
-
-  private press(e: MouseEvent) {
-    const target = e.target as Element;
-    if (target.tagName === 'INPUT') return;
-    const element = target.closest<HTMLElement>('.row');
-    if (!element) {
-      const onScrollBar = target === this.list && e.offsetX >= this.list.clientWidth;
-      if (e.button === 0 && this.selection.size && !onScrollBar) this.clearSelection();
-      return;
-    }
-    const row = Number(element.dataset.row);
-    const { id } = this.at(row);
-    if (e.button === 2 && this.selection.has(id)) return;
-    if (e.shiftKey) {
-      this.selection.clear();
-      for (let r = Math.min(this.anchor, row); r <= Math.max(this.anchor, row); r++) this.selection.add(this.at(r).id);
-    } else if (e.ctrlKey || e.metaKey) {
-      if (!this.selection.delete(id)) this.selection.add(id);
-      this.anchor = row;
-    } else {
-      this.select([id]);
-      this.anchor = row;
-    }
-    this.tint();
-    this.showStatus();
-  }
-
-  private key(e: KeyboardEvent) {
-    if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
-      e.preventDefault();
-      this.selectAll();
-    } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && this.length) {
-      e.preventDefault();
-      const row = this.anchor + (e.key === 'ArrowDown' ? 1 : -1);
-      this.anchor = Math.max(0, Math.min(this.length - 1, row));
-      this.select([this.at(this.anchor).id]);
-      const top = this.anchor * ROW_HEIGHT;
-      const { list } = this;
-      if (top < list.scrollTop) list.scrollTop = top;
-      else if (top + ROW_HEIGHT > list.scrollTop + list.clientHeight) {
-        list.scrollTop = top + ROW_HEIGHT - list.clientHeight;
-      }
-      this.renderRows();
-      this.showStatus();
-    }
+    to ??= pane?.place;
+    if (!to || to === 'home' || to === 'network' || to === this.place) return null;
+    return { place: to, element: over };
   }
 }

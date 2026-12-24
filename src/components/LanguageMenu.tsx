@@ -32,7 +32,10 @@ export function LanguageMenu() {
   const choose = (event: MouseEvent, other: Locale) => {
     rememberLocale(other);
     setOpen(false);
-    if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+    // The real Arke takes its language when it starts, and that is with the page.
+    if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey || document.querySelector('#arke-window')) {
+      return;
+    }
     event.preventDefault();
     void router.navigate({ href: addressIn(other, pathname), resetScroll: false });
   };

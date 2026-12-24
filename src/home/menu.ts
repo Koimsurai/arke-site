@@ -1,39 +1,63 @@
-import type { TFunction } from 'i18next';
 import { find, type Listen } from './dom';
-import type { WorkspaceRow } from './explorer';
+import { escapeHtml } from './format';
 import { lineIcon } from './icons';
-import type { WorkspaceId } from './workspaces';
 
-export type Command = 'rename' | 'delete' | 'open' | 'selectAll' | 'undo';
+export interface MenuItem {
+  label: string;
+  /** SVG, or the name of one of Arke's line icons. */
+  icon?: string;
+  keys?: string;
+  /** Marked with a tick. */
+  on?: boolean;
+  disabled?: boolean;
+  run?: () => void;
+  /** Opens beside the item. */
+  items?: MenuEntry[];
+  /** A small button at the end of the row. */
+  extra?: { label: string; run: () => void };
+}
+export type MenuEntry = MenuItem | 'line' | { icons: MenuItem[] } | { note: string };
 
 interface Setup {
   hero: HTMLElement;
-  t: TFunction;
   listen: Listen;
-  run: (command: Command) => void;
-  openWorkspace: (id: WorkspaceId) => void;
   onEscape: () => void;
 }
 
+const art = (icon = '') => (icon.startsWith('<') ? icon : icon ? lineIcon(icon) : '<i></i>');
+
 /**
- * The right-click menu, laid out like Arke's: the everyday commands are a row of icons at the top. The list of
- * workspaces looks the same and opens at its button.
+ * The menus of the window, laid out like Arke's: for files the everyday commands are a row of icons at the top. The
+ * lists that open at a button look the same.
  */
 export class ContextMenu {
   private readonly element: HTMLElement;
-  /** The button the list was opened with; pressing it again closes the list. */
+  /** The button the menu was opened with; pressing it again closes it. */
   private opener: HTMLElement | null = null;
+  /** The items of the open menus, by the numbers on their buttons. */
+  private items: MenuItem[] = [];
 
   constructor(private readonly setup: Setup) {
     const { hero, listen } = setup;
     this.element = find(hero, '#menu');
     listen(this.element, 'contextmenu', (e) => e.preventDefault());
     listen<MouseEvent>(this.element, 'click', (e) => {
-      const { command, workspace } = (e.target as Element).closest('button')?.dataset ?? {};
-      if (!command && !workspace) return;
-      this.close();
-      if (workspace) setup.openWorkspace(workspace as WorkspaceId);
-      else setup.run(command as Command);
+      const button = (e.target as Element).closest('button');
+      const item = this.itemOf(button);
+      if (!button || !item) return;
+      if (item.items) this.openSub(button, item.items);
+      else {
+        const run = 'extra' in button.dataset ? item.extra?.run : item.run;
+        this.close();
+        run?.();
+      }
+    });
+    listen<MouseEvent>(this.element, 'mouseover', (e) => {
+      const button = (e.target as Element).closest('button');
+      const item = this.itemOf(button);
+      if (!button || !item || button.closest('.sub')) return;
+      if (item.items) this.openSub(button, item.items);
+      else this.closeSub();
     });
     listen<KeyboardEvent>(this.element, 'keydown', (e) => this.key(e));
     listen<PointerEvent>(
@@ -47,78 +71,124 @@ export class ContextMenu {
     );
   }
 
+  private itemOf(button: HTMLElement | null): MenuItem | undefined {
+    return button?.dataset.item === undefined ? undefined : this.items[Number(button.dataset.item)];
+  }
+
   close() {
     this.element.hidden = true;
+    this.element.replaceChildren();
     this.opener = null;
   }
 
-  openWorkspaces(button: HTMLElement, above: boolean, rows: WorkspaceRow[]) {
+  /** Opens at this point of the view. */
+  openAt(x: number, y: number, entries: MenuEntry[]) {
+    this.items = [];
+    this.opener = null;
+    this.element.hidden = false;
+    this.element.innerHTML = `<div class="menu" role="menu">${this.html(entries)}</div>`;
+    this.place(this.element.children[0] as HTMLElement, x, y);
+    this.buttons().at(0)?.focus({ preventScroll: true });
+  }
+
+  /** Opens at a button, below or above it, and closes when that is pressed again. */
+  openBy(button: HTMLElement, entries: MenuEntry[], above = false) {
     if (this.opener === button) {
       this.close();
       return;
     }
     const { left, top, bottom } = button.getBoundingClientRect();
-    const html = rows
-      .map(
-        ({ id, name, icon, tabs, now }) =>
-          `<button data-workspace="${id}">${icon}<span>${name}</span><em>${tabs}</em>${now ? lineIcon('check') : '<i></i>'}</button>`,
-      )
-      .join('');
-    this.show(left, above ? top - 6 : bottom + 4, html, above);
+    this.openAt(left, bottom + 4, entries);
+    const menu = this.element.children[0] as HTMLElement;
+    if (above) this.place(menu, left, top - 6 - menu.offsetHeight);
     this.opener = button;
   }
 
-  /** The menu for what is selected. `canChange` is false in folders that are only there to look at. */
-  openForFiles(e: MouseEvent, single: boolean, canChange: boolean) {
-    this.show(
-      e.clientX,
-      e.clientY,
-      `<div class="icons">${this.item(null, 'cut', 'cut')}${this.item(null, 'copy', 'copy')}${this.item('rename', 'rename', 'rename', '', single)}${this.item('delete', 'delete', 'trash', '', canChange)}</div><hr>${this.item('open', 'open', 'open', 'Enter', single)}`,
-    );
-  }
-
-  openForFolder(e: MouseEvent, canUndo: boolean) {
-    this.show(
-      e.clientX,
-      e.clientY,
-      this.item('selectAll', 'selectAll', null, 'Ctrl+A') + this.item('undo', 'undo', 'undo', 'Ctrl+Z', canUndo),
-    );
-  }
-
-  private item(command: Command | null, label: string, icon: string | null, keys = '', enabled = command !== null) {
-    return `<button data-command="${command ?? ''}"${enabled ? '' : ' disabled'}>${icon ? lineIcon(icon) : '<i></i>'}<span>${this.setup.t(`menu.${label}`)}</span>${keys && `<em>${keys}</em>`}</button>`;
-  }
-
-  /** Opens at this point of the view, below it unless it should be `above`. */
-  private show(x: number, y: number, html: string, above = false) {
-    const { element } = this;
+  private place(menu: HTMLElement, x: number, y: number) {
     const hero = this.setup.hero.getBoundingClientRect();
-    this.opener = null;
-    element.innerHTML = html;
-    element.hidden = false;
-    const top = y - hero.top - (above ? element.offsetHeight : 0);
-    element.style.left = `${Math.min(x - hero.left, hero.width - element.offsetWidth - 8)}px`;
-    element.style.top = `${Math.min(top, hero.height - element.offsetHeight - 8)}px`;
-    this.items().at(0)?.focus({ preventScroll: true });
+    menu.style.left = `${Math.max(8, Math.min(x - hero.left, hero.width - menu.offsetWidth - 8))}px`;
+    menu.style.top = `${Math.max(8, Math.min(y - hero.top, hero.height - menu.offsetHeight - 8))}px`;
   }
 
-  private items(): HTMLButtonElement[] {
-    return [...this.element.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+  private openSub(button: HTMLElement, entries: MenuEntry[]) {
+    if (button.classList.contains('open')) return;
+    this.closeSub();
+    button.classList.add('open');
+    button.setAttribute('aria-expanded', 'true');
+    this.element.insertAdjacentHTML('beforeend', `<div class="menu sub" role="menu">${this.html(entries)}</div>`);
+    const sub = this.element.children[1] as HTMLElement;
+    const { left, right, top } = button.getBoundingClientRect();
+    const fits = right + sub.offsetWidth + 8 < this.setup.hero.getBoundingClientRect().right;
+    this.place(sub, fits ? right + 3 : left - sub.offsetWidth - 3, top - 6);
+  }
+
+  private closeSub() {
+    this.element.querySelector('.sub')?.remove();
+    const open = this.element.querySelector('.open');
+    open?.classList.remove('open');
+    open?.setAttribute('aria-expanded', 'false');
+  }
+
+  private html(entries: MenuEntry[]): string {
+    return entries
+      .map((entry) => {
+        if (entry === 'line') return '<hr>';
+        if ('note' in entry) return `<p>${escapeHtml(entry.note)}</p>`;
+        if ('icons' in entry)
+          return `<div class="icons">${entry.icons.map((item) => this.button(item)).join('')}</div>`;
+        return this.button(entry);
+      })
+      .join('');
+  }
+
+  private button(item: MenuItem): string {
+    const { label, icon, keys, on, disabled, items, extra } = item;
+    const at = this.items.push(item) - 1;
+    const role = on === undefined ? 'menuitem' : `menuitemcheckbox" aria-checked="${on}`;
+    const end = `${keys ? `<em>${keys}</em>` : ''}${on ? lineIcon('check') : ''}${items ? `<em>${lineIcon('chevron-right')}</em>` : ''}`;
+    const more = items ? ' aria-haspopup="menu" aria-expanded="false"' : '';
+    const button = `<button data-item="${at}" role="${role}"${disabled ? ' disabled' : ''}${more}>${art(icon)}<span>${escapeHtml(label)}</span>${end}</button>`;
+    return extra
+      ? `<div class="with-extra">${button}<button data-item="${at}" data-extra role="menuitem" aria-label="${escapeHtml(extra.label)}">${lineIcon('close')}</button></div>`
+      : button;
+  }
+
+  /** The buttons of the menu that has the focus. */
+  private buttons(): HTMLButtonElement[] {
+    const menu = document.activeElement?.closest('#menu .menu') ?? this.element.children[0];
+    return [...menu.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
   }
 
   private key(e: KeyboardEvent) {
     e.stopPropagation();
-    if (e.key === 'Escape') {
+    const { activeElement } = document;
+    const inSub = activeElement?.closest('.sub');
+    const button = activeElement instanceof HTMLButtonElement ? activeElement : null;
+    const items = this.itemOf(button)?.items;
+    if (e.key === 'Escape' || (inSub && e.key === 'ArrowLeft')) {
+      e.preventDefault();
+      if (inSub) {
+        const parent = this.element.querySelector<HTMLElement>('.open');
+        this.closeSub();
+        parent?.focus({ preventScroll: true });
+        return;
+      }
       this.close();
       this.setup.onEscape();
+      return;
+    }
+    if (button && items && ['ArrowRight', 'Enter', ' '].includes(e.key)) {
+      e.preventDefault();
+      this.openSub(button, items);
+      this.element.querySelector<HTMLElement>('.sub button:not(:disabled)')?.focus({ preventScroll: true });
       return;
     }
     const steps: Record<string, number | undefined> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
     const step = steps[e.key];
     if (!step) return;
     e.preventDefault();
-    const items = this.items();
-    const now = items.findIndex((item) => item === document.activeElement);
-    items[(now + step + items.length) % items.length].focus();
+    const buttons = this.buttons();
+    const now = buttons.findIndex((item) => item === activeElement);
+    buttons[(now + step + buttons.length) % buttons.length].focus();
   }
 }

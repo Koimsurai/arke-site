@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "用户文件夹",
+    "desktop": "桌面",
+    "downloads": "下载",
+    "documents": "文档"
+  },
+  "col": {
+    "location": "位置"
+  },
+  "search": {
+    "results_in": "“{{place}}”的搜索结果"
+  },
+  "filter": {
+    "computer_placeholder": "搜索整台电脑"
+  },
+  "menu": {
+    "cut": "剪切",
+    "copy": "复制",
+    "paste": "粘贴",
+    "paste_into": "粘贴到文件夹",
+    "rename": "重命名",
+    "delete": "删除",
+    "open": "打开",
+    "open_in_new_tab": "在新标签页中打开",
+    "open_in_split": "在拆分窗格中打开",
+    "move_to_new_folder": "移到新文件夹",
+    "compress": "压缩为“{{name}}”",
+    "extract_here": "解压到当前文件夹",
+    "add_to_shelf": "添加到暂存架",
+    "copy_path": "复制路径",
+    "properties": "属性",
+    "new": "新建",
+    "new_sub_folder": "文件夹",
+    "new_text_file": "新建文本文档",
+    "view": "查看",
+    "refresh": "刷新",
+    "undo": "撤销",
+    "select_all": "全选"
+  },
+  "ctx": {
+    "view_details": "详细信息",
+    "view_list": "列表",
+    "view_icons": "大图标",
+    "view_photos": "照片",
+    "new_folder": "新建文件夹",
+    "split_on": "拆分为两个窗格"
+  },
+  "window": {
+    "minimize": "最小化",
+    "maximize": "最大化",
+    "close": "关闭窗口"
+  },
+  "drive": {
+    "local": "本地磁盘"
+  },
+  "recycle": {
+    "title": "回收站",
+    "empty": "回收站为空",
+    "restore": "还原",
+    "purge": "永久删除",
+    "restore_all": "全部还原",
+    "empty_bin": "清空回收站",
+    "col_from": "原位置",
+    "col_deleted": "删除日期"
+  },
+  "shelf": {
+    "title": "暂存架",
+    "empty": "从不同文件夹拖文件到这里，之后再一起复制或移动。原文件不会动。",
+    "copy_here": "复制到此处",
+    "move_here": "移动到此处",
+    "clear": "清空暂存架",
+    "remove": "从暂存架移除"
+  },
+  "ops": {
+    "new_folder_name": "新建文件夹",
+    "new_text_file_name": "新建文本文档"
+  },
+  "settings": {
+    "title": "设置",
+    "appearance": "外观",
+    "show_extensions": "显示文件扩展名",
+    "sort_by": "排序方式",
+    "ascending": "递增",
+    "descending": "递减",
+    "folders": "文件夹",
+    "folders_first": "跟随排序方向",
+    "folders_always_first": "永远在最前面",
+    "folders_mixed": "和文件一起排"
+  },
+  "home": {
+    "title": "主页",
+    "recent": "最近使用的文件",
+    "drives": "驱动器",
+    "space": "{{free}} 可用，共 {{total}}"
+  },
+  "sidebar": {
+    "this_pc": "此电脑",
+    "network": "网络",
+    "network_hint": "打开过的共享文件夹会显示在这里",
+    "favorites": "收藏夹",
+    "tabs": "标签页",
+    "new_tab": "新建标签页"
+  },
+  "cmd": {
+    "refresh": "刷新",
+    "quick_look": "快速预览",
+    "toggle_sidebar": "折叠或展开侧边栏"
+  }
+}

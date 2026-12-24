@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { pretendGraphicsCard } from './graphics';
 
 // The other tests run on whatever the machine has; on CI, without a graphics card, that is the plain version.
 // This one draws in software if it must, to find out whether the shaders compile and something shows.
@@ -10,21 +11,7 @@ test('all screens are drawn', async ({ page }) => {
     if (message.type() === 'error') problems.push(message.text());
   });
   await page.setViewportSize({ width: 960, height: 760 });
-  await page.addInitScript(() => {
-    // oxlint-disable-next-line typescript/unbound-method -- the proxy passes `this` on
-    HTMLCanvasElement.prototype.getContext = new Proxy(HTMLCanvasElement.prototype.getContext, {
-      apply: (target, canvas, [kind, options]: [string, object | undefined]) =>
-        Reflect.apply(target, canvas, [
-          kind,
-          { ...options, failIfMajorPerformanceCaveat: false, preserveDrawingBuffer: true },
-        ]) as unknown,
-    });
-    // oxlint-disable-next-line typescript/unbound-method -- the same
-    WebGL2RenderingContext.prototype.getParameter = new Proxy(WebGL2RenderingContext.prototype.getParameter, {
-      apply: (target, gl, [name]: [number]) =>
-        name === 0x9246 ? 'a graphics card' : (Reflect.apply(target, gl, [name]) as unknown),
-    });
-  });
+  await pretendGraphicsCard(page);
   await page.goto('/');
 
   const brightest = (canvas: SVGElement | HTMLElement) => {
