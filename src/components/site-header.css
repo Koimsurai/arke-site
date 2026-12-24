@@ -43,6 +43,7 @@
   z-index: 10;
   transition:
     translate 0.28s cubic-bezier(0.3, 0, 0.1, 1),
+    opacity 0.28s,
     visibility 0.28s;
 }
 
@@ -50,6 +51,31 @@
   translate: 0 -100%;
   visibility: hidden;
   view-transition-name: none;
+}
+
+/* At the top it goes where it stands, and the links in the sky are right behind it. */
+.site-header.of-home[data-away="sky"] {
+  translate: none;
+  opacity: 0;
+}
+
+.site-header.of-home:not([data-away]) ~ .hero > nav {
+  opacity: 0;
+}
+
+/* The page is one picture, so it goes dark towards the header instead of ending at a line. */
+.site-header.of-home::before {
+  bottom: -36px;
+  border: 0;
+  background: linear-gradient(
+    rgb(3 3 4) 40%,
+    rgb(3 3 4 / 0.86) 56%,
+    rgb(3 3 4 / 0.5) 74%,
+    rgb(3 3 4 / 0.16) 89%,
+    rgb(3 3 4 / 0)
+  );
+  opacity: var(--over, 1);
+  pointer-events: none;
 }
 
 .site-header .mark {
@@ -107,13 +133,6 @@
 
   .site-header nav {
     gap: 20px;
-  }
-}
-
-/* The one in the sky of the first page has the star. */
-@media (max-width: 599.98px) {
-  .site-header .star {
-    display: none;
   }
 }
 

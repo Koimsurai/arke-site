@@ -7,7 +7,7 @@ import { LanguageMenu } from '@/components/LanguageMenu';
 import { Mark } from '@/components/Mark';
 import { StarLink } from '@/components/StarLink';
 import { useLocale } from '@/i18n/locale-context';
-import { LINKS, RELEASE } from '@/lib/release';
+import { DOWNLOADS, LINKS, RELEASE } from '@/lib/release';
 import { stageNow } from '@/stage/current';
 import { startHero } from './scene';
 import './hero.css';
@@ -41,14 +41,16 @@ export function Hero() {
       <canvas id="sky" aria-hidden="true" />
       <div id="bow-dot" aria-hidden="true" />
       <div id="marker" aria-hidden="true" />
+      {/* The same as in SiteHeader and in the same place, because that takes over further down. */}
       <nav>
         <Mark />
-        <Link className="optional" to="/$locale/docs/{-$page}" params={{ locale }}>
+        <Link to="/$locale/docs/{-$page}" params={{ locale }}>
           {t('nav.docs')}
         </Link>
-        <Link className="optional" to="/$locale/changelog" params={{ locale }}>
+        <Link to="/$locale/changelog" params={{ locale }}>
           {t('nav.changelog')}
         </Link>
+        <a href={DOWNLOADS.setup}>{t('nav.download')}</a>
         <StarLink />
         <LanguageMenu />
       </nav>

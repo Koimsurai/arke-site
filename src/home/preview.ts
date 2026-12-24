@@ -165,9 +165,10 @@ export class Preview {
       nav: () => {
         g.font = `15px ${serif()}`;
         g.textAlign = 'center';
-        [this.t('nav.docs'), this.t('nav.changelog'), 'GitHub', LANGUAGES[this.locale]].forEach((text, i) => {
-          g.fillStyle = `rgba(236,234,226,${0.95 - i * 0.2})`;
-          g.fillText(text, WIDTH / 2, 48 + i * 22);
+        const names = [this.t('nav.docs'), this.t('nav.changelog'), this.t('nav.download'), 'GitHub'];
+        [...names, LANGUAGES[this.locale]].forEach((text, i) => {
+          g.fillStyle = `rgba(236,234,226,${0.95 - i * 0.16})`;
+          g.fillText(text, WIDTH / 2, 37 + i * 22);
         });
       },
       rainbow: () => arcs(g, 190, 112, 152, 20, bowColor, 1),
