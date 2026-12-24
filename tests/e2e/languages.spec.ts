@@ -47,7 +47,7 @@ for (const language of LANGUAGES) {
       await page.goto(`/${language}${path}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', language);
-      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `/${language}${path}`);
+      await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://arke.page/${language}${path}`);
       await expect(page.locator('link[rel=alternate]')).toHaveCount(LANGUAGES.length + 1);
       const sticksOut = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       expect(sticksOut, path).toBe(0);

@@ -2,6 +2,7 @@ import '@fontsource/instrument-serif/400.css';
 import '../styles/index.css';
 import { HeadContent, Outlet, Scripts, createRootRoute, redirect } from '@tanstack/react-router';
 import logo from '@/assets/arke/logo.svg?url';
+import share from '@/assets/share.jpg?url';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
 import { addressIn, LOCALES, localeIn, pageIn } from '@/i18n/locales';
 import { createI18n } from '@/i18n/start-i18n';
@@ -36,6 +37,12 @@ export const Route = createRootRoute({
         { title: t('meta.title') },
         { name: 'description', content: t('meta.description') },
         { name: 'theme-color', content: '#030304' },
+        // Link previews. They take the title and the description of the page itself.
+        { property: 'og:site_name', content: 'Arke' },
+        { property: 'og:image', content: SITE + share },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { name: 'twitter:card', content: 'summary_large_image' },
       ],
       links: [
         { rel: 'icon', type: 'image/svg+xml', href: logo },

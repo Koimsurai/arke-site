@@ -13,7 +13,7 @@
     "build": "vp build --config vite.config.start.ts",
     "start": "node .output/server/index.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "vp lint --type-aware --tsconfig=tsconfig.json src tests scripts --max-warnings 0",
+    "lint": "vp lint --type-aware --tsconfig=tsconfig.json src server tests scripts --max-warnings 0",
     "lint:css": "biome check --config-path=.config/biome.json .",
     "format": "vp fmt --write . && biome check --write --config-path=.config/biome.json .",
     "check:format": "vp fmt --check .",

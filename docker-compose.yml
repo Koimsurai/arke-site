@@ -1,0 +1,23 @@
+# The site behind the nginx of the server: see "Going live" in README.md.
+name: arke-site
+
+services:
+  site:
+    build: .
+    image: arke-site
+    # Never look for that name on Docker Hub.
+    pull_policy: build
+    container_name: arke-site
+    ports:
+      - '127.0.0.1:13590:3000'
+    restart: unless-stopped
+    init: true
+    # It only answers requests: it writes no files and needs no rights.
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1g
+    logging:
+      options:
+        max-size: 10m
+        max-file: '3'

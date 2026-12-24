@@ -1,0 +1,9 @@
+# Only what the build reads.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!tsconfig.json
+!vite.config.start.ts
+!src
+!server
