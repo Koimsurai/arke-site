@@ -41,9 +41,9 @@ export const largeKindIcon = (kind: Kind): string => paint(read(fileArt, 'files'
 
 const PLACES = {
   desktop: { light: '#7fd0e8', deep: '#2ba3c4' },
-  download: { light: '#8fd6a0', deep: '#3da35d' },
+  downloads: { light: '#8fd6a0', deep: '#3da35d' },
   documents: { light: '#a9c8ff', deep: '#5b8def' },
 };
 
-export const placeIcon = (name: keyof typeof PLACES): string =>
-  sized(paint(read(placeArt, 'places', name), PLACES[name]), 22);
+export const placeIcon = (name: keyof typeof PLACES, px = 22): string =>
+  sized(paint(read(placeArt, 'places', name), PLACES[name]), px);

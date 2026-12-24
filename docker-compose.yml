@@ -10,9 +10,11 @@ services:
     container_name: arke-site
     ports:
       - '127.0.0.1:13590:3000'
+    volumes:
+      - kept:/app/kept
     restart: unless-stopped
     init: true
-    # It only answers requests: it writes no files and needs no rights.
+    # It only answers requests: it needs no rights and writes nothing but the files it keeps for old pages.
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
@@ -21,3 +23,6 @@ services:
       options:
         max-size: 10m
         max-file: '3'
+
+volumes:
+  kept:

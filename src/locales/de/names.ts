@@ -77,6 +77,12 @@ export const names: NameBook = {
       ],
     },
     design: { title: 'Design', files: ['Startseite v3.png', 'Startseite v2.png', 'Schriften.pdf', 'Material.zip'] },
+    trip: { title: 'Kyoto 2026-11', files: ['DSC02417.jpg', 'DSC02431.jpg', 'DSC02466.jpg', 'Reiseplan.pdf'] },
+    family: {
+      title: 'Familie',
+      files: ['IMG_0815.jpg', 'IMG_0816.jpg', 'Geburtstagskuchen.jpg', 'Abschlussfeier.jpg'],
+    },
+    recipes: { title: 'Rezepte', files: ['Apfelkuchen.docx', 'Kartoffelsuppe (Oma).pdf', 'Einkaufsliste.xlsx'] },
   },
   places: [
     { share: 24, kinds: ['photo'], folder: (_, { year, month }) => `D:\\Fotos\\${year}\\${month}` },

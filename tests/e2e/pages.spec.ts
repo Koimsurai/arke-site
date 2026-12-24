@@ -43,6 +43,31 @@ test('pages and files come with the security headers', async ({ page, request })
   }
 });
 
+test('only what is the same for everyone may be kept', async ({ request }) => {
+  const kept = async (at: string) => {
+    const response = await request.get(at, { maxRedirects: 0 });
+    return [response.status(), response.headers()['cache-control']];
+  };
+  const page = 'public, max-age=300, stale-while-revalidate=86400';
+  expect(await kept('/en')).toEqual([200, page]);
+  expect(await kept('/ja/docs/faq')).toEqual([200, page]);
+  expect(await kept('/')).toEqual([307, 'private, no-store']);
+  expect(await kept('/en/nothing')).toEqual([404, undefined]);
+  expect(await kept('/assets/nothing.js')).toEqual([404, 'no-store']);
+  expect((await request.get('/en')).headers()['set-cookie']).toBeUndefined();
+});
+
+test('pages from before an update still get their files', async ({ request }) => {
+  const response = await request.get('/assets/earlier-build.svg');
+  expect(response.status()).toBe(200);
+  expect(response.headers()).toMatchObject({
+    'content-type': 'image/svg+xml',
+    'cache-control': 'public, max-age=31536000, immutable',
+    'x-content-type-options': 'nosniff',
+  });
+  expect((await request.get('/assets/..%2Fpages.spec.ts')).status()).toBe(404);
+});
+
 test.describe('changelog', () => {
   test('all releases are there, and an old one can be linked to', async ({ page }) => {
     await page.goto('/changelog#0.13.0');

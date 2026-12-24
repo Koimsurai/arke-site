@@ -51,6 +51,9 @@ export const names: NameBook = {
       files: ['계약서 솔바람 웹사이트 (서명 완료).pdf', '기획안 초안.docx', '2026년 12월 정산.xlsx', 'theme.json'],
     },
     design: { title: '디자인', files: ['메인 화면 v3.png', '메인 화면 v2.png', '서체 메모.pdf', '소스 모음.zip'] },
+    trip: { title: '교토 2026-11', files: ['DSC02417.jpg', 'DSC02431.jpg', 'DSC02466.jpg', '여행 일정.pdf'] },
+    family: { title: '가족', files: ['IMG_0815.jpg', 'IMG_0816.jpg', '생일 케이크.jpg', '졸업식.jpg'] },
+    recipes: { title: '요리법', files: ['김치찌개.docx', '할머니 만두.pdf', '장보기 목록.xlsx'] },
   },
   places: [
     { share: 24, kinds: ['photo'], folder: (_, { year, month }) => `D:\\사진\\${year}\\${month}` },

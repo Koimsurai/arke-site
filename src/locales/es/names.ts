@@ -73,6 +73,12 @@ export const names: NameBook = {
       files: ['Contrato Salitre web (firmado).pdf', 'Propuesta borrador.docx', 'Gastos 2026-12.xlsx', 'theme.json'],
     },
     design: { title: 'Diseño', files: ['Portada v3.png', 'Portada v2.png', 'Tipografías.pdf', 'Recursos.zip'] },
+    trip: { title: 'Kioto 2026-11', files: ['DSC02417.jpg', 'DSC02431.jpg', 'DSC02466.jpg', 'Itinerario.pdf'] },
+    family: { title: 'Familia', files: ['IMG_0815.jpg', 'IMG_0816.jpg', 'Tarta de cumpleaños.jpg', 'Graduación.jpg'] },
+    recipes: {
+      title: 'Recetas',
+      files: ['Tortilla de patatas.docx', 'Croquetas (abuela).pdf', 'Lista de la compra.xlsx'],
+    },
   },
   places: [
     { share: 24, kinds: ['photo'], folder: (_, { year, month }) => `D:\\Fotos\\${year}\\${month}` },

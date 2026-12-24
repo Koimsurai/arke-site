@@ -51,6 +51,9 @@ export const names: NameBook = {
       files: ['合約 禾光網站（已簽）.pdf', '企劃 初稿.docx', '2026 年 12 月 收支.xlsx', 'theme.json'],
     },
     design: { title: '設計稿', files: ['首頁 v3.png', '首頁 v2.png', '字體說明.pdf', '素材.zip'] },
+    trip: { title: '京都 2026-11', files: ['DSC02417.jpg', 'DSC02431.jpg', 'DSC02466.jpg', '行程.pdf'] },
+    family: { title: '家人', files: ['IMG_0815.jpg', 'IMG_0816.jpg', '生日蛋糕.jpg', '畢業典禮.jpg'] },
+    recipes: { title: '食譜', files: ['滷肉飯.docx', '阿嬤的水餃.pdf', '採買清單.xlsx'] },
   },
   places: [
     { share: 24, kinds: ['photo'], folder: (_, { year, month }) => `D:\\照片\\${year}\\${month}` },

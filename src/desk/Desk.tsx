@@ -113,9 +113,9 @@ export function Desk() {
           <div className="desk-tabs">
             <p>
               <span>
-                <Icon name="workspaces" />
+                <Icon name="brush" />
               </span>
-              {t('window.workspace')}
+              {t('window.workspaces.work')}
             </p>
             {desk.tabs.map((tab) => (
               <button

@@ -65,6 +65,15 @@ export const names: NameBook = {
       files: ['Contrat Mirabelle site web (signé).pdf', 'Devis brouillon.docx', 'Budget 2026-12.xlsx', 'theme.json'],
     },
     design: { title: 'Maquettes', files: ['Accueil v3.png', 'Accueil v2.png', 'Notes typo.pdf', 'Ressources.zip'] },
+    trip: { title: 'Kyoto 2026-11', files: ['DSC02417.jpg', 'DSC02431.jpg', 'DSC02466.jpg', 'Itinéraire.pdf'] },
+    family: {
+      title: 'Famille',
+      files: ['IMG_0815.jpg', 'IMG_0816.jpg', "Gâteau d'anniversaire.jpg", 'Remise des diplômes.jpg'],
+    },
+    recipes: {
+      title: 'Recettes',
+      files: ['Tarte aux pommes.docx', 'Blanquette (mamie).pdf', 'Liste de courses.xlsx'],
+    },
   },
   places: [
     { share: 24, kinds: ['photo'], folder: (_, { year, month }) => `D:\\Photos\\${year}\\${month}` },

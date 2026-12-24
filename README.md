@@ -39,13 +39,19 @@ sudo bash deploy/nginx/setup.sh   # only once, and after a change to arke.page.c
 `setup.sh` gets the certificate and adds the site to nginx, so the domain has to lead to the server before it runs.
 Cloudflare's SSL mode has to be "Full (strict)"; with "Flexible" the site would send visitors in circles.
 
+Cloudflare keeps the pages too, close to the visitors. That takes a cache rule for the host name `arke.page`: "Eligible
+for cache", edge TTL "Use cache-control header if present, bypass cache if not", browser TTL "Respect origin". The site
+says how long (`src/start.ts`): after five minutes the next visitor still gets the old page at once, and the one after
+that the new one. Pages from before an update find their scripts and pictures, because the container keeps the files of
+earlier builds for 30 days (`deploy/start.sh`, `server/routes/assets`).
+
 ## Where things are
 
 - `src/routes`: the pages (TanStack Start, rendered on the server).
-- `server/routes`: `robots.txt` and the sitemap.
+- `server/routes`: `robots.txt`, the sitemap, and the files of earlier builds.
 - `src/home`: the first screen. `Hero.tsx` is the markup, `scene.ts` ties the rest together: the sky and the falling
-  pieces are WebGL (`sky.ts`, `shards.ts`, `shaders.ts`), the window is plain HTML (`explorer.ts`, `preview.ts`,
-  `menu.ts`), and the curved text and buttons are SVG (`orbit.ts`).
+  pieces are WebGL (`sky.ts`, `shards.ts`, `shaders.ts`), the window is plain HTML (`explorer.ts`,
+  `workspaces.ts`, `preview.ts`, `menu.ts`), and the curved text and buttons are SVG (`orbit.ts`).
 - `src/speed`: the second screen. The same files go into Arke and into File Explorer, side by side at the speed that was
   measured: `pour.ts` runs the windows and `stream.ts` draws the files on their way, which come down from the first
   screen. The numbers are in `tasks.ts`; they come from Arke's `docs/benchmarks.md`.

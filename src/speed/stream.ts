@@ -17,6 +17,16 @@ export interface Pane {
   tank: Rect;
 }
 
+interface Moment {
+  elapsed: number;
+  clock: number;
+  time: number;
+  heads: readonly number[];
+  /** How far above the screen the files come into view, and over which length they get brighter there. */
+  rise: number;
+  fade: number;
+}
+
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 
 /** The picture behind the two windows: every file is a stroke that falls into its window and stays there. */
@@ -96,7 +106,7 @@ export class Stream {
     task: Task,
     panes: readonly Pane[],
     texts: readonly Rect[],
-    { elapsed, clock, time, heads }: { elapsed: number; clock: number; time: number; heads: readonly number[] },
+    { elapsed, clock, time, heads, rise, fade }: Moment,
   ) {
     const { gl, canvas, reach } = this;
     const { ratio } = this.sharpness;
@@ -142,6 +152,8 @@ export class Stream {
       texts.flatMap((r) => [r.x, r.y, r.width, r.height]),
     );
     gl.uniform1f(at.uReach, reach);
+    gl.uniform1f(at.uRise, rise);
+    gl.uniform1f(at.uFade, fade);
     panes.forEach(({ window: w, tank }, i) => {
       // The more files are in the air at once, the fainter each is, or their light would add up to white.
       const inAir = task.files * Math.min(1, FLIGHT / durations[i]);
