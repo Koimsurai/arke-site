@@ -37,6 +37,20 @@
   margin-top: 16px;
 }
 
+.docs .prose ul {
+  margin-top: 14px;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.docs .prose li {
+  margin-top: 7px;
+}
+
+.docs .prose li::marker {
+  color: var(--quiet);
+}
+
 .docs .article .docs-chapter {
   margin-top: 0;
 }
@@ -49,12 +63,12 @@
 }
 
 .docs .code pre {
-  padding: 13px 18px;
-  overflow-x: auto;
+  /* The end of a long command says what it does, so it is never out of view or under the button. */
+  padding: 13px 84px 13px 18px;
   font-size: 13.5px;
   line-height: 1.8;
-  scrollbar-width: thin;
-  scrollbar-color: var(--hair) transparent;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .docs .code code {
@@ -69,7 +83,6 @@
   right: 9px;
   padding: 4px 10px;
   border-radius: 5px;
-  /* On a phone the command goes on under it. */
   background: #0b0c0e;
   color: var(--quiet);
   font: 12.5px / 1.6 var(--font-sans);

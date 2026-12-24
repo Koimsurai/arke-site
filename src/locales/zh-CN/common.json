@@ -7,6 +7,7 @@
     "docs": "说明",
     "changelog": "更新日志",
     "download": "下载",
+    "star": "在 GitHub 点个星",
     "home": "Arke 首页",
     "languages": "语言"
   },
@@ -118,6 +119,7 @@
     "free": "免费、开源",
     "needs": "x64 安装版，支持 Windows 10 1809 以上和 Windows 11",
     "others": "其他下载",
+    "linux": "Linux 预览版",
     "files": {
       "portable": { "name": "便携版", "for": "只有一个 exe" },
       "setupArm": { "name": "ARM64 安装版", "for": "骁龙笔记本" },

@@ -26,12 +26,14 @@
     "default": "Make Arke the default",
     "update": "Update and remove",
     "linux": "Linux preview",
+    "features": "Features",
     "keyboard": "Keyboard shortcuts",
     "search": "Search syntax",
     "computer": "Search the whole PC",
     "faq": "Common questions",
     "system": "What Arke changes on your PC",
-    "limits": "What Arke won't do"
+    "limits": "What Arke won't do",
+    "project": "The name, support and thanks"
   },
   "keyboard": {
     "label": "Keyboard",

@@ -7,6 +7,7 @@
     "docs": "說明",
     "changelog": "更新紀錄",
     "download": "下載",
+    "star": "在 GitHub 給顆星",
     "home": "Arke 首頁",
     "languages": "語言"
   },
@@ -118,6 +119,7 @@
     "free": "免費、開源",
     "needs": "x64 安裝版，支援 Windows 10 1809 以上和 Windows 11",
     "others": "其他下載",
+    "linux": "Linux 預覽版",
     "files": {
       "portable": { "name": "免安裝版", "for": "只有一個執行檔" },
       "setupArm": { "name": "ARM64 安裝版", "for": "Snapdragon 筆電" },

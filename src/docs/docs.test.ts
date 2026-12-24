@@ -19,7 +19,7 @@ const pagesIn = (locale: Locale): Map<PageId, Page> =>
 const shapeOf = (pages: Map<PageId, Page>) =>
   [...pages].map(([id, { intro, body, sections }]) => {
     const count = (tag: string) => `${intro}${body}`.split(`<${tag}`).length - 1;
-    return [id, sections.length, ...['p>', 'a href="http', 'a href="/', 'code', 'tr', 'div'].map(count)];
+    return [id, sections.length, ...['p>', 'a href="http', 'a href="/', 'code', 'tr', 'li', 'div'].map(count)];
   });
 
 describe.each(LOCALES)('the pages in %s', (locale) => {

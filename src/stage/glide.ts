@@ -14,6 +14,9 @@ const easeOut = (t: number) => 1 - (1 - t) ** 3;
 
 let stop: AbortController | null = null;
 
+/** Whether the page is on its way to a section. */
+export const isGliding = (): boolean => !!stop && !stop.signal.aborted;
+
 /**
  * Takes the visitor to a section. A near one glides into view. For a far one the text goes out while the page starts
  * to move and comes back while it slows down, as nobody can read what is in between.

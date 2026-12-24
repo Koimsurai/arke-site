@@ -1,6 +1,9 @@
 /** The release the download button describes. Update it with each Arke release, and run `pnpm sync:changelog`. */
 export const RELEASE = { version: '0.14.2', size: '17 MB' };
 
+/** On GitHub, rounded down and written the way GitHub does. Written here, so no visitor's browser has to ask GitHub. */
+export const STARS = '25k';
+
 /** Where the site is, such as `https://example.com`. Search engines want whole addresses: fill it in with the domain. */
 export const SITE = '';
 
@@ -19,4 +22,5 @@ export const DOWNLOADS = {
   portable: `${LATEST}/arke.exe`,
   setupArm: `${LATEST}/arke-arm64-setup.exe`,
   portableArm: `${LATEST}/arke-arm64.exe`,
+  linux: `${LATEST}/install.sh`,
 };

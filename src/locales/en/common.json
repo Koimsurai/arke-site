@@ -7,6 +7,7 @@
     "docs": "Docs",
     "changelog": "Changelog",
     "download": "Download",
+    "star": "Star on GitHub",
     "home": "Arke home page",
     "languages": "Language"
   },
@@ -120,6 +121,7 @@
     "free": "Free and open source",
     "needs": "x64 installer for Windows 11 and Windows 10 (1809 or later)",
     "others": "Other downloads",
+    "linux": "Linux preview",
     "files": {
       "portable": { "name": "Portable", "for": "A single exe" },
       "setupArm": { "name": "ARM64 installer", "for": "Snapdragon laptops" },

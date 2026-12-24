@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Backdrop, EYE } from '@/bow/backdrop';
 import { lengthDownTo, lengthToButton } from '@/bow/course';
@@ -25,7 +25,38 @@ const WAIT = 350;
 const AHEAD = 400;
 
 const OTHERS = ['portable', 'setupArm', 'portableArm'] as const;
-const SCOOP = ['scoop bucket add arke https://github.com/Koimsurai/scoop-bucket', 'scoop install arke/arke'];
+const SCOOP = 'scoop bucket add arke https://github.com/Koimsurai/scoop-bucket\nscoop install arke/arke';
+const LINUX = `curl -fsSL ${DOWNLOADS.linux} | sh`;
+
+/** Something to run in a terminal, with what it is for in front of it. */
+function Command({ text, children }: { text: string; children: ReactNode }) {
+  const { t } = useTranslation();
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 1800);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+  };
+
+  return (
+    <div>
+      <b>{children}</b>
+      <pre>
+        <code>{text}</code>
+      </pre>
+      <button type="button" onClick={() => void copy()}>
+        <Icon name="copy" />
+        <span aria-live="polite">{t(copied ? 'download.copied' : 'menu.copy')}</span>
+      </button>
+    </div>
+  );
+}
 
 /** The last screen. The bow comes to an end here, and there is a button at it. */
 export function Download() {
@@ -34,7 +65,6 @@ export function Download() {
   const sectionRef = useRef<HTMLElement>(null);
   const clickedRef = useRef(-1e6);
   const hoverRef = useRef(false);
-  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const section = sectionRef.current;
@@ -64,17 +94,6 @@ export function Download() {
     });
     return () => life.abort();
   }, []);
-
-  useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), 1800);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(SCOOP.join('\n'));
-    setCopied(true);
-  };
 
   return (
     <section className="get" ref={sectionRef}>
@@ -116,14 +135,13 @@ export function Download() {
             </a>
           ))}
         </nav>
-        <div className="get-scoop">
-          <pre>
-            <code>{SCOOP.join('\n')}</code>
-          </pre>
-          <button type="button" onClick={() => void copy()}>
-            <Icon name="copy" />
-            <span aria-live="polite">{t(copied ? 'download.copied' : 'menu.copy')}</span>
-          </button>
+        <div className="get-commands">
+          <Command text={SCOOP}>Scoop</Command>
+          <Command text={LINUX}>
+            <Link to="/$locale/docs/{-$page}" params={{ locale, page: 'linux' }}>
+              {t('download.linux')}
+            </Link>
+          </Command>
         </div>
       </div>
       <p className="get-note">{t('download.signature')}</p>

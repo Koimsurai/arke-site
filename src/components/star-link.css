@@ -1,0 +1,38 @@
+/* In the header of every page, like the menu of the languages. */
+
+nav .star {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: none;
+  white-space: nowrap;
+}
+
+.star svg {
+  width: 16px;
+  height: 16px;
+  fill: transparent;
+  stroke: currentcolor;
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+  transition:
+    fill 0.2s,
+    stroke 0.2s;
+}
+
+.star:is(:hover, :focus-visible) svg {
+  fill: #f7c64f;
+  stroke: #f7c64f;
+}
+
+.star b {
+  font-weight: inherit;
+  opacity: 0.7;
+}
+
+/* The star and the number say enough where there is no room. */
+@media (max-width: 899.98px) {
+  .star > span {
+    display: none;
+  }
+}

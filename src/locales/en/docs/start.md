@@ -1,6 +1,6 @@
 # Install
 
-Arke runs on Windows 11 and on Windows 10, version 1809 or later. It is free and needs no account.
+Arke runs on Windows 11 and on Windows 10, version 1809 or later. It is free and needs no account. There is also a [preview for Linux](/docs/linux).
 
 ## Which file to download
 
@@ -22,7 +22,7 @@ scoop install arke/arke
 
 ## If Windows shows a warning
 
-I haven't bought a code signing certificate yet, so SmartScreen will probably show up the first time. Choose “More info”, then “Run anyway”.
+Arke isn't code-signed yet, so SmartScreen will probably show up the first time. Choose “More info”, then “Run anyway”.
 
 > [!WARNING]
 > Before you do, make sure the file came from this site, GitHub or Scoop. Someone [put up fake Arke sites whose downloads carried a trojan](https://github.com/Koimsurai/Arke/issues/1034). Those are gone, but new ones may appear. The real Arke never asks for administrator rights when it first starts. If yours does, say no.

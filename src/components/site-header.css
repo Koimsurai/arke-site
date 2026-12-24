@@ -1,5 +1,6 @@
 .site-header {
-  position: relative;
+  position: sticky;
+  top: 0;
   z-index: 3;
   display: flex;
   align-items: center;
@@ -9,8 +10,46 @@
   color: rgb(236 234 226 / 0.8);
   font: 500 15px / 1.5 var(--font-serif);
   letter-spacing: 0.03em;
+  transition: translate 0.28s cubic-bezier(0.3, 0, 0.1, 1);
   view-transition-name: site-header;
   view-transition-class: stays;
+}
+
+/* See shy.ts. Someone who walks through the links with the keyboard still finds them. */
+.site-header[data-away]:not(:has(:focus-visible)) {
+  translate: 0 -100%;
+}
+
+/* The page goes away under it, over the whole window. At the top there is nothing to cover. */
+.site-header::before {
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  border-bottom: 1px solid rgb(241 239 233 / 0.14);
+  background: var(--color-night);
+  opacity: 0;
+  content: "";
+  transition: opacity 0.2s;
+}
+
+.site-header[data-over]::before {
+  opacity: 1;
+}
+
+/* The first page has the same links in its sky. This one lies over the page, and at the top it is not there at all. */
+.site-header.of-home {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  transition:
+    translate 0.28s cubic-bezier(0.3, 0, 0.1, 1),
+    visibility 0.28s;
+}
+
+.site-header.of-home[data-away] {
+  translate: 0 -100%;
+  visibility: hidden;
+  view-transition-name: none;
 }
 
 .site-header .mark {
@@ -69,8 +108,17 @@
   .site-header nav {
     gap: 20px;
   }
+}
 
-  .site-header .optional {
+/* The one in the sky of the first page has the star. */
+@media (max-width: 599.98px) {
+  .site-header .star {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    transition: none !important;
   }
 }
