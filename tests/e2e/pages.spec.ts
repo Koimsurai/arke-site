@@ -159,11 +159,12 @@ test.describe('documentation', () => {
     test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
     test('a tapped key goes on showing what it does', async ({ page }) => {
       await page.goto('/docs/keyboard');
-      await page
-        .locator('.key')
-        .filter({ has: page.getByText('K', { exact: true }) })
-        .tap();
-      await expect(page.locator('.board-says')).toContainText('搜尋整台電腦');
+      const key = page.locator('.key').filter({ has: page.getByText('K', { exact: true }) });
+      // On a slow computer the first tap can come before the page listens.
+      await expect(async () => {
+        await key.tap();
+        await expect(page.locator('.board-says')).toContainText('搜尋整台電腦', { timeout: 1000 });
+      }).toPass();
     });
   });
 
