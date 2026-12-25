@@ -86,6 +86,7 @@ for (const path of ['/en/changelog', '/en/docs/features']) {
     await page.waitForTimeout(2000);
     const { sum, what } = await shifts(page);
     expect(sum, what.join('\n')).toBeLessThan(0.05);
-    expect(Math.abs((await page.evaluate(() => window.scrollY)) - there)).toBeLessThan(5);
+    // A text further up may wrap one line later once its font is there. The browser scrolls along with that.
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - there)).toBeLessThan(32);
   });
 }

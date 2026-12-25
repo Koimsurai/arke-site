@@ -4,7 +4,9 @@ Viele haben Sorge, dass ein neuer Dateimanager ihr System durcheinanderbringt. D
 
 ## Wo die Dateien liegen
 
-Einstellungen, Favoriten und Arbeitsbereiche liegen in `%APPDATA%\Arke`. Der Suchindex, das Protokoll und heruntergeladene Updates sind größer und müssen nicht gesichert werden, deshalb liegen sie getrennt davon in `%LOCALAPPDATA%\Arke`.
+Einstellungen, Favoriten, Arbeitsbereiche und Tags liegen in `%APPDATA%\Arke`. Der Suchindex, das Protokoll und heruntergeladene Updates sind größer und müssen nicht gesichert werden, deshalb liegen sie getrennt davon in `%LOCALAPPDATA%\Arke`.
+
+Wenn Sie einer Datei Tags geben, stehen sie auch bei der Datei selbst, neben ihrem Inhalt, an einer Stelle, die Programme normalerweise nicht anzeigen. So sind sie noch da, wenn ein anderes Programm die Datei verschiebt. Inhalt und Änderungsdatum bleiben, wie sie waren.
 
 Kennwörter für SFTP, WebDAV und FTP landen nie in einer Datei. Gespeichert werden sie nur, wenn Sie „Anmeldedaten speichern“ ankreuzen, und dann in der Anmeldeinformationsverwaltung von Windows.
 
@@ -28,6 +30,8 @@ Nur, um nach Updates zu suchen und sie herunterzuladen. Beides läuft über GitH
 
 Es gibt keine Telemetrie, ich weiß also nicht, wie Sie Arke benutzen. Wenn etwas kaputtgeht, bin ich wirklich darauf angewiesen, dass Sie es mir sagen.
 
+Diese Website zählt allerdings ihre Besuche, ohne Cookies, und sagt mir Bescheid, wenn auf einer Seite ein Fehler auftritt. Beides bleibt auf meinem eigenen Server.
+
 ## Alles wieder zurücksetzen
 
-Wenn Sie Arke nicht mehr wollen, kann es all das rückgängig machen. Wie, steht unter [Aktualisieren und entfernen](/docs/update#Arke-entfernen).
+Wenn Sie Arke nicht mehr wollen, kann es all das rückgängig machen. Nur die Tags, die Sie Ihren Dateien gegeben haben, bleiben an den Dateien. Wie es geht, steht unter [Aktualisieren und entfernen](/docs/update#Arke-entfernen).

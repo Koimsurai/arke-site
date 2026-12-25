@@ -4,6 +4,7 @@ import { outlineOf } from '@/changelog/parse';
 import { releasesIn } from '@/changelog/releases';
 import { createI18n } from '@/i18n/start-i18n';
 import { textsIn } from '@/i18n/texts';
+import { aboutPage } from '@/lib/about-page';
 import { fontFor } from '@/lib/fonts';
 
 export const Route = createFileRoute('/$locale/changelog')({
@@ -16,9 +17,7 @@ export const Route = createFileRoute('/$locale/changelog')({
   },
   head: ({ match }) => {
     const { t } = createI18n(match.context.locale);
-    return {
-      meta: [{ title: t('changelog.title') }, { name: 'description', content: t('changelog.description') }],
-    };
+    return { meta: aboutPage(t('changelog.title'), t('changelog.description')) };
   },
   component: Page,
 });

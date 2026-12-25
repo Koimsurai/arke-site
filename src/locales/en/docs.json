@@ -118,6 +118,7 @@
     "note": "This is a made-up PC with 100,000 files on it.",
     "found": "{{total}} found",
     "filters": "Filters",
+    "tag": "tag:work",
     "path": "2025\\invoice",
     "content": "content:\"delivery date\"",
     "kinds": {
@@ -125,6 +126,7 @@
       "ext": "The extension, or several at once",
       "size": "The size, or a range of sizes",
       "dm": "The date modified: today, the last few days or any range of dates",
+      "tag": "Files and folders with this tag",
       "folder": "Only files, or only folders",
       "path": "Only in folders with 2025 in the name",
       "content": "Text inside files, PDF and Office documents included. Not for the whole PC"

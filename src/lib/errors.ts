@@ -23,6 +23,9 @@ export function isNoise(error: unknown, frames: readonly StackFrame[] = []): boo
   );
 }
 
+/** Whether the browser translates the page. Chrome puts elements around the text, Edge attributes on them. */
+export const isTranslated = (): boolean => document.querySelector('font, [_msttexthash]') !== null;
+
 function withoutNoise(report: Report, { originalException }: { originalException?: unknown }): Report | null {
   const frames = report.exception?.values?.flatMap(({ stacktrace }) => stacktrace?.frames ?? []);
   return isNoise(originalException, frames) ? null : report;

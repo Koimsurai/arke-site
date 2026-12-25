@@ -12,5 +12,8 @@ extend-exclude = [
   "src/locales/de/",
   "src/locales/es/",
   "src/locales/fr/",
+  "src/locales/it/",
+  "src/locales/pl/",
   "src/locales/pt-BR/",
+  "src/locales/vi/",
 ]

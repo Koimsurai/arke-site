@@ -33,4 +33,4 @@ Le SHA-256 de chaque fichier est sur la [page de la version](https://github.com/
 
 La page de bienvenue demande quel gestionnaire de fichiers vous utilisiez avant et règle Arke de la même façon : ouvrir en un clic ou deux, placer ou non les dossiers avant les fichiers, etc. Si vous vous trompez, ce n'est pas grave. Tout peut être changé plus tard dans les paramètres.
 
-À ce stade, les autres programmes ouvrent encore les dossiers dans l'Explorateur de fichiers. Pour changer cela, voyez [Utiliser Arke par défaut](/docs/default).
+Sur la même page, vous choisissez une apparence et vous décidez si les dossiers ouverts par d'autres programmes s'affichent dans Arke. Si vous gardez l'Explorateur de fichiers pour l'instant, vous pourrez toujours changer d'avis plus tard : voyez [Utiliser Arke par défaut](/docs/default).

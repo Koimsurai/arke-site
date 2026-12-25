@@ -2,6 +2,7 @@ import japanese from '@fontsource/noto-serif-jp/500.css?url';
 import korean from '@fontsource/noto-serif-kr/500.css?url';
 import simplified from '@fontsource/noto-serif-sc/500.css?url';
 import traditional from '@fontsource/noto-serif-tc/500.css?url';
+import thai from '@fontsource/noto-serif-thai/500.css?url';
 import every from '@fontsource/source-serif-4/400.css?url';
 import latin from '@fontsource/source-serif-4/latin-400.css?url';
 import type { Locale } from '@/i18n/locales';
@@ -12,6 +13,8 @@ interface Font {
 }
 
 const LATIN: Font = { family: 'Source Serif 4', css: latin };
+/** The same with the letters of Polish, Vietnamese and Cyrillic. */
+const EVERY: Font = { ...LATIN, css: every };
 
 /**
  * The serif for the texts of each language: styles/index.css names the same ones. The East Asian ones have nearly the
@@ -27,7 +30,12 @@ const FONTS: Record<Locale, Font> = {
   fr: LATIN,
   es: LATIN,
   'pt-BR': LATIN,
-  ru: { ...LATIN, css: every },
+  it: LATIN,
+  pl: EVERY,
+  ru: EVERY,
+  uk: EVERY,
+  vi: EVERY,
+  th: { family: 'Noto Serif Thai', css: thai },
 };
 
 /** The style sheet that says where the letters are. Only the one for the language of the page is loaded. */

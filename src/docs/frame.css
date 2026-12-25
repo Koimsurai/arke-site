@@ -59,9 +59,15 @@
   background: rgba(var(--chalk), 0.04);
   color: var(--quiet);
   font-size: 14px;
+  white-space: nowrap;
   transition:
     color 0.2s,
     border-color 0.2s;
+}
+
+.docs-find span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .docs-find:hover {

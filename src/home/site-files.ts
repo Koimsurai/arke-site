@@ -19,11 +19,11 @@ export function siteFiles(t: TFunction, first: number): SiteFile[] {
   const files: [PartId, string, Kind, number][] = [
     ['title', `${t('hero.title')}.txt`, 'text', bytesOf(t('hero.title'))],
     ['tagline', `${t('hero.tagline')}.txt`, 'text', bytesOf(t('hero.tagline'))],
-    ['download', `${t('hero.download')}.exe`, 'installer', 17.2 * MB],
+    ['download', `${t('hero.download')}.exe`, 'installer', 21.4 * MB],
     ['nav', `${t('site.nav')}.url`, 'link', 212],
     ['rainbow', t('site.rainbow'), 'folder', 0],
     ['night', `${t('site.night')}.theme`, 'config', 731],
-    ['window', 'Arke.exe', 'app', 61 * MB],
+    ['window', 'Arke.exe', 'app', 67.5 * MB],
   ];
   return files.map(([part, name, kind, size], i) => ({
     part,
@@ -45,7 +45,8 @@ const FOLDER = kindIndex('folder');
 export const labelOf = (file: { name: string; kind: number }): string =>
   file.kind === FOLDER ? file.name : file.name.replace(/\.[^.]*$/, '');
 
-const DAYTIME = /[日晨晝昼朝]|白天|낮|아침|day|dawn|morning|tag|morgen|jour|matin|d[ií]a|ma(?:ñana|nhã)|день|утро/i;
+const DAYTIME =
+  /[日晨晝昼朝]|白天|낮|아침|day|dawn|morning|tag|morgen|jour|matt?in|giorno|d[ií]a|ma(?:ñana|nhã)|dzień|ranek|день|утро|ранок|ngày|sáng|วัน|เช้า/i;
 
 /** Naming the night after daytime makes the sun come up. */
 export const isDaytime = (label: string): boolean => DAYTIME.test(label);

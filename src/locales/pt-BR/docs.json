@@ -119,6 +119,7 @@
     "found": "{{total}} encontrados",
     "found_one": "{{total}} encontrado",
     "filters": "Filtros",
+    "tag": "tag:trabalho",
     "path": "2025\\nota",
     "content": "content:\"data de entrega\"",
     "kinds": {
@@ -126,6 +127,7 @@
       "ext": "A extensão, ou várias de uma vez",
       "size": "O tamanho, ou uma faixa de tamanhos",
       "dm": "A data de modificação: hoje, os últimos dias ou qualquer período",
+      "tag": "Arquivos e pastas com esta etiqueta",
       "folder": "Só arquivos, ou só pastas",
       "path": "Só em pastas com 2025 no nome",
       "content": "Texto dentro dos arquivos, inclusive PDFs e documentos do Office. Não vale para o computador inteiro"

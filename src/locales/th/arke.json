@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "โฟลเดอร์ผู้ใช้",
+    "desktop": "เดสก์ท็อป",
+    "downloads": "ดาวน์โหลด",
+    "documents": "เอกสาร"
+  },
+  "col": {
+    "location": "ตำแหน่งที่ตั้ง"
+  },
+  "search": {
+    "results_in": "ผลการค้นหาใน {{place}}"
+  },
+  "filter": {
+    "computer_placeholder": "ค้นหาพีซีเครื่องนี้"
+  },
+  "menu": {
+    "cut": "ตัด",
+    "copy": "คัดลอก",
+    "paste": "วาง",
+    "paste_into": "วางลงในโฟลเดอร์",
+    "rename": "เปลี่ยนชื่อ",
+    "delete": "ลบ",
+    "open": "เปิด",
+    "open_in_new_tab": "เปิดในแท็บใหม่",
+    "open_in_split": "เปิดในบานหน้าต่างที่แยก",
+    "move_to_new_folder": "ย้ายไปยังโฟลเดอร์ใหม่",
+    "compress": "บีบอัดเป็น “{{name}}”",
+    "extract_here": "แตกไฟล์ที่นี่",
+    "add_to_shelf": "เพิ่มลงในชั้นวาง",
+    "copy_path": "คัดลอกเป็นพาธ",
+    "properties": "คุณสมบัติ",
+    "new": "ใหม่",
+    "new_sub_folder": "โฟลเดอร์",
+    "new_text_file": "เอกสารข้อความใหม่",
+    "view": "มุมมอง",
+    "refresh": "รีเฟรช",
+    "undo": "เลิกทำ",
+    "select_all": "เลือกทั้งหมด"
+  },
+  "ctx": {
+    "view_details": "รายละเอียด",
+    "view_list": "รายการ",
+    "view_icons": "ไอคอนขนาดใหญ่",
+    "view_photos": "รูปภาพ",
+    "new_folder": "โฟลเดอร์ใหม่",
+    "split_on": "แยกเป็นสองบานหน้าต่าง"
+  },
+  "window": {
+    "minimize": "ย่อเล็กสุด",
+    "maximize": "ขยายใหญ่สุด",
+    "close": "ปิดหน้าต่าง"
+  },
+  "drive": {
+    "local": "ดิสก์ในเครื่อง"
+  },
+  "recycle": {
+    "title": "ถังรีไซเคิล",
+    "empty": "ถังรีไซเคิลว่างเปล่า",
+    "restore": "กู้คืน",
+    "purge": "ลบถาวร",
+    "restore_all": "กู้คืนทั้งหมด",
+    "empty_bin": "ล้างถังรีไซเคิล",
+    "col_from": "ตำแหน่งเดิม",
+    "col_deleted": "วันที่ลบ"
+  },
+  "shelf": {
+    "title": "ชั้นวาง",
+    "empty": "ลากไฟล์จากโฟลเดอร์ต่างๆ มาที่นี่ แล้วค่อยคัดลอกหรือย้ายพร้อมกัน ไฟล์ต้นฉบับยังอยู่ที่เดิม",
+    "copy_here": "คัดลอกมาที่นี่",
+    "move_here": "ย้ายมาที่นี่",
+    "clear": "ล้างชั้นวาง",
+    "remove": "นำออกจากชั้นวาง"
+  },
+  "ops": {
+    "new_folder_name": "โฟลเดอร์ใหม่",
+    "new_text_file_name": "เอกสารข้อความใหม่"
+  },
+  "settings": {
+    "title": "การตั้งค่า",
+    "appearance": "รูปลักษณ์",
+    "show_extensions": "แสดงนามสกุลไฟล์",
+    "sort_by": "เรียงลำดับตาม",
+    "ascending": "จากน้อยไปมาก",
+    "descending": "จากมากไปน้อย",
+    "folders": "โฟลเดอร์",
+    "folders_first": "ตามทิศทางการเรียง",
+    "folders_always_first": "อยู่ก่อนเสมอ",
+    "folders_mixed": "ปะปนกับไฟล์"
+  },
+  "home": {
+    "title": "หน้าแรก",
+    "recent": "ไฟล์ล่าสุด",
+    "drives": "ไดรฟ์",
+    "space": "ว่าง {{free}} จาก {{total}}"
+  },
+  "sidebar": {
+    "this_pc": "พีซีเครื่องนี้",
+    "network": "เครือข่าย",
+    "network_hint": "โฟลเดอร์ที่แชร์ซึ่งคุณเปิดจะแสดงที่นี่",
+    "favorites": "รายการโปรด",
+    "tabs": "แท็บ",
+    "new_tab": "แท็บใหม่"
+  },
+  "cmd": {
+    "refresh": "รีเฟรช",
+    "quick_look": "Quick Look",
+    "toggle_sidebar": "ยุบหรือขยายแถบด้านข้าง"
+  }
+}

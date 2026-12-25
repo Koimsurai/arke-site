@@ -133,7 +133,7 @@ export function Speed() {
             <path key={inset} className="engraved" d={eyePath(FLAT, EYE, inset, true)} />
           ))}
         </svg>
-        <span>
+        <span key={phase === 'ready' ? keys : 'again'}>
           {phase === 'ready' ? t(`speed.${keys}`) : t('speed.again')}
           {phase === 'ready' && <kbd>{t(`speed.keys.${keys}`)}</kbd>}
         </span>

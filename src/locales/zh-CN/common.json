@@ -24,7 +24,7 @@
     "versions": "所有版本",
     "files": "GitHub 发布页面",
     "more": "再看 {{total}} 项修复",
-    "kinds": { "highlights": "重点", "features": "新功能", "fixes": "修复" }
+    "kinds": { "highlights": "重点", "changed": "用起来不一样的地方", "features": "新功能", "fixes": "修复" }
   },
   "hero": {
     "title": "Arke",

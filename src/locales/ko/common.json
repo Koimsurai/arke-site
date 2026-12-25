@@ -24,7 +24,7 @@
     "versions": "모든 릴리스",
     "files": "GitHub 릴리스 페이지",
     "more": "수정 사항 {{total}}개 더 보기",
-    "kinds": { "highlights": "주요 변경", "features": "새 기능", "fixes": "수정" }
+    "kinds": { "highlights": "주요 변경", "changed": "사용할 때 달라진 점", "features": "새 기능", "fixes": "수정" }
   },
   "hero": {
     "title": "Arke",

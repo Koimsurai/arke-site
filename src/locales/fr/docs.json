@@ -119,6 +119,7 @@
     "found": "{{total}} résultats",
     "found_one": "{{total}} résultat",
     "filters": "Filtres",
+    "tag": "tag:travail",
     "path": "2025\\facture",
     "content": "content:\"date de livraison\"",
     "kinds": {
@@ -126,6 +127,7 @@
       "ext": "L'extension, ou plusieurs à la fois",
       "size": "La taille, ou un intervalle de tailles",
       "dm": "La date de modification\u00a0: aujourd'hui, les derniers jours ou n'importe quelle période",
+      "tag": "Les fichiers et les dossiers qui ont cette étiquette",
       "folder": "Seulement les fichiers, ou seulement les dossiers",
       "path": "Seulement dans les dossiers dont le nom contient 2025",
       "content": "Le texte à l'intérieur des fichiers, PDF et documents Office compris. Pas pour tout le PC"

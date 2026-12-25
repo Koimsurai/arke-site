@@ -33,4 +33,4 @@ El SHA-256 de cada archivo está en la [página de la versión](https://github.c
 
 La página de bienvenida le pregunta qué administrador de archivos usaba antes y deja Arke configurado de la misma manera: abrir con uno o dos clics, las carpetas antes que los archivos o no, y cosas así. Si se equivoca al elegir, no pasa nada. Todo se puede cambiar después en Configuración.
 
-En este punto, los demás programas siguen abriendo las carpetas en el Explorador de archivos. Si quiere cambiarlo, vea [Abrir siempre las carpetas en Arke](/docs/default).
+En la misma página elige el aspecto y si las carpetas que abren otros programas aparecen en Arke. Si de momento prefiere seguir con el Explorador de archivos, puede cambiar de idea más adelante: vea [Abrir siempre las carpetas en Arke](/docs/default).

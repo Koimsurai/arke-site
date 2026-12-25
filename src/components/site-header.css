@@ -92,6 +92,7 @@
 .site-header nav {
   display: flex;
   gap: 28px;
+  white-space: nowrap;
 }
 
 .site-header nav a {

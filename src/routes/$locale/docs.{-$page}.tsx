@@ -3,6 +3,7 @@ import { Docs, MissingPage } from '@/docs/Docs';
 import { loadPage } from '@/docs/load';
 import { createI18n } from '@/i18n/start-i18n';
 import { textsIn } from '@/i18n/texts';
+import { aboutPage } from '@/lib/about-page';
 import { fontFor } from '@/lib/fonts';
 
 export const Route = createFileRoute('/$locale/docs/{-$page}')({
@@ -15,12 +16,8 @@ export const Route = createFileRoute('/$locale/docs/{-$page}')({
   head: ({ loaderData, match }) => {
     if (!loaderData) return {};
     const { t } = createI18n(match.context.locale);
-    return {
-      meta: [
-        { title: t('titleOf', { ns: 'docs', page: loaderData.page.title }) },
-        { name: 'description', content: loaderData.page.summary },
-      ],
-    };
+    const { title, summary } = loaderData.page;
+    return { meta: aboutPage(t('titleOf', { ns: 'docs', page: title }), summary) };
   },
   component: Page,
   notFoundComponent: MissingPage,

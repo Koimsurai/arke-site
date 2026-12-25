@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const PAGES = ['', '/changelog', '/docs', '/docs/keyboard', '/docs/search', '/docs/system'];
-const LANGUAGES = ['en', 'zh-TW', 'zh-CN', 'ja', 'ko', 'de', 'fr', 'es', 'pt-BR', 'ru'];
+const LANGUAGES = 'en zh-TW zh-CN ja ko de fr es pt-BR it pl ru uk vi th'.split(' ');
 
 const menu = (page: Page) => page.getByRole('button', { name: /: (English|繁體中文|简体中文|Deutsch)$/ });
 const choose = async (page: Page, name: string) => {
@@ -15,7 +15,8 @@ test.describe('an address without a language', () => {
     ['zh-HK,zh;q=0.9', 'zh-TW'],
     ['de-DE,de;q=0.9,en;q=0.8', 'de'],
     ['pt-PT', 'pt-BR'],
-    ['th', 'en'],
+    ['th', 'th'],
+    ['sv', 'en'],
   ]) {
     test(`leads to ${language} for ${accepted}`, async ({ request }) => {
       const go = (path: string, cookie = '') =>

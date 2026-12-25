@@ -5,7 +5,7 @@ import { FILE_COUNT, type Library } from '../library';
 import type { PartId, SiteFile } from '../site-files';
 import type { Workspace } from '../workspaces';
 import { fill, manyOf, openedOn, pathOf, picturesOf } from './files';
-import { loadArke, pause, until, type Arke } from './load';
+import { addLetters, loadArke, pause, until, type Arke } from './load';
 
 /** How often to look whether files have changed, in milliseconds. */
 const LOOK = 120;
@@ -89,6 +89,7 @@ export class RealWindow {
     const { place, only } = state;
     const preview = !panel.matches('.slim, .no-preview');
     try {
+      await addLetters(arke, locale);
       const ids = await fill(arke, { disk, state, nameOf, preview, many, pictures });
       real.number(disk, ids);
       panel.append(real.host);

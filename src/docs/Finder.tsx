@@ -113,7 +113,8 @@ export function Finder({ onClose }: { onClose: () => void }) {
         <div className="docs-found" id="docs-found" role="listbox" aria-label={t('find.results')} ref={listRef}>
           {found.map(({ page, id, title, text: passage, keys }, i) => (
             <Link
-              key={`${page}#${id} ${title}`}
+              // With the words, for browsers that translate the page (see Changelog.tsx).
+              key={`${words.join(' ')}|${page}#${id} ${title}`}
               id={`docs-found-${i}`}
               role="option"
               aria-selected={i === at}

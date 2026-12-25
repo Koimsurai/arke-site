@@ -25,7 +25,7 @@
     "versions": "Toutes les versions",
     "files": "Version sur GitHub",
     "more": "Afficher {{total}} corrections de plus",
-    "kinds": { "highlights": "L'essentiel", "features": "Fonctionnalités", "fixes": "Corrections" }
+    "kinds": { "highlights": "L'essentiel", "changed": "Ce qui fonctionne autrement", "features": "Fonctionnalités", "fixes": "Corrections" }
   },
   "hero": {
     "title": "Arke",

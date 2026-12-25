@@ -1,8 +1,8 @@
 /** The release the download button describes. Update it with each Arke release, and run `pnpm sync:changelog`. */
-export const RELEASE = { version: '0.14.2', size: '17 MB' };
+export const RELEASE = { version: '0.15.0', size: '21 MB' };
 
 /** On GitHub, rounded down and written the way GitHub does. Written here, so no visitor's browser has to ask GitHub. */
-export const STARS = '25k';
+export const STARS = '26k';
 
 /** Where the site is. Search engines and link previews want whole addresses. */
 export const SITE = 'https://arke.page';

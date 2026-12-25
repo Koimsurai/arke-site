@@ -33,4 +33,4 @@ Die SHA-256-Prüfsummen aller Dateien stehen auf der [Release-Seite](https://git
 
 Die Willkommensseite fragt, welchen Dateimanager Sie bisher benutzt haben, und stellt Arke genauso ein: ein Klick oder zwei zum Öffnen, Ordner vor Dateien oder nicht und so weiter. Es macht nichts, wenn Sie den falschen auswählen. Sie können das alles später in den Einstellungen ändern.
 
-Andere Programme öffnen Ordner jetzt noch im Datei-Explorer. Wie Sie das ändern, steht unter [Arke als Standard](/docs/default).
+Auf derselben Seite wählen Sie das Aussehen und ob Ordner aus anderen Programmen in Arke aufgehen. Wenn Sie erst einmal beim Datei-Explorer bleiben, können Sie sich später immer noch umentscheiden. Wie, steht unter [Arke als Standard](/docs/default).

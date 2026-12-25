@@ -33,8 +33,55 @@ test('a release is read with its groups, titles and issues', () => {
   });
 });
 
-test('a heading nobody knows is an error, not a silent gap', () => {
+test('changes sorted by the parts of Arke are put together by what they are', () => {
+  const [release] = parseChangelog(
+    [
+      '## 1.3.0 (2026-12-24)',
+      '',
+      '### Highlights',
+      '',
+      '- **Tags**: Files can have tags. <!-- media: tags --> <!-- step: Drag a tag | Onto a file. -->',
+      '',
+      '### What works differently now',
+      '',
+      '- `Changed` "New folder" is now below "Open" <!-- issues: 2350 -->',
+      '',
+      '### Find the problem you had',
+      '',
+      'Open a part below, or press Ctrl+F.',
+      '',
+      '<details><summary><b>Sidebar</b> 1 new, 1 fixed</summary>',
+      '',
+      '- `Fixed` The tree stays open',
+      '- `New` Drives can be hidden <!-- issues: 1262, 7 -->',
+      '',
+      '</details>',
+      '',
+      '<details><summary><b>Files</b> 2 new</summary>',
+      '',
+      '- `New` Files can have tags. <!-- issues: 12 -->',
+      '- `New` `Shift` pastes',
+      '',
+      '</details>',
+    ].join('\n'),
+  );
+  expect(release.groups).toEqual([
+    { kind: 'highlights', changes: [{ title: 'Tags', text: 'Files can have tags.', issues: [12] }] },
+    { kind: 'changed', changes: [{ text: '"New folder" is now below "Open"', issues: [2350] }] },
+    {
+      kind: 'features',
+      changes: [
+        { text: 'Drives can be hidden', issues: [1262, 7] },
+        { text: '`Shift` pastes', issues: [] },
+      ],
+    },
+    { kind: 'fixes', changes: [{ text: 'The tree stays open', issues: [] }] },
+  ]);
+});
+
+test('a heading or a kind nobody knows is an error, not a silent gap', () => {
   expect(() => parseChangelog('## 1.0.0 (2026-01-01)\n\n### 其他\n')).toThrow('其他');
+  expect(() => parseChangelog('## 1.0.0 (2026-01-01)\n\n### 找你遇到的問題\n\n- `其他` 改名\n')).toThrow('其他');
 });
 
 test('wrapped lines are one text', () => {

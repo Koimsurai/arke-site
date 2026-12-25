@@ -24,7 +24,7 @@ pnpm dev                              # http://localhost:13998
 | `pnpm build && pnpm lighthouse` | Accessibility, search engines and speed, with the reports in `.lighthouseci` |
 | `pnpm check:links` | Asks every address the site links to whether it is still there |
 | `pnpm sync:icons ../Arke` | Copies the icons from an Arke checkout |
-| `pnpm sync:changelog ../Arke v0.14.2` | Copies the changelogs of that release |
+| `pnpm sync:changelog ../Arke v0.15.0` | Copies the changelogs of that release |
 
 With each Arke release, run `sync:changelog` and update `src/lib/release.ts`; a test checks that both name the same one.
 

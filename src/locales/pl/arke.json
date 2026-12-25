@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "Folder użytkownika",
+    "desktop": "Pulpit",
+    "downloads": "Pobrane",
+    "documents": "Dokumenty"
+  },
+  "col": {
+    "location": "Lokalizacja"
+  },
+  "search": {
+    "results_in": "Wyniki wyszukiwania w: „{{place}}”"
+  },
+  "filter": {
+    "computer_placeholder": "Szukaj na tym komputerze"
+  },
+  "menu": {
+    "cut": "Wytnij",
+    "copy": "Kopiuj",
+    "paste": "Wklej",
+    "paste_into": "Wklej do folderu",
+    "rename": "Zmień nazwę",
+    "delete": "Usuń",
+    "open": "Otwórz",
+    "open_in_new_tab": "Otwórz w nowej karcie",
+    "open_in_split": "Otwórz w podzielonym okienku",
+    "move_to_new_folder": "Przenieś do nowego folderu",
+    "compress": "Skompresuj do „{{name}}”",
+    "extract_here": "Wypakuj tutaj",
+    "add_to_shelf": "Dodaj do półki",
+    "copy_path": "Kopiuj ścieżkę",
+    "properties": "Właściwości",
+    "new": "Nowy",
+    "new_sub_folder": "Folder",
+    "new_text_file": "Nowy dokument tekstowy",
+    "view": "Widok",
+    "refresh": "Odśwież",
+    "undo": "Cofnij",
+    "select_all": "Zaznacz wszystko"
+  },
+  "ctx": {
+    "view_details": "Szczegóły",
+    "view_list": "Lista",
+    "view_icons": "Duże ikony",
+    "view_photos": "Zdjęcia",
+    "new_folder": "Nowy folder",
+    "split_on": "Podziel na dwa okienka"
+  },
+  "window": {
+    "minimize": "Minimalizuj",
+    "maximize": "Maksymalizuj",
+    "close": "Zamknij okno"
+  },
+  "drive": {
+    "local": "Dysk lokalny"
+  },
+  "recycle": {
+    "title": "Kosz",
+    "empty": "Kosz jest pusty",
+    "restore": "Przywróć",
+    "purge": "Usuń na stałe",
+    "restore_all": "Przywróć wszystko",
+    "empty_bin": "Opróżnij Kosz",
+    "col_from": "Oryginalna lokalizacja",
+    "col_deleted": "Data usunięcia"
+  },
+  "shelf": {
+    "title": "Półka",
+    "empty": "Przeciągaj tutaj pliki z różnych folderów, a potem skopiuj je lub przenieś razem. Same pliki zostają na swoim miejscu.",
+    "copy_here": "Kopiuj tutaj",
+    "move_here": "Przenieś tutaj",
+    "clear": "Wyczyść półkę",
+    "remove": "Usuń z półki"
+  },
+  "ops": {
+    "new_folder_name": "Nowy folder",
+    "new_text_file_name": "Nowy dokument tekstowy"
+  },
+  "settings": {
+    "title": "Ustawienia",
+    "appearance": "Wygląd",
+    "show_extensions": "Pokaż rozszerzenia nazw plików",
+    "sort_by": "Sortuj według",
+    "ascending": "Rosnąco",
+    "descending": "Malejąco",
+    "folders": "Foldery",
+    "folders_first": "Zgodnie z kierunkiem sortowania",
+    "folders_always_first": "Zawsze na początku",
+    "folders_mixed": "Wymieszane z plikami"
+  },
+  "home": {
+    "title": "Strona główna",
+    "recent": "Ostatnie pliki",
+    "drives": "Dyski",
+    "space": "Wolne: {{free}} z {{total}}"
+  },
+  "sidebar": {
+    "this_pc": "Ten komputer",
+    "network": "Sieć",
+    "network_hint": "Otwarte foldery udostępnione pojawią się tutaj",
+    "favorites": "Ulubione",
+    "tabs": "Karty",
+    "new_tab": "Nowa karta"
+  },
+  "cmd": {
+    "refresh": "Odśwież",
+    "quick_look": "Szybki podgląd",
+    "toggle_sidebar": "Zwiń lub rozwiń pasek boczny"
+  }
+}

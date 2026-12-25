@@ -118,6 +118,7 @@
     "note": "Das ist ein erfundener PC mit 100.000 Dateien.",
     "found": "{{total}} gefunden",
     "filters": "Filter",
+    "tag": "tag:arbeit",
     "path": "2025\\rechnung",
     "content": "content:\"geliefert am\"",
     "kinds": {
@@ -125,6 +126,7 @@
       "ext": "Die Dateinamenerweiterung, auch mehrere auf einmal",
       "size": "Die Größe oder ein Größenbereich",
       "dm": "Das Änderungsdatum: heute, die letzten Tage oder ein beliebiger Zeitraum",
+      "tag": "Dateien und Ordner mit diesem Tag",
       "folder": "Nur Dateien oder nur Ordner",
       "path": "Nur in Ordnern mit 2025 im Namen",
       "content": "Text in Dateien, auch in PDF- und Office-Dokumenten. Nicht für den ganzen PC"

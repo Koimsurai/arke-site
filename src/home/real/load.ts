@@ -1,3 +1,9 @@
+import regular from '@expo-google-fonts/noto-sans-thai/400Regular/NotoSansThai_400Regular.ttf?url';
+import medium from '@expo-google-fonts/noto-sans-thai/500Medium/NotoSansThai_500Medium.ttf?url';
+import semiBold from '@expo-google-fonts/noto-sans-thai/600SemiBold/NotoSansThai_600SemiBold.ttf?url';
+import bold from '@expo-google-fonts/noto-sans-thai/700Bold/NotoSansThai_700Bold.ttf?url';
+import type { Locale } from '@/i18n/locales';
+
 /** What the web build of Arke offers. See arke-web/README.md. */
 export interface Arke {
   /** Puts a file there. `size` can be more than its bytes, and `age` is in minutes. */
@@ -60,6 +66,18 @@ async function fetched(url: string): Promise<Response> {
   return response;
 }
 
+const bytesOf = async (url: string) => new Uint8Array(await (await fetched(url)).arrayBuffer());
+
+/**
+ * Letters that Inter does not have. Chinese, Japanese and Korean ones come from the browser, but Arke does not ask it
+ * for others.
+ */
+const LETTERS: Partial<Record<Locale, string[]>> = { th: [regular, medium, semiBold, bold] };
+
+export async function addLetters(arke: Arke, locale: Locale) {
+  for (const font of await Promise.all((LETTERS[locale] ?? []).map(bytesOf))) arke.arke_font(font);
+}
+
 async function load(): Promise<Arke | null> {
   if (!(await isUpToIt())) return null;
   const now = await fetch('/arke/now');
@@ -69,7 +87,7 @@ async function load(): Promise<Arke | null> {
   const [program, module, fonts] = await Promise.all([
     import(/* @vite-ignore */ `${base}arke_web.js`) as Promise<Program>,
     WebAssembly.compileStreaming(fetched(`${base}arke_web_bg.wasm`)),
-    Promise.all(FONTS.map(async (font) => new Uint8Array(await (await fetched(base + font)).arrayBuffer()))),
+    Promise.all(FONTS.map((font) => bytesOf(base + font))),
   ]);
   const { memory } = await program.default({ module_or_path: module });
   const addWorker = () =>

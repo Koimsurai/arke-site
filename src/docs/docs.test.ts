@@ -96,6 +96,14 @@ test('no line breaks before a sign in French, and commands stay as they are', ()
   expect(body).toContain('«\u00a0Oui\u00a0»\u00a0: 20\u00a0000 <code>a : b</code>');
 });
 
+test('no line ends with a word of one letter in Polish', () => {
+  const { body } = renderPage('# A\n\nB.\n\n## C\n\nPliki i 20 000 folderów (w oknie), 10 MB\n', {
+    ...AROUND,
+    locale: 'pl',
+  });
+  expect(body).toContain('Pliki i\u00a020\u00a0000 folderów (w\u00a0oknie), 10\u00a0MB');
+});
+
 test('every shortcut has its texts and its keys on the keyboard', () => {
   const ids = GROUPS.flatMap(({ shortcuts }) => shortcuts.map(({ id }) => id));
   expect(ids.toSorted()).toEqual(Object.keys(textsIn('zh-TW').docs.shortcuts).toSorted());

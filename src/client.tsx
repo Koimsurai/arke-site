@@ -4,7 +4,7 @@ import { StrictMode, startTransition } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { localeIn } from '@/i18n/locales';
 import { loadTexts } from '@/i18n/texts';
-import { report, watchForErrors } from '@/lib/errors';
+import { isTranslated, report, watchForErrors } from '@/lib/errors';
 
 watchForErrors();
 
@@ -12,12 +12,19 @@ watchForErrors();
 const locale = localeIn(location.pathname);
 void Promise.resolve(locale && loadTexts(locale)).then(() => {
   startTransition(() => {
+    // Then the texts are not the ones React expects. It writes the page again, and takes the traces of it away.
+    const translated = isTranslated() || document.documentElement.lang !== locale;
     hydrateRoot(
       document,
       <StrictMode>
         <StartClient />
       </StrictMode>,
       {
+        // The visitor only sees the page flicker, but something wrote on it before React did.
+        onRecoverableError: (error, { componentStack }) => {
+          console.error(error);
+          if (!translated && !isTranslated()) void report(error, 'recovered', { componentStack });
+        },
         // The router shows its own page for these, and then nobody else hears of them.
         onCaughtError: (error, { componentStack }) => {
           console.error(error);
