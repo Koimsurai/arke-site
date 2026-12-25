@@ -4,7 +4,9 @@ Wiele osób obawia się, że nowy menedżer plików namiesza w systemie, więc t
 
 ## Gdzie są pliki
 
-Ustawienia, ulubione i obszary robocze są w `%APPDATA%\Arke`. Indeks wyszukiwania, dziennik i pobrane aktualizacje są większe i nie wymagają kopii zapasowej, dlatego leżą osobno, w `%LOCALAPPDATA%\Arke`.
+Ustawienia, ulubione, obszary robocze i tagi są w `%APPDATA%\Arke`. Indeks wyszukiwania, dziennik i pobrane aktualizacje są większe i nie wymagają kopii zapasowej, dlatego leżą osobno, w `%LOCALAPPDATA%\Arke`.
+
+Gdy nadasz plikowi tag, zapisuje się on też obok zawartości pliku, w miejscu, którego programy zwykle nie pokazują. Dzięki temu tag zostaje, nawet gdy plik przeniesie inny program. Zawartość i data modyfikacji się nie zmieniają.
 
 Hasła do SFTP, WebDAV i FTP nigdy nie trafiają do pliku. Zapisują się tylko wtedy, gdy zaznaczysz „Zapamiętaj moje poświadczenia”, i to w Menedżerze poświadczeń systemu Windows.
 
@@ -28,6 +30,8 @@ Tylko po to, żeby sprawdzić aktualizacje i je pobrać. Jedno i drugie idzie pr
 
 Nie ma telemetrii, więc nie wiem, jak używasz Arke. Gdy coś się zepsuje, naprawdę potrzebuję wiadomości od ciebie.
 
+Za to ta witryna liczy odwiedziny, bez plików cookie, i daje mi znać, gdy strona się zepsuje. Jedno i drugie zostaje na moim własnym serwerze.
+
 ## Przywróć wszystko
 
-Jeśli nie chcesz już Arke, potrafi on cofnąć wszystko, co jest opisane powyżej. Jak to zrobić, pokazuje strona [Aktualizacja i usuwanie](/docs/update#Usuwanie-Arke).
+Jeśli nie chcesz już Arke, potrafi on cofnąć wszystko, co jest opisane powyżej, tylko tagi zostaną przy twoich plikach. Jak to zrobić, pokazuje strona [Aktualizacja i usuwanie](/docs/update#Usuwanie-Arke).

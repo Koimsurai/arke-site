@@ -118,6 +118,7 @@
     "note": "To zmyślony komputer, na którym jest 100\u00a0000\u00a0plików.",
     "found": "Znaleziono: {{total}}",
     "filters": "Filtry",
+    "tag": "tag:praca",
     "path": "2025\\faktura",
     "content": "content:\"termin dostawy\"",
     "kinds": {
@@ -125,6 +126,7 @@
       "ext": "Rozszerzenie albo kilka naraz",
       "size": "Rozmiar albo zakres rozmiarów",
       "dm": "Data modyfikacji: dzisiaj, ostatnie dni albo dowolny zakres dat",
+      "tag": "Pliki i foldery z tym tagiem",
       "folder": "Tylko pliki albo tylko foldery",
       "path": "Tylko w folderach, które mają w nazwie 2025",
       "content": "Tekst w plikach, także w dokumentach PDF i Office. Nie działa dla całego komputera"

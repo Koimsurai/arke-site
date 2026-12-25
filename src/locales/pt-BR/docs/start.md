@@ -33,4 +33,4 @@ O SHA-256 de cada arquivo está na [página da versão](https://github.com/Koims
 
 A página de boas-vindas pergunta qual gerenciador de arquivos você usava antes e deixa o Arke do mesmo jeito: um ou dois cliques para abrir as coisas, pastas antes dos arquivos ou não, e assim por diante. Se escolher o errado, tudo bem. Dá para mudar tudo isso depois nas Configurações.
 
-Por enquanto, os outros programas continuam abrindo pastas no Explorador de Arquivos. Para mudar isso, veja [Definir o Arke como padrão](/docs/default).
+Na mesma página você escolhe a aparência e se as pastas abertas por outros programas aparecem no Arke. Se preferir ficar com o Explorador de Arquivos por enquanto, dá para mudar de ideia depois: veja [Definir o Arke como padrão](/docs/default).

@@ -118,6 +118,7 @@
     "note": "Đây là một máy tính giả, trên đó có 100.000 tệp.",
     "found": "Tìm thấy {{total}}",
     "filters": "Bộ lọc",
+    "tag": "tag:\"công việc\"",
     "path": "2025\\hóa đơn",
     "content": "content:\"ngày giao hàng\"",
     "kinds": {
@@ -125,6 +126,7 @@
       "ext": "Phần mở rộng, có thể ghi nhiều cái cùng lúc",
       "size": "Kích cỡ, hoặc một khoảng kích cỡ",
       "dm": "Ngày sửa đổi: hôm nay, vài ngày qua hoặc một khoảng thời gian bất kỳ",
+      "tag": "Tệp và thư mục có gắn thẻ này",
       "folder": "Chỉ tệp, hoặc chỉ thư mục",
       "path": "Chỉ trong các thư mục có 2025 trong tên",
       "content": "Chữ bên trong tệp, kể cả PDF và tài liệu Office. Không dùng được khi tìm trên cả máy tính"

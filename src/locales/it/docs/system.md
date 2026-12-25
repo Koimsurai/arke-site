@@ -4,7 +4,9 @@ Molti temono che un nuovo file manager metta in disordine il sistema, quindi ecc
 
 ## Dove sono i file
 
-Impostazioni, preferiti e aree di lavoro sono in `%APPDATA%\Arke`. L’indice di ricerca, il log e gli aggiornamenti scaricati occupano di più e non hanno bisogno di un backup, quindi stanno a parte, in `%LOCALAPPDATA%\Arke`.
+Impostazioni, preferiti, aree di lavoro e tag sono in `%APPDATA%\Arke`. L’indice di ricerca, il log e gli aggiornamenti scaricati occupano di più e non hanno bisogno di un backup, quindi stanno a parte, in `%LOCALAPPDATA%\Arke`.
+
+Se dai dei tag a un file, vengono scritti anche nel file stesso, accanto al contenuto, in un punto che di solito i programmi non mostrano. Così ci sono ancora quando è un altro programma a spostare il file. Il contenuto e la data di modifica restano com’erano.
 
 Le password di SFTP, WebDAV e FTP non vengono mai scritte in un file. Si salvano solo se selezioni “Memorizza le mie credenziali”, e in quel caso finiscono in Gestione credenziali di Windows.
 
@@ -28,6 +30,8 @@ Solo per cercare gli aggiornamenti e scaricarli. In entrambi i casi si collega a
 
 Non c’è telemetria, quindi non so come usi Arke. Quando qualcosa si rompe, ho davvero bisogno che tu me lo dica.
 
+Questo sito, invece, conta le visite, senza cookie, e mi avvisa quando una pagina dà errore. Questi dati restano solo sul mio server.
+
 ## Rimettere tutto com’era
 
-Se Arke non ti serve più, può annullare tutto quello che hai letto qui sopra. [Aggiornare e rimuovere Arke](/docs/update#Rimuovere-Arke) spiega come.
+Se Arke non ti serve più, può annullare tutto quello che hai letto qui sopra. Solo i tag che hai dato ai file restano dove sono. [Aggiornare e rimuovere Arke](/docs/update#Rimuovere-Arke) spiega come.

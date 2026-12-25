@@ -8,6 +8,7 @@ import { addressIn, LOCALES, localeIn, pageIn } from '@/i18n/locales';
 import { createI18n } from '@/i18n/start-i18n';
 import { loadTexts } from '@/i18n/texts';
 import { preferredLocale } from '@/i18n/visitor';
+import { aboutPage } from '@/lib/about-page';
 import { fontSheetOf, loadFontSheet } from '@/lib/fonts';
 import { SITE } from '@/lib/release';
 import { visitScripts } from '@/lib/visits';
@@ -35,12 +36,14 @@ export const Route = createRootRoute({
       meta: [
         { charSet: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-        { title: t('meta.title') },
-        { name: 'description', content: t('meta.description') },
+        // The other pages have their own.
+        ...aboutPage(t('meta.title'), t('meta.description')),
         { name: 'theme-color', content: '#030304' },
-        // Link previews. They take the title and the description of the page itself.
         { property: 'og:site_name', content: 'Arke' },
+        { property: 'og:type', content: 'website' },
+        { property: 'og:url', content: SITE + addressIn(locale, page) },
         { property: 'og:image', content: SITE + share },
+        { property: 'og:image:alt', content: t('meta.title') },
         { property: 'og:image:width', content: '1200' },
         { property: 'og:image:height', content: '630' },
         { name: 'twitter:card', content: 'summary_large_image' },

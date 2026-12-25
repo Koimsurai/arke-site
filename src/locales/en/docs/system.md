@@ -4,7 +4,9 @@ Many people worry that a new file manager will mess with their system, so here i
 
 ## Where the files are
 
-Settings, favorites and workspaces are in `%APPDATA%\Arke`. The search index, the log and downloaded updates are larger and don't need a backup, so they are kept apart in `%LOCALAPPDATA%\Arke`.
+Settings, favorites, workspaces and tags are in `%APPDATA%\Arke`. The search index, the log and downloaded updates are larger and don't need a backup, so they are kept apart in `%LOCALAPPDATA%\Arke`.
+
+If you tag a file, its tags are also written next to its contents, in a place that programs don't normally show. That way they are still there when another program moves the file. The contents and the date modified stay as they were.
 
 Passwords for SFTP, WebDAV and FTP are never written to a file. They are only saved if you tick “Remember”, and then in Windows' own Credential Manager.
 
@@ -28,6 +30,8 @@ Only to check for updates and to download them. Both go to GitHub, and you can t
 
 There is no telemetry, so I don't know how you use Arke. When something breaks, I really do need you to tell me.
 
+This website does count its visits, without cookies, and tells me when a page breaks. Both stay on my own server.
+
 ## Put everything back
 
-If you don't want Arke any more, it can undo all of the above. [Update and remove](/docs/update#Remove-Arke) shows how.
+If you don't want Arke any more, it can undo all of the above. Only the tags you gave your files stay with them. [Update and remove](/docs/update#Remove-Arke) shows how.

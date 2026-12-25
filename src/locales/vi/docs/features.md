@@ -5,10 +5,11 @@
 ## Duyệt thư mục
 
 - Có năm dạng xem: Chi tiết, Danh sách, biểu tượng, cột và Ảnh. Mỗi thư mục tự nhớ dạng xem, cách sắp xếp, cách nhóm và các cột của nó.
-- Thẻ có thể nằm ở thanh bên, trên cùng hoặc trong thanh tiêu đề. Bạn có thể ghim, đặt tên cho thẻ, và lưu cả bộ thành một không gian làm việc để lần sau mở lại.
+- Thẻ có thể nằm ở thanh bên, trên cùng hoặc trong thanh tiêu đề. Bạn có thể ghim, đặt tên cho thẻ, và lưu cả bộ thành một không gian làm việc. Không gian làm việc nhớ các thẻ của nó, bấm một cái là quay lại.
 - Một thẻ có thể chứa hai ngăn cạnh nhau. Hai ngăn có thể cùng chuyển thư mục, hoặc cho bạn thấy hai thư mục khác nhau chỗ nào.
 - Dạng xem ảnh giữ nguyên tỷ lệ của từng tấm, không cắt xén gì, và ghi các năm dọc theo thanh cuộn.
 - Trang chủ có mục yêu thích, tệp gần đây, ổ lưu trữ và vị trí mạng. Phần nào không muốn thấy thì ẩn đi.
+- Trong dự án Git hoặc Subversion, các dấu nhỏ cho biết bạn đã sửa những tệp nào.
 
 ## Xem trước
 
@@ -19,12 +20,13 @@
 ## Tìm kiếm
 
 - Kết quả hiện ra ngay khi bạn gõ, từ thư mục đang mở, các thư mục con hoặc [cả máy tính](/docs/computer).
-- Lọc theo loại, kích cỡ và ngày, hoặc tìm chữ bên trong tệp, kể cả PDF và tài liệu Office. Xem [cú pháp tìm kiếm](/docs/search).
+- Lọc theo loại, kích cỡ, ngày và thẻ (tag), hoặc tìm chữ bên trong tệp, kể cả PDF và tài liệu Office. Xem [cú pháp tìm kiếm](/docs/search).
 
 ## Làm việc với tệp
 
 - Mỗi lần sao chép hay di chuyển đều có thể tạm dừng riêng, rồi chạy tiếp từ chỗ đang dở. Lỡ tay thì hoàn tác.
 - Bạn có thể đổi tên nhiều tệp cùng lúc.
+- Bạn có thể gắn thẻ (tag) cho tệp và thư mục, mỗi thẻ có tên và màu riêng. Khi bạn di chuyển hay đổi tên tệp, thẻ vẫn đi theo.
 - Muốn gom tệp từ nhiều thư mục, hãy bỏ chúng vào ngăn tạm trước, rồi sao chép hoặc di chuyển tất cả một lượt.
 - Tệp zip mở ra như một thư mục bình thường: bạn có thể thêm, đổi tên hoặc xóa tệp bên trong. 7z, tar và RAR thì xem và giải nén được, riêng RAR cần Windows 11.
 - Cửa sổ Thuộc tính cho biết thứ gì đang chiếm chỗ trong thư mục, và tính được SHA-256.
@@ -39,14 +41,14 @@
 ## Giao diện
 
 - Kéo các nút và từng phần của thanh bên đến chỗ bạn muốn, và ẩn những gì không dùng.
-- Có chủ đề sáng, tối và xám đậm. Màu nhấn và ảnh nền thì tùy bạn.
+- Có chủ đề sáng, tối, xám đậm và đen tuyền. Màu nhấn và ảnh nền thì tùy bạn.
 - Giao diện phóng to thu nhỏ được từ 80% đến 150%.
-- Có 15 ngôn ngữ, mặc định theo Windows nếu bạn không chọn.
+- Có 17 ngôn ngữ, mặc định theo Windows nếu bạn không chọn.
 
 ## Với Windows
 
 - Thư mục do chương trình khác mở có thể [hiện trong Arke](/docs/default).
-- Menu chuột phải là của riêng Arke nên không phải chờ chương trình khác. Các mục của chúng nằm trong “Tùy chọn khác”. Bạn có thể ghim những mục hay dùng ra ngoài menu chính, và sắp xếp mọi thứ theo ý thích.
+- Menu chuột phải là của riêng Arke nên không phải chờ chương trình khác. Các mục của chúng nằm trong “Tùy chọn khác”. Bạn có thể ghim những mục hay dùng ra ngoài menu chính, và sắp xếp mọi thứ theo ý thích. Chương trình và tập lệnh của riêng bạn cũng thêm vào đó được.
 - Trình khởi chạy và tập lệnh có thể đọc thư mục đang mở và các tệp đang chọn, hoặc dùng Arke để tìm kiếm. Cách làm có trong [hướng dẫn tích hợp](https://github.com/Koimsurai/Arke/blob/main/docs/integration.md) (tiếng Anh).
 
 ## Bàn phím và trình đọc màn hình

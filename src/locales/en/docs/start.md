@@ -33,4 +33,4 @@ The SHA-256 of every file is on the [release page](https://github.com/Koimsurai/
 
 The welcome page asks which file manager you used before and sets Arke up the same way: one click or two to open things, folders before files or not, and so on. If you pick the wrong one, don't worry. You can change all of it in Settings later.
 
-At this point other programs still open folders in File Explorer. To change that, see [Make Arke the default](/docs/default).
+On the same page you pick a look and choose whether folders from other programs open in Arke. If you keep File Explorer for now, you can still change your mind later: see [Make Arke the default](/docs/default).

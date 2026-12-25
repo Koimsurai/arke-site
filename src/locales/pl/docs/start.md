@@ -33,4 +33,4 @@ SHA-256 każdego pliku jest na [stronie wydania](https://github.com/Koimsurai/Ar
 
 Strona powitalna pyta, jakiego menedżera plików używasz do tej pory, i ustawia Arke tak samo: otwieranie jednym lub dwoma kliknięciami, foldery przed plikami lub nie i tak dalej. Jeśli wybierzesz nie ten, co trzeba, nic nie szkodzi. Wszystko możesz później zmienić w Ustawieniach.
 
-Na razie inne programy nadal otwierają foldery w Eksploratorze plików. Aby to zmienić, zobacz [Ustaw Arke jako domyślny](/docs/default).
+Na tej samej stronie wybierasz wygląd i decydujesz, czy foldery z innych programów mają się otwierać w Arke. Jeśli na razie zostaniesz przy Eksploratorze plików, możesz to zmienić później: zobacz [Ustaw Arke jako domyślny](/docs/default).

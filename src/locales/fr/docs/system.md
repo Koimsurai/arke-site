@@ -4,7 +4,9 @@ Beaucoup de gens craignent qu'un nouvel explorateur de fichiers dérègle leur s
 
 ## Où se trouvent les fichiers
 
-Les paramètres, les favoris et les espaces de travail sont dans `%APPDATA%\Arke`. L'index de recherche, le journal et les mises à jour téléchargées sont plus volumineux et n'ont pas besoin d'être sauvegardés. Ils sont donc à part, dans `%LOCALAPPDATA%\Arke`.
+Les paramètres, les favoris, les espaces de travail et les étiquettes sont dans `%APPDATA%\Arke`. L'index de recherche, le journal et les mises à jour téléchargées sont plus volumineux et n'ont pas besoin d'être sauvegardés. Ils sont donc à part, dans `%LOCALAPPDATA%\Arke`.
+
+Si vous donnez des étiquettes à un fichier, elles sont aussi écrites avec le fichier lui-même, à côté de son contenu, à un endroit que les programmes ne montrent normalement pas. Elles sont donc toujours là quand un autre programme déplace le fichier. Le contenu et la date de modification ne changent pas.
 
 Les mots de passe pour SFTP, WebDAV et FTP ne sont jamais écrits dans un fichier. Ils ne sont enregistrés que si vous cochez « Mémoriser mes informations d'identification », et dans ce cas dans le Gestionnaire d'identification de Windows.
 
@@ -28,6 +30,8 @@ Seulement pour rechercher des mises à jour et les télécharger. Dans les deux 
 
 Il n'y a pas de télémétrie, je ne sais donc pas comment vous utilisez Arke. Quand quelque chose ne marche pas, j'ai vraiment besoin que vous me le disiez.
 
+Ce site, lui, compte ses visites, sans cookies, et me prévient quand une page ne marche pas. Dans les deux cas, tout reste sur mon propre serveur.
+
 ## Tout remettre comme avant
 
-Si vous ne voulez plus d'Arke, il peut annuler tout ce qui précède. La page [Mettre à jour et supprimer](/docs/update#Supprimer-Arke) explique comment.
+Si vous ne voulez plus d'Arke, il peut annuler tout ce qui précède. Seules les étiquettes que vous avez données à vos fichiers restent avec eux. La page [Mettre à jour et supprimer](/docs/update#Supprimer-Arke) explique comment.

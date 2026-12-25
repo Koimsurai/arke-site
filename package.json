@@ -7,7 +7,7 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.1.0",
+  "packageManager": "pnpm@12.30.1",
   "scripts": {
     "dev": "vp dev --config vite.config.start.ts --port 13998",
     "build": "vp build --config vite.config.start.ts",

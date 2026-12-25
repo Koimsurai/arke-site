@@ -33,4 +33,4 @@ Lo SHA-256 di ogni file è nella [pagina della versione](https://github.com/Koim
 
 La pagina di benvenuto ti chiede quale file manager usavi prima e imposta Arke allo stesso modo: uno o due clic per aprire, cartelle prima dei file oppure no, e così via. Se scegli quello sbagliato non è un problema, puoi cambiare tutto più tardi nelle impostazioni.
 
-A questo punto gli altri programmi aprono ancora le cartelle in Esplora file. Per cambiarlo, leggi [Aprire sempre le cartelle in Arke](/docs/default).
+Nella stessa pagina scegli l’aspetto e decidi se le cartelle aperte da altri programmi devono comparire in Arke. Se per ora vuoi tenere Esplora file, puoi sempre cambiare idea più tardi: leggi [Aprire sempre le cartelle in Arke](/docs/default).

@@ -33,4 +33,4 @@ SHA-256 của từng tệp có trên [trang phát hành](https://github.com/Koim
 
 Trang chào mừng sẽ hỏi trước đây bạn dùng trình quản lý tệp nào, rồi chỉnh Arke theo thói quen đó: bấm một lần hay hai lần để mở, thư mục có xếp trước tệp không, v.v. Chọn nhầm cũng không sao, tất cả đều đổi lại được trong Cài đặt.
 
-Lúc này các chương trình khác vẫn mở thư mục bằng File Explorer. Muốn đổi, xem [Đặt Arke làm mặc định](/docs/default).
+Cũng ở trang đó, bạn chọn giao diện và chọn có để thư mục từ chương trình khác mở bằng Arke hay không. Tạm giữ File Explorer cũng được, sau này muốn đổi thì xem [Đặt Arke làm mặc định](/docs/default).

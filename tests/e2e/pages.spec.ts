@@ -42,9 +42,13 @@ test('what is looked for at the top of the site is there', async ({ request }) =
   for (const at of links) expect((await request.get(at, { maxRedirects: 0 })).status(), at).toBe(200);
 });
 
-test('a link to the site shows a picture', async ({ page, request }) => {
+test('a link to the site shows a picture and what the page is', async ({ page, request }) => {
   await page.goto('/en/docs/faq');
-  const picture = await page.locator('meta[property="og:image"]').getAttribute('content');
+  const preview = (name: string) => page.locator(`meta[property="og:${name}"]`);
+  await expect(preview('title')).toHaveAttribute('content', 'Common questions — Arke docs');
+  await expect(preview('description')).toHaveAttribute('content', /GitHub/);
+  await expect(preview('url')).toHaveAttribute('content', 'https://arke.page/en/docs/faq');
+  const picture = await preview('image').getAttribute('content');
   const response = await request.get(new URL(picture ?? '').pathname, { maxRedirects: 0 });
   expect(response.headers()['content-type']).toBe('image/jpeg');
 });
@@ -245,6 +249,8 @@ test.describe('documentation', () => {
     await page.goto('/docs/search');
     const found = page.locator('.try output');
     await expect(found).toHaveText(/^找到/);
+    // The made-up files have no tags.
+    await expect(page.locator('.filters')).toContainText('tag:工作');
     for (const example of await page.locator('.filters button').allTextContents()) {
       await page.locator('.filters').getByRole('button', { name: example, exact: true }).click();
       await expect(page.locator('.try input')).toHaveValue(example);

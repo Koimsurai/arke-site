@@ -4,7 +4,9 @@ Nhiều người lo một trình quản lý tệp mới sẽ làm loạn hệ th
 
 ## Tệp nằm ở đâu
 
-Cài đặt, mục yêu thích và không gian làm việc nằm trong `%APPDATA%\Arke`. Chỉ mục tìm kiếm, nhật ký và các bản cập nhật đã tải thì lớn hơn và không cần sao lưu, nên được để riêng trong `%LOCALAPPDATA%\Arke`.
+Cài đặt, mục yêu thích, không gian làm việc và thẻ (tag) nằm trong `%APPDATA%\Arke`. Chỉ mục tìm kiếm, nhật ký và các bản cập nhật đã tải thì lớn hơn và không cần sao lưu, nên được để riêng trong `%LOCALAPPDATA%\Arke`.
+
+Khi bạn gắn thẻ cho một tệp, thẻ cũng được ghi vào chính tệp đó, bên cạnh nội dung, ở chỗ mà các chương trình thường không hiện ra. Nhờ vậy, khi chương trình khác di chuyển tệp, thẻ vẫn còn. Nội dung và ngày sửa đổi vẫn giữ nguyên.
 
 Mật khẩu SFTP, WebDAV và FTP không bao giờ bị ghi ra tệp. Chúng chỉ được lưu khi bạn đánh dấu “Ghi nhớ”, và lưu trong Bộ quản lý Tín liệu (Credential Manager) của chính Windows.
 
@@ -28,6 +30,8 @@ Chỉ khi kiểm tra và tải bản cập nhật. Cả hai đều kết nối �
 
 Arke không thu thập dữ liệu sử dụng, nên mình không biết bạn dùng Arke ra sao. Khi có gì đó hỏng, mình thật sự cần bạn báo cho mình.
 
+Riêng trang web này thì có đếm lượt truy cập, không dùng cookie, và báo cho mình khi có trang bị lỗi. Cả hai loại dữ liệu đều chỉ nằm trên máy chủ của mình.
+
 ## Trả mọi thứ về như cũ
 
-Nếu không muốn dùng Arke nữa, Arke có thể hoàn tác tất cả những thay đổi trên. Cách làm có trong [Cập nhật và gỡ Arke](/docs/update#Gỡ-Arke).
+Nếu không muốn dùng Arke nữa, Arke có thể hoàn tác tất cả những thay đổi trên. Chỉ có thẻ bạn đã gắn cho tệp là vẫn ở lại với tệp. Cách làm có trong [Cập nhật và gỡ Arke](/docs/update#Gỡ-Arke).

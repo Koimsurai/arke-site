@@ -4,7 +4,9 @@ Muita gente tem medo de que um novo gerenciador de arquivos bagunce o sistema, e
 
 ## Onde ficam os arquivos
 
-Configurações, favoritos e espaços de trabalho ficam em `%APPDATA%\Arke`. O índice de pesquisa, o log e as atualizações baixadas são maiores e não precisam de backup, então ficam separados em `%LOCALAPPDATA%\Arke`.
+Configurações, favoritos, espaços de trabalho e etiquetas ficam em `%APPDATA%\Arke`. O índice de pesquisa, o log e as atualizações baixadas são maiores e não precisam de backup, então ficam separados em `%LOCALAPPDATA%\Arke`.
+
+Se você colocar etiquetas em um arquivo, elas também são gravadas no próprio arquivo, ao lado do conteúdo, em um lugar que os programas normalmente não mostram. Assim, elas continuam lá quando outro programa move o arquivo. O conteúdo e a data de modificação não mudam.
 
 As senhas de SFTP, WebDAV e FTP nunca são gravadas em um arquivo. Elas só são salvas se você marcar “Lembrar”, e aí vão para o Gerenciador de Credenciais do próprio Windows.
 
@@ -28,6 +30,8 @@ Só para procurar atualizações e baixá-las. As duas coisas são feitas no Git
 
 Não há telemetria, então não sei como você usa o Arke. Quando algo quebra, preciso mesmo que você me conte.
 
+Já este site conta as visitas, sem cookies, e me avisa quando uma página dá erro. As duas coisas ficam no meu próprio servidor.
+
 ## Deixar tudo como estava
 
-Se não quiser mais o Arke, ele pode desfazer tudo isso. [Atualizar e remover](/docs/update#Remover-o-Arke) mostra como.
+Se não quiser mais o Arke, ele pode desfazer tudo isso. Só as etiquetas que você colocou nos seus arquivos continuam neles. [Atualizar e remover](/docs/update#Remover-o-Arke) mostra como.

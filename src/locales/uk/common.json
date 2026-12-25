@@ -24,7 +24,7 @@
     "versions": "Усі випуски",
     "files": "Випуск на GitHub",
     "more": "Показати решту виправлень: {{total}}",
-    "kinds": { "highlights": "Головне", "features": "Нове", "fixes": "Виправлення" }
+    "kinds": { "highlights": "Головне", "changed": "Що працює інакше", "features": "Нове", "fixes": "Виправлення" }
   },
   "hero": {
     "title": "Arke",

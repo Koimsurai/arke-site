@@ -24,7 +24,7 @@
     "versions": "すべてのリリース",
     "files": "GitHub のリリース ページ",
     "more": "残り {{total}} 件の修正を表示",
-    "kinds": { "highlights": "注目の変更", "features": "新機能", "fixes": "修正" }
+    "kinds": { "highlights": "注目の変更", "changed": "これまでと違うところ", "features": "新機能", "fixes": "修正" }
   },
   "hero": {
     "title": "Arke",

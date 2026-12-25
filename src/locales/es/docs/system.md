@@ -4,7 +4,9 @@ A mucha gente le preocupa que un administrador de archivos nuevo le altere el si
 
 ## Dónde están los archivos
 
-La configuración, los favoritos y los espacios de trabajo están en `%APPDATA%\Arke`. El índice de búsqueda, el registro y las actualizaciones descargadas ocupan más y no necesitan copia de seguridad, así que se guardan aparte, en `%LOCALAPPDATA%\Arke`.
+La configuración, los favoritos, los espacios de trabajo y las etiquetas están en `%APPDATA%\Arke`. El índice de búsqueda, el registro y las actualizaciones descargadas ocupan más y no necesitan copia de seguridad, así que se guardan aparte, en `%LOCALAPPDATA%\Arke`.
+
+Si le pone etiquetas a un archivo, también se escriben en el propio archivo, junto a su contenido, en un lugar que los programas normalmente no muestran. Así siguen ahí cuando otro programa mueve el archivo. El contenido y la fecha de modificación no cambian.
 
 Las contraseñas de SFTP, WebDAV y FTP nunca se escriben en un archivo. Solo se guardan si marca «Recordar», y en ese caso en el Administrador de credenciales de Windows.
 
@@ -28,6 +30,8 @@ Solo para buscar actualizaciones y descargarlas. Las dos cosas van a GitHub y se
 
 No hay telemetría, así que no sé cómo usa Arke. Cuando algo falla, de verdad necesito que me lo cuente.
 
+Este sitio web sí cuenta sus visitas, sin cookies, y me avisa cuando una página falla. Las dos cosas se quedan en mi propio servidor.
+
 ## Dejarlo todo como estaba
 
-Si ya no quiere Arke, él mismo puede deshacer todo lo anterior. En [Actualizar y quitar](/docs/update#Quitar-Arke) se explica cómo.
+Si ya no quiere Arke, él mismo puede deshacer todo lo anterior. Solo las etiquetas que les haya puesto a sus archivos se quedan en ellos. En [Actualizar y quitar](/docs/update#Quitar-Arke) se explica cómo.

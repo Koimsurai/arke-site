@@ -5,10 +5,11 @@ Questa è la versione breve. C’è anche un [elenco completo con tutti i dettag
 ## Sfogliare le cartelle
 
 - Le visualizzazioni sono cinque: Dettagli, Elenco, icone, colonne e Foto. Ogni cartella ricorda la sua, insieme a ordinamento, raggruppamento e colonne.
-- Le schede possono stare nella barra laterale, in alto o nella barra del titolo. Puoi fissarle, dare loro un nome e salvarne un gruppo intero come area di lavoro da riaprire più tardi.
+- Le schede possono stare nella barra laterale, in alto o nella barra del titolo. Puoi fissarle, dare loro un nome e salvarne un gruppo intero come area di lavoro. Ogni area di lavoro ricorda le sue schede, e ci torni con un clic.
 - Una scheda può contenere due riquadri affiancati. Possono cambiare cartella insieme, o mostrarti in che cosa differiscono due cartelle.
 - La visualizzazione Foto rispetta la forma di ogni immagine e non ritaglia niente, con gli anni lungo la barra di scorrimento.
 - In Home ci sono i preferiti, i file recenti, i dischi e i percorsi di rete. Nascondi quello che non vuoi vedere.
+- Nei progetti Git o Subversion, dei piccoli segni mostrano quali file hai modificato.
 
 ## Anteprime
 
@@ -19,12 +20,13 @@ Questa è la versione breve. C’è anche un [elenco completo con tutti i dettag
 ## Ricerca
 
 - I risultati compaiono mentre scrivi, da questa cartella, dalle sottocartelle o da [tutto il PC](/docs/computer).
-- Filtra per tipo, dimensione e data, o cerca il testo dentro i file, compresi i PDF e i documenti Office. Trovi tutto nella [sintassi di ricerca](/docs/search).
+- Filtra per tipo, dimensione, data e tag, o cerca il testo dentro i file, compresi i PDF e i documenti Office. Trovi tutto nella [sintassi di ricerca](/docs/search).
 
 ## Lavorare con i file
 
 - Puoi mettere in pausa ogni singola copia o spostamento, che poi riprende da dove si era fermato. Se hai sbagliato, annulla.
 - Puoi rinominare molti file in una volta.
+- A file e cartelle puoi dare dei tag, ognuno con il suo nome e il suo colore. Restano sul file anche quando lo sposti o lo rinomini.
 - Per raccogliere file da cartelle diverse, mettili prima sullo scaffale, poi copiali o spostali tutti insieme.
 - Uno zip si apre come una cartella qualsiasi: puoi aggiungere file, rinominarli o eliminarli. 7z, tar e RAR si possono guardare ed estrarre, ma per RAR serve Windows 11.
 - La finestra Proprietà mostra che cosa occupa spazio in una cartella e calcola lo SHA-256.
@@ -39,14 +41,14 @@ Questa è la versione breve. C’è anche un [elenco completo con tutti i dettag
 ## L’aspetto
 
 - Trascina i pulsanti e le sezioni della barra laterale dove preferisci, e nascondi quello che non usi.
-- Ci sono i temi chiaro, scuro e grigio scuro. Il colore di accento e l’immagine di sfondo li scegli tu.
+- Ci sono i temi chiaro, scuro, grigio scuro e nero puro. Il colore di accento e l’immagine di sfondo li scegli tu.
 - L’interfaccia si può ridimensionare dall’80% al 150%.
-- È disponibile in 15 lingue e usa quella di Windows, a meno che tu non ne scelga un’altra.
+- È disponibile in 17 lingue e usa quella di Windows, a meno che tu non ne scelga un’altra.
 
 ## Con Windows
 
 - Le cartelle aperte da altri programmi possono [comparire in Arke](/docs/default).
-- Il menu contestuale è quello di Arke, quindi non aspetta gli altri programmi. Le loro voci sono in “Altre opzioni”. Fissa nel menu principale quelle che usi e metti tutto nell’ordine che preferisci.
+- Il menu contestuale è quello di Arke, quindi non aspetta gli altri programmi. Le loro voci sono in “Altre opzioni”. Fissa nel menu principale quelle che usi e metti tutto nell’ordine che preferisci. Puoi aggiungerci anche i tuoi programmi e i tuoi script.
 - Launcher e script possono leggere la cartella corrente e i file selezionati, o cercare con Arke. La [guida all’integrazione](https://github.com/Koimsurai/Arke/blob/main/docs/integration.md) (in inglese) spiega come.
 
 ## Tastiera e screen reader
