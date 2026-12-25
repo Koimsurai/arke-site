@@ -57,6 +57,12 @@ interface Step {
   library: { ids: number[]; before: number; after: number }[];
 }
 
+/** A file, or a folder with everything in it. */
+interface Tree {
+  entry: Entry;
+  inside?: Tree[];
+}
+
 const FOLDER = kindIndex('folder');
 /** The favourites, which are always there. */
 export const FAVORITES = ['desktop', 'downloads', 'documents'] as const;
@@ -154,7 +160,11 @@ export class Disk {
 
   /** Everything that can be found somewhere, except for the files of the rainbow. */
   all(): Item[] {
-    return [...this.items.values()].filter(({ place }) => place !== null && place !== 'bin' && this.exists(place));
+    return [...this.items.values()].filter((item) => this.isThere(item));
+  }
+
+  private isThere({ place }: Item): boolean {
+    return place !== null && place !== 'bin' && this.exists(place);
   }
 
   /** Files of the rainbow left it or came back in the real Arke. */
@@ -204,8 +214,7 @@ export class Disk {
       return folders || sign * byKey[key](a, b);
     };
     // From Home one searches all folders.
-    const isIn = (item: Item) =>
-      place === 'home' ? query !== '' && item.place !== null && this.exists(item.place) : item.place === place;
+    const isIn = (item: Item) => (place === 'home' ? query !== '' && this.isThere(item) : item.place === place);
     const items = [...this.items.values()]
       .filter((item) => item.name.toLowerCase().includes(query) && isIn(item))
       .sort(compare);
@@ -251,18 +260,25 @@ export class Disk {
   copy(ids: readonly number[], to: Place): number[] {
     const step: Step = { items: [], library: [] };
     const names = this.namesIn(to);
-    const made = ids.map((id) => this.duplicate(this.entry(id), to, names, step));
+    // All is read before anything is put anywhere: a folder can be copied into one of its own.
+    const trees = ids.map((id) => this.treeOf(this.entry(id)));
+    const made = trees.map((tree) => this.duplicate(tree, to, names, step));
     this.steps.push(step);
     return made;
   }
 
-  private duplicate(entry: Entry, to: Place, names: Set<string>, step: Step): number {
-    const { opens, packed } = entry as Item;
-    const { kind, time, size } = entry;
-    const inside = opens && this.list(opens, { key: 'name', descending: false, query: '', foldersFirst: false });
-    const place = opens && (`new${this.next}` as const);
+  private treeOf(entry: Entry): Tree {
+    const { opens } = entry as Item;
+    if (!opens) return { entry };
+    const inside = this.list(opens, { key: 'name', descending: false, query: '', foldersFirst: false });
+    return { entry, inside: Array.from(inside, (id) => this.treeOf(this.entry(id))) };
+  }
+
+  private duplicate({ entry, inside }: Tree, to: Place, names: Set<string>, step: Step): number {
+    const { kind, time, size, packed } = entry as Item;
+    const place = inside && (`new${this.next}` as const);
     const id = this.create(freeName(entry.name, names), to, { kind, time, size, packed, opens: place }, step);
-    if (inside && place) for (const child of inside) this.duplicate(this.entry(child), place, new Set(), step);
+    if (inside && place) for (const child of inside) this.duplicate(child, place, new Set(), step);
     return id;
   }
 
@@ -293,8 +309,12 @@ export class Disk {
   }
 
   rename(id: number, name: string): Item | undefined {
+    const names = this.namesIn(this.placeOf(id) ?? 'rainbow');
+    // Its own name may be written in another way.
+    names.delete(this.entry(id).name.toLowerCase());
+    const free = freeName(name, names);
     // The files of the rainbow are only columns of numbers; one with a name of its own becomes an item.
-    const [at] = this.change([id], (item) => ({ name, place: item.place ?? 'rainbow', from: null }));
+    const [at] = this.change([id], (item) => ({ name: free, place: item.place ?? 'rainbow', from: null }));
     return this.items.get(at);
   }
 
@@ -338,7 +358,7 @@ export class Disk {
       time,
       size: size / 3,
     });
-    const files = packed ?? [1, 2, 3].map(photo);
+    const files = (packed ?? [1, 2, 3].map(photo)).map((entry) => this.treeOf(entry));
     if (files.length === 1) this.duplicate(files[0], place, this.namesIn(place), step);
     else {
       const opens = `new${this.next}` as const;

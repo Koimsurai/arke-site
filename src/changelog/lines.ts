@@ -81,7 +81,7 @@ export class ChangeLines implements Texture {
     const circle = circleOf(shape);
     const away = Math.hypot(x - circle.x, y - circle.y) - circle.radius;
     if (away < -NEAR / 2 || away > shape.wide + NEAR) return -1;
-    return changeAt(this.arc, Math.atan2(x - circle.x, circle.y - y));
+    return changeAt(this.arc, Math.atan2(x - circle.x, circle.y - y), this.found);
   }
 
   /** Where a line is: over the changelog by its number, beside the text by where its release is. */

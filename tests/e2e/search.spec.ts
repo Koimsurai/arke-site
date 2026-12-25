@@ -35,6 +35,10 @@ test('the list follows each key', async ({ page }) => {
   expect(fewer).toBeLessThan(all);
   await box(page).fill('沒有這個檔案');
   await expect(page.locator('.finder-list')).toContainText('沒有符合的項目');
+  await page.locator('.finder').getByRole('button', { name: '清除' }).click();
+  await expect(box(page)).toHaveValue('');
+  await expect(box(page)).toBeFocused();
+  await box(page).fill('沒有這個檔案');
   await page.keyboard.press('Escape');
   await expect(box(page)).toHaveValue('');
   await expect(page.locator('.prompt')).toBeVisible();

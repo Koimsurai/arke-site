@@ -87,8 +87,10 @@ export class Pane {
   readonly list: HTMLElement;
   readonly rows: HTMLElement;
   readonly selection = new Set<number>();
-  /** The row keyboard moves and Shift selections start from. */
-  anchor = 0;
+  /** The row Shift selections start from. */
+  private anchor = 0;
+  /** The row keyboard moves start from: the other end of such a selection. */
+  private cursor = 0;
   /** The file whose name is being typed. */
   editing: number | null = null;
   query = '';
@@ -160,9 +162,20 @@ export class Pane {
     for (const id of ids) this.selection.add(id);
   }
 
+  private startAt(row: number) {
+    this.anchor = row;
+    this.cursor = row;
+  }
+
+  /** Selects everything from where the selection started to this row. */
+  private selectTo(row: number) {
+    this.cursor = row;
+    this.select(this.ids.subarray(Math.min(this.anchor, row), Math.max(this.anchor, row) + 1));
+  }
+
   selectRow(row: number) {
     this.select([this.ids[row]]);
-    this.anchor = row;
+    this.startAt(row);
     this.tint();
     this.showStatus();
   }
@@ -184,7 +197,7 @@ export class Pane {
     this.select(ids);
     const row = ids.length ? this.rowOf(ids[0]) : -1;
     if (row >= 0) {
-      this.anchor = row;
+      this.startAt(row);
       this.scrollTo(row);
     }
     this.renderRows();
@@ -207,10 +220,9 @@ export class Pane {
     this.query = '';
     const { selected, scroll } = side;
     this.select([]);
-    this.anchor = 0;
     this.refresh();
     this.select(selected.filter((id) => this.setup.disk.placeOf(id) === side.place));
-    this.anchor = Math.max(0, Math.min(side.anchor, this.length - 1));
+    this.startAt(Math.max(0, Math.min(side.anchor, this.length - 1)));
     this.list.scrollTop = scroll;
     this.renderRows();
     this.showStatus();
@@ -227,7 +239,12 @@ export class Pane {
     const { key, descending } = this.look;
     this.ids = disk.list(this.place, { key, descending, query: this.query, foldersFirst: taste.foldersFirst });
     // Files may have left that were selected.
-    for (const id of this.selection) if (disk.placeOf(id) !== this.place) this.selection.delete(id);
+    for (const id of this.selection) {
+      const place = disk.placeOf(id);
+      // Home finds files that are somewhere else.
+      const stays = this.place === 'home' ? place !== null && place !== 'bin' : place === this.place;
+      if (!stays) this.selection.delete(id);
+    }
     if (!keepScroll) this.list.scrollTop = 0;
     this.renderPath();
     this.renderColumns();
@@ -431,15 +448,14 @@ export class Pane {
     const id = this.ids[row];
     const chosen = this.selection.has(id);
     if (e.button === 2 && chosen) return;
-    if (e.shiftKey) {
-      this.select(this.ids.subarray(Math.min(this.anchor, row), Math.max(this.anchor, row) + 1));
-    } else if (e.ctrlKey || e.metaKey) {
+    if (e.shiftKey) this.selectTo(row);
+    else if (e.ctrlKey || e.metaKey) {
       if (!this.selection.delete(id)) this.selection.add(id);
-      this.anchor = row;
+      this.startAt(row);
     } else {
       // Several selected files stay so while they may be dragged; a click alone selects this one, see `settle`.
       if (!chosen) this.select([id]);
-      this.anchor = row;
+      this.startAt(row);
       if (e.button === 0) this.setup.onGrab(e);
     }
     this.tint();
@@ -468,9 +484,10 @@ export class Pane {
     const step = steps[e.key];
     if (!step || !this.length || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
-    this.anchor = Math.max(0, Math.min(this.length - 1, this.anchor + step));
-    this.select([this.ids[this.anchor]]);
-    this.scrollTo(this.anchor);
+    const row = Math.max(0, Math.min(this.length - 1, this.cursor + step));
+    if (!e.shiftKey) this.startAt(row);
+    this.selectTo(row);
+    this.scrollTo(row);
     this.renderRows();
     this.showStatus();
   }

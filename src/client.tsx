@@ -5,6 +5,7 @@ import { hydrateRoot } from 'react-dom/client';
 import { graphicsAwake } from '@/home/wake';
 import { isHome, localeIn } from '@/i18n/locales';
 import { loadTexts } from '@/i18n/texts';
+import { loadAgain } from '@/lib/again';
 import { isTranslated, report, watchForErrors } from '@/lib/errors';
 
 watchForErrors();
@@ -13,7 +14,15 @@ if (isHome(location)) void graphicsAwake();
 
 // The usual entry of TanStack Start, but React needs the texts the server wrote the page with first.
 const locale = localeIn(location.pathname);
-void Promise.resolve(locale && loadTexts(locale)).then(() => {
+const texts = Promise.resolve(locale && loadTexts(locale));
+const waiting = new AbortController();
+// Whoever leaves before they are there stops them too, and has to get to the other page.
+addEventListener('beforeunload', () => waiting.abort(), { signal: waiting.signal });
+texts.then(
+  () => waiting.abort(),
+  () => waiting.signal.aborted || loadAgain(),
+);
+void texts.then(() => {
   startTransition(() => {
     // Then the texts are not the ones React expects. It writes the page again, and takes the traces of it away.
     const translated = isTranslated() || document.documentElement.lang !== locale;

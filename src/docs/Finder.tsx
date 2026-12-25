@@ -9,7 +9,7 @@ import { Ask } from './Ask';
 import { filtersOf } from './filters';
 import { answer, excerptOf, type Answer, type Entry } from './find';
 import { readEntries } from './load';
-import { paramOf } from './pages';
+import { paramOf, type PageId } from './pages';
 import { GROUPS } from './shortcuts';
 import './finder.css';
 
@@ -17,8 +17,15 @@ const SHOWN = 30;
 
 /* oxlint-disable jsx-a11y/prefer-tag-over-role -- a list of links that is steered from the box, which no element does */
 
+interface Props {
+  /** The page that is shown. */
+  here?: PageId;
+  /** With a section when something on this page was chosen, which is empty for the page itself. */
+  onClose: (section?: string) => void;
+}
+
 /** The search over all pages, with every shortcut and filter of Arke in it as well. */
-export function Finder({ onClose }: { onClose: () => void }) {
+export function Finder({ here, onClose }: Props) {
   const { t } = useTranslation('docs');
   const locale = useLocale();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -26,6 +33,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
   const [texts, setTexts] = useState<Entry[]>([]);
   const [text, setText] = useState('');
   const [at, setAt] = useState(0);
+  const chosenRef = useRef<string>(undefined);
 
   useEffect(() => {
     let gone = false;
@@ -89,7 +97,12 @@ export function Finder({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <dialog className="docs-finder" ref={dialogRef} aria-label={t('find.open')} onClose={onClose}>
+    <dialog
+      className="docs-finder"
+      ref={dialogRef}
+      aria-label={t('find.open')}
+      onClose={() => onClose(chosenRef.current)}
+    >
       <div>
         <label>
           <Icon name="search" />
@@ -128,7 +141,15 @@ export function Finder({ onClose }: { onClose: () => void }) {
               params={{ locale, page: paramOf(page) }}
               hash={id || undefined}
               onPointerMove={() => setAt(i)}
-              onClick={() => dialogRef.current?.close()}
+              onClick={(event) => {
+                if (event.ctrlKey || event.shiftKey || event.metaKey || event.altKey) return;
+                // The router does nothing for a link to where one was led before.
+                if (page === here) {
+                  event.preventDefault();
+                  chosenRef.current = id;
+                }
+                dialogRef.current?.close();
+              }}
             >
               <b>
                 <Marked text={title} words={marks} />

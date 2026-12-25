@@ -1,5 +1,5 @@
 import { useElementScrollRestoration, useHydrated } from '@tanstack/react-router';
-import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BowToc } from '@/components/BowToc';
 import { Icon } from '@/components/Icon';
@@ -7,6 +7,7 @@ import { Rich } from '@/components/Rich';
 import { SiteHeader } from '@/components/SiteHeader';
 import { counted, formatCount, formatDay } from '@/home/format';
 import { useLocale } from '@/i18n/locale-context';
+import { goOnReading, isKept } from '@/lib/reading';
 import { LINKS } from '@/lib/release';
 import { stageNow } from '@/stage/current';
 import { glideTo } from '@/stage/glide';
@@ -122,6 +123,7 @@ export function Changelog({ outline, latest }: Props) {
   // Where someone who comes back or loads the page again was.
   const scrolled = useElementScrollRestoration({ getElement: () => window });
   const [before] = useState(scrolled?.scrollY ?? 0);
+  const [goesOn] = useState(isKept);
 
   const versionOf = useMemo(() => outline.flatMap(({ version, kinds }) => kinds.map(() => version)), [outline]);
   const complete = releases.length === outline.length;
@@ -149,28 +151,30 @@ export function Changelog({ outline, latest }: Props) {
     let gone = false;
     let frame = 0;
     // All at once they would make the page stumble, so they come after the bow, one in each frame. Someone who is
-    // already further down, such as after a reload, is waiting for them.
-    const bow = before ? undefined : stageNow()?.still();
+    // already further down, such as after a reload or in another language, is waiting for them.
+    const isDown = before > 0 || goesOn;
+    const bow = isDown ? undefined : stageNow()?.still();
     void Promise.all([releasesIn(locale), bow]).then(([all]) => {
       const add = (count: number) => {
         if (gone) return;
         setReleases(all.slice(0, count));
         if (count < all.length) frame = requestAnimationFrame(() => add(count + 1));
       };
-      add(before || location.hash ? all.length : 1);
+      add(isDown || location.hash ? all.length : 1);
     });
     return () => {
       gone = true;
       cancelAnimationFrame(frame);
     };
-  }, [locale, before]);
+  }, [locale, before, goesOn]);
 
   // The place from before, or an older release that is linked to, is only there when everything above has its height.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!complete) return;
-    if (before) scrollTo({ top: before, behavior: 'instant' });
-    else if (location.hash) sectionOf(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
-  }, [complete, before]);
+    if (goesOn) goOnReading();
+    else if (before) scrollTo({ top: before, behavior: 'instant' });
+    else if (location.hash) sectionOf(location.hash.slice(1))?.scrollIntoView();
+  }, [complete, before, goesOn]);
 
   // Every change is a line across the bow, which is the one of all pages.
   useEffect(() => {

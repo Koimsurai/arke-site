@@ -45,7 +45,15 @@ export function Search() {
           <label className="search">
             <Icon name="search" />
             <input spellCheck={false} autoComplete="off" aria-label={t('search.title')} />
-            <button type="button" aria-label={t('search.clear')} onClick={() => finderRef.current?.ask('')}>
+            <button
+              type="button"
+              aria-label={t('search.clear')}
+              onClick={() => {
+                finderRef.current?.ask('');
+                // The button goes away, and with it the focus.
+                sectionRef.current?.querySelector('input')?.focus({ preventScroll: true });
+              }}
+            >
               <Icon name="win-close" />
             </button>
             <span className="scope">

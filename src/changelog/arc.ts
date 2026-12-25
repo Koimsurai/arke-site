@@ -38,10 +38,25 @@ export function arcOf(outline: readonly Outline[], span: number): Arc {
   return { releases, angles };
 }
 
-/** The number of the change at an angle, or -1 beyond the ends. Between two releases it is the nearer one. */
-export function changeAt({ releases }: Arc, angle: number): number {
+/** How far from a line one can still be to mean it. */
+const NEAR = 0.03;
+
+/**
+ * The number of the change at an angle, or -1 beyond the ends. Between two releases it is the nearer one, and after a
+ * search the nearest of those that were found.
+ */
+export function changeAt({ releases, angles }: Arc, angle: number, found?: Uint8Array | null): number {
   let best = -1;
-  let nearest = 0.03;
+  let nearest = NEAR;
+  if (found) {
+    for (const [i, at] of angles.entries()) {
+      const away = Math.abs(at - angle);
+      if (!found[i] || away >= nearest) continue;
+      nearest = away;
+      best = i;
+    }
+    return best;
+  }
   for (const { from, to, first, count } of releases) {
     const away = Math.max(from - angle, angle - to, 0);
     if (away >= nearest) continue;

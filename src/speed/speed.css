@@ -109,7 +109,7 @@
 
 .task {
   display: grid;
-  grid-template-columns: minmax(0, 396px) minmax(0, 1fr) 72px 104px;
+  grid-template-columns: minmax(0, 396px) minmax(0, 1fr) 72px 120px;
   align-items: center;
   column-gap: 16px;
   width: 100%;
@@ -183,6 +183,8 @@ button.task > :nth-child(n + 3) {
   min-height: 28px;
   border-top: 0;
   font-size: 14px;
+  /* No line of Japanese begins with the ー that makes a sound longer. */
+  line-break: strict;
 }
 
 button.task:hover,

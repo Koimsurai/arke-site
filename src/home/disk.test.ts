@@ -56,6 +56,31 @@ describe('disk', () => {
     expect(disk.placeOf(copy)).toBe('desktop');
   });
 
+  it('copies a folder into one of its own as it was before', () => {
+    const outer = disk.makeFolder('desktop');
+    const inner = disk.makeFolder(disk.insideOf(outer));
+    const [copy] = disk.copy([outer], disk.insideOf(inner));
+    const [again] = disk.list(disk.insideOf(copy), byName);
+    expect(disk.count(disk.insideOf(again))).toBe(0);
+    disk.undo();
+    expect(disk.count(disk.insideOf(inner))).toBe(0);
+  });
+
+  it('gives a renamed file a name of its own', () => {
+    const [one, other] = disk.list('documents', byName);
+    const { name } = disk.entry(one);
+    expect(disk.rename(other, name)?.name).toMatch(/ \(2\)\.\w+$/);
+    expect(disk.rename(one, name.toUpperCase())?.name).toBe(name.toUpperCase());
+  });
+
+  it('finds files from Home until they are deleted', () => {
+    const id = first('documents');
+    const search = { ...byName, query: disk.entry(id).name.toLowerCase() };
+    expect([...disk.list('home', search)]).toContain(id);
+    disk.remove([id]);
+    expect([...disk.list('home', search)]).not.toContain(id);
+  });
+
   it('keeps deleted files in the Recycle Bin', () => {
     const id = first('downloads');
     disk.remove([id]);

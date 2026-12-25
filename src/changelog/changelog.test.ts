@@ -116,6 +116,8 @@ test('a search wants every word, in any case, and knows issue numbers', () => {
   expect(isFound(change, wordsOf('ftp 縮圖'))).toBe(false);
   expect(isFound(change, wordsOf('#1169'))).toBe(true);
   expect(isFound(change, wordsOf('#116'))).toBe(false);
+  // The next word is still being typed.
+  expect(wordsOf('網路ㄨㄟˋ')).toEqual(['網路']);
 });
 
 test('every change has its own place on the bow, the first release on the left', async () => {
@@ -127,4 +129,9 @@ test('every change has its own place on the bow, the first release on the left',
   expect(arc.releases.at(-1)?.from).toBeCloseTo(-1.4);
   for (const at of [0, 5, 300, total - 1]) expect(changeAt(arc, arc.angles[at])).toBe(at);
   expect(changeAt(arc, 1.6)).toBe(-1);
+  // After a search only what was found can be pointed at.
+  const found = new Uint8Array(total);
+  found[300] = 1;
+  expect(changeAt(arc, arc.angles[302], found)).toBe(300);
+  expect(changeAt(arc, arc.angles[5], found)).toBe(-1);
 });

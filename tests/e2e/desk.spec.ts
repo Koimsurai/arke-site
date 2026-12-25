@@ -75,6 +75,17 @@ test('a tab dragged to the right half opens beside the other one', async ({ page
   await expect(page.locator('[data-pane]')).toHaveCount(1);
 });
 
+test('a tab opens with the keys', async ({ page }) => {
+  await open(page);
+  for (const [key, name] of [
+    ['Space', '精選'],
+    ['Enter', '桌布'],
+  ]) {
+    await tab(page, name).press(key);
+    await expect(tab(page, name)).toHaveClass(/on/);
+  }
+});
+
 test('files move between the panes, and onto a tab', async ({ page }) => {
   await open(page);
   await drag(page, tab(page, '精選'), page.locator('.desk-main'), 0.75);

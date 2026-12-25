@@ -110,7 +110,8 @@ export function Desk() {
                   type="button"
                   data-tab={tab.id}
                   className={`desk-tab${tab === active ? ' on' : ''}${tab === carriedTab ? ' away' : ''}`}
-                  onKeyDown={(e) => e.key === 'Enter' && act({ type: 'open', tab: tab.id })}
+                  // The pointer is taken care of by the hands. This is for the keys and screen readers.
+                  onClick={(e) => e.detail === 0 && act({ type: 'open', tab: tab.id })}
                 >
                   {tab.panes.map((folder, half) => (
                     <span

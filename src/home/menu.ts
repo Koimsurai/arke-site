@@ -21,7 +21,8 @@ export type MenuEntry = MenuItem | 'line' | { icons: MenuItem[] } | { note: stri
 interface Setup {
   hero: HTMLElement;
   listen: Listen;
-  onEscape: () => void;
+  /** Something was chosen, or the menu was left with a key. */
+  onLeave: () => void;
 }
 
 const art = (icon = '') => (icon.startsWith('<') ? icon : icon ? lineIcon(icon) : '<i></i>');
@@ -48,7 +49,7 @@ export class ContextMenu {
       if (item.items) this.openSub(button, item.items);
       else {
         const run = 'extra' in button.dataset ? item.extra?.run : item.run;
-        this.close();
+        this.leave();
         run?.();
       }
     });
@@ -79,6 +80,12 @@ export class ContextMenu {
     this.element.hidden = true;
     this.element.replaceChildren();
     this.opener = null;
+  }
+
+  /** Closes it and gives the keys back, which would be lost together with the button that has the focus. */
+  private leave() {
+    this.close();
+    this.setup.onLeave();
   }
 
   /** Opens at this point of the view. */
@@ -173,8 +180,12 @@ export class ContextMenu {
         parent?.focus({ preventScroll: true });
         return;
       }
-      this.close();
-      this.setup.onEscape();
+      this.leave();
+      return;
+    }
+    // From the list, the browser goes on to what comes next.
+    if (e.key === 'Tab') {
+      this.leave();
       return;
     }
     if (button && items && ['ArrowRight', 'Enter', ' '].includes(e.key)) {
