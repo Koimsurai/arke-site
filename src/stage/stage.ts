@@ -3,9 +3,12 @@ import { seededRandom } from '@/home/random';
 import { SPECTRUM, spectrumAt } from '@/lib/spectrum';
 import { Journey } from './journey';
 import { angleAt, circleOf, clamp, mix, pointOn, skyShape, smooth, type Circle, type Shape } from './shape';
+import { drawSilk } from './silk';
 
 /** Seconds the bow takes to appear on the first page that has it. */
 const GROWTH = 1.5;
+/** Seconds the bow of the first page takes to appear, see home/sky.ts. */
+const SKY_INTRO = 3.3;
 /** Seconds after scrolling in which every frame counts. */
 const LIVELY = 0.4;
 /** Frames that go by before the first picture. */
@@ -88,6 +91,13 @@ export class Stage {
   /** Takes a picture of the sky. The first page brings this along while it has one. */
   photograph: (() => HTMLCanvasElement) | null = null;
   private picture: HTMLCanvasElement | null = null;
+  /** Seconds since the bow of the first page appeared. The first page brings this along while it has one. */
+  skyAge: (() => number) | null = null;
+  /** When that was, for the bow here: the light goes on wandering over it from where it was. */
+  private wound = performance.now() / 1000 - SKY_INTRO;
+  /** Of the canvas. Asking it again after every change to the page is slow. */
+  width = 0;
+  height = 0;
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -107,18 +117,17 @@ export class Stage {
     this.resize();
     const sizes = new ResizeObserver(() => this.resize());
     sizes.observe(canvas);
+    // Before the pages hear of it, which ask for the size.
+    addEventListener('resize', () => this.resize(), { signal });
     signal.addEventListener('abort', () => {
       sizes.disconnect();
       cancelAnimationFrame(this.frame);
     });
   }
 
-  get width(): number {
-    return this.canvas.clientWidth;
-  }
-
-  get height(): number {
-    return this.canvas.clientHeight;
+  /** Seconds since the bow of the first page appeared, or would have. */
+  get clock(): number {
+    return performance.now() / 1000 - this.wound;
   }
 
   /** A page takes over the bow. */
@@ -199,6 +208,7 @@ export class Stage {
     if (!this.home || !this.skyThere) return;
     this.shown = shape();
     this.begun = true;
+    this.wound = performance.now() / 1000 - Math.max(SKY_INTRO, this.skyAge?.() ?? 0);
   }
 
   /** From where it is to where it belongs now. To be called when the page jumps, so that it does not jump along. */
@@ -218,6 +228,8 @@ export class Stage {
   }
 
   private resize() {
+    this.width = this.canvas.clientWidth;
+    this.height = this.canvas.clientHeight;
     const ratio = Math.min(devicePixelRatio || 1, 2);
     const [width, height] = [Math.round(this.width * ratio), Math.round(this.height * ratio)];
     // Even the same size again would throw away what was just painted.
@@ -281,7 +293,9 @@ export class Stage {
     };
     this.glow(moment);
     // Beside a text the lines are too far apart to be a bow by themselves.
-    this.strands({ ...moment, light: moment.light * (1 - shape.lines * (1 - 0.6 * shape.roll)) });
+    const band = { ...moment, light: moment.light * (1 - shape.lines * (1 - 0.6 * shape.roll)) };
+    if (shape.roll) this.strands(band);
+    else this.silk(band);
     const calm = shape.lines > 0 && this.texture ? this.texture.draw(moment) : true;
     this.fade(moment);
     const settled = scene.draw(moment);
@@ -309,6 +323,7 @@ export class Stage {
     const moment = { context, shape, circle, now: 0, step: 0, grown: strength, read: 0.5, light: strength };
     this.glow(moment);
     this.strands(moment);
+    this.silk(moment);
 
     // The lines across the bow and their numbers, see changelog/lines.ts.
     const across = context.createRadialGradient(
@@ -383,6 +398,14 @@ export class Stage {
       angleAt(shape, -0.3) - Math.PI / 2,
     );
     context.stroke();
+  }
+
+  /** In the sky it looks like the one of the first page. */
+  private silk({ context, shape, circle, light, grown }: Moment) {
+    if (light * grown === 0) return;
+    const sky = skyShape(this.width, this.height);
+    context.globalAlpha = light * grown;
+    drawSilk(context, shape, circle, sky.length * sky.bend, this.reduced ? 0 : this.clock);
   }
 
   private strands({ context, shape, circle, light, read, grown }: Moment) {

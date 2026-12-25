@@ -108,9 +108,9 @@ export class Sky {
     this.stateBuffer = attribute(gl, 2, 1, this.states);
   }
 
-  /** Begins after the intro, for visitors who bring the bow with them from another page. */
-  skipIntro() {
-    this.born = seconds() - INTRO;
+  /** Begins this many seconds later, for visitors who bring the bow with them from another page. */
+  skipIntro(age: number) {
+    this.born = seconds() - Math.max(INTRO, age);
   }
 
   resize(geometry: Geometry) {

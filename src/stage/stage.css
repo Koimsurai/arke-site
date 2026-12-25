@@ -50,6 +50,15 @@
   animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
 }
 
+/* Without a place on the other page they come and go with their own. */
+::view-transition-old(*.here):only-child {
+  animation: page-out 0.2s ease-in both;
+}
+
+::view-transition-new(*.here):only-child {
+  animation: page-in 0.42s 0.14s ease-out both;
+}
+
 /* What both pages have does not go out. */
 ::view-transition-old(*.stays) {
   display: none;

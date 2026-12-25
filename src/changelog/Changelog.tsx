@@ -1,4 +1,4 @@
-import { useElementScrollRestoration } from '@tanstack/react-router';
+import { useElementScrollRestoration, useHydrated } from '@tanstack/react-router';
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BowToc } from '@/components/BowToc';
@@ -110,7 +110,11 @@ export function Changelog({ outline, latest }: Props) {
   const locale = useLocale();
   const skyRef = useRef<HTMLDivElement>(null);
   const lines = useMemo(() => new ChangeLines(outline), [outline]);
-  const [releases, setReleases] = useState<Release[]>([latest]);
+  // From another page only what is in the view comes along: the more text there is, the longer the page stands still.
+  const hydrated = useHydrated();
+  const [releases, setReleases] = useState<Release[]>(() => [
+    hydrated ? { ...latest, groups: latest.groups.slice(0, 1) } : latest,
+  ]);
   const [text, setText] = useState('');
   const [pointed, setPointed] = useState(-1);
   const words = useDeferredValue(useMemo(() => wordsOf(text), [text]));
@@ -153,7 +157,7 @@ export function Changelog({ outline, latest }: Props) {
         setReleases(all.slice(0, count));
         if (count < all.length) frame = requestAnimationFrame(() => add(count + 1));
       };
-      add(before || location.hash ? all.length : 2);
+      add(before || location.hash ? all.length : 1);
     });
     return () => {
       gone = true;
