@@ -53,7 +53,7 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio,uv=
   // Space itself is almost black: what can be seen is lit by the bow and the rim.
   vec2 di=p-uRing.xy;float ri=length(di)/uRing.z*RIM,ai=atan(di.x,-di.y),x=ri-RIM,lt=min(1.,sun(ai)),outside=smoothstep(-.10,.02,x);
   vec3 c=vec3(.0011,.0011,.0013);
-  float fy=dot(farL,vec3(.30,.55,.15));c+=(nearL*.15+mix(vec3(fy)*vec3(1.,.985,.97),farL,.38)*.24);
+  float fy=dot(farL,vec3(.30,.55,.15));c+=nearL*.26+mix(vec3(fy)*vec3(1.,.985,.97),farL,.80)*.27;
   c*=mix(.10,1.,outside);
   c+=rimGlow(p)*vec3(.082,.0805,.077)*mix(.5,1.,outside);
   // The planet is an engraving: lines ring by ring, thicker where there is more light.
@@ -79,9 +79,9 @@ void main(){vec2 p=vec2(gl_FragCoord.x,uSize.y*uRatio-gl_FragCoord.y)/uRatio,uv=
   if(sd<1.){vec2 n=normalize(max(q,0.)+1e-4)*sign(p-cc);if(max(q.x,q.y)<0.)n=vec2(0);
     vec3 glass=vec3(.0034,.0036,.0041)+mix(vec3(fy),farL,.6)*.24+nearL*.05+rimGlow(p)*vec3(.017,.0168,.0162);
     vec2 op=p+n*uDegree*.9;vec2 ou=vec2(op.x/uSize.x,1.-op.y/uSize.y);
-    vec3 lit=texture(uFar,ou).rgb*2.2+texture(uNear,ou).rgb*.8+rimGlow(op)*vec3(.95,.94,.90)+rimGlow(p)*vec3(.55,.54,.52);
+    vec3 lit=texture(uFar,ou).rgb*5.2+texture(uNear,ou).rgb*1.6+rimGlow(op)*vec3(.95,.94,.90)+rimGlow(p)*vec3(.55,.54,.52);
     float rim=clamp(1.-abs(sd+.5)*uRatio*.9+.4,0.,1.),soft=exp(sd*.22)*step(sd,0.);
-    glass+=dw*.10;glass+=lit*soft*.050+rim*(vec3(.013,.0132,.014)+lit+dw*.5);
+    glass+=dw*.10;glass+=lit*(soft*.055+exp(sd*.035)*step(sd,0.)*.020)+rim*(vec3(.013,.0132,.014)+lit+dw*.5);
     c=mix(c,glass,in_*uGlass);}
   c=pow(max(c,0.),vec3(1./2.2));c+=(h1(gl_FragCoord.xy*.731)+h1(gl_FragCoord.yx*.417+9.)-1.)/255.;o=vec4(c,1);}`;
 
@@ -111,9 +111,12 @@ uniform vec2 uSize;uniform vec3 uRing;uniform float uDegree,uCentreY,uRatio,uTim
 const float LINES=27.,INNER=${float(BOW_INNER)},WIDTH=${float(BOW_WIDTH)};
 void main(){float a=(aPlace-.5)*2.*uSpan,band=(floor(clamp(aSeed.x,0.,.9999)*LINES)+.5)/LINES,sn=min(1.,sun(a));
   // Light depends on the place in the bow only, never on which file is there.
-  float st=vn(vec2(a*6.+uTime*.022,band*3.1))*.50+vn(vec2(a*15.+band*61.+uTime*.035,band*30.))*.32+vn(vec2(a*60.+band*31.,band*60.))*.18;
+  float st=vn(vec2(a*5.+uTime*.030,band*3.1))*.52+vn(vec2(a*11.+band*61.+uTime*.05,band*30.))*.36+vn(vec2(a*34.+band*31.+uTime*.08,band*60.))*.12;
+  // The bow is bent a little, as a ribbon of silk is, and shines where it faces the light.
+  float fold=.5+.5*sin(band*7.5+vn(vec2(a*2.3+uTime*.028,2.3))*11.+a*1.5);fold*=fold*fold;
   float prof=smoothstep(-.10,.14,band)*smoothstep(1.10,.84,band);
-  float L=prof*(.14+1.05*smoothstep(.28,.74,st))*(.10+.90*sn);
+  // A second light on the right, or that half would stay dark.
+  float L=prof*(.13+smoothstep(.28,.74,st))*(.60+1.05*fold)*(.15+.85*min(1.,sn+.34*exp(-pow((a-.46)/.20,2.))));
   // Engraved lines again: the brighter, the thicker.
   float r=INNER+band*WIDTH+(aSeed.z-.5)*(WIDTH/LINES)*(.10+.95*min(1.,L));
   float stray=step(.982,aSeed.w);r+=stray*sign(aSeed.z-.5)*pow(abs(aSeed.z-.5)*2.,3.)*2.6;
@@ -128,7 +131,7 @@ void main(){float a=(aPlace-.5)*2.*uSpan,band=(floor(clamp(aSeed.x,0.,.9999)*LIN
   float air=max(1.-step(1.,t),step(.001,f));L*=1.+air*.9;L+=air*.09;
   vA=L*smoothstep(0.,.12,t)*(1.-smoothstep(.88,1.,e));
   // Like a real bow, the brightest parts are close to white.
-  vC=mix(spec(aSeed.x),vec3(.86,.83,.78),.04+.13*smoothstep(.55,1.25,L)+.5*g);
+  vC=mix(spec(aSeed.x),vec3(.86,.83,.78),.02+mix(.30,.08,air)*smoothstep(.80,1.75,L)+.5*g);
   float px=1.+.3*(uDegree/22.-1.),lng=mix(6.4,1.,stray);lng=mix(lng,3.6+5.*e,air);
   float thin=(.52+.12*aSeed.w+.5*g)*px;lng=mix(lng,1.,step(.5,g));
   vD=f>.001?normalize(fallp(p0,uRing,f+.03,aSeed.y)-p+1e-4):vec2(cos(a2),sin(a2));vR=vec2(thin*lng,thin);
