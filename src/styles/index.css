@@ -89,4 +89,11 @@
   [hidden] {
     display: none !important;
   }
+
+  /* The site is light on black already. With the colors of Windows' contrast themes, icons would be black on black. */
+  @media (forced-colors: active) {
+    :root {
+      forced-color-adjust: none;
+    }
+  }
 }

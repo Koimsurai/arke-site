@@ -1,3 +1,4 @@
+import { useElementScrollRestoration } from '@tanstack/react-router';
 import { memo, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BowToc } from '@/components/BowToc';
@@ -114,6 +115,9 @@ export function Changelog({ outline, latest }: Props) {
   const [pointed, setPointed] = useState(-1);
   const words = useDeferredValue(useMemo(() => wordsOf(text), [text]));
   const textRef = useRef<HTMLDivElement>(null);
+  // Where someone who comes back or loads the page again was.
+  const scrolled = useElementScrollRestoration({ getElement: () => window });
+  const [before] = useState(scrolled?.scrollY ?? 0);
 
   const versionOf = useMemo(() => outline.flatMap(({ version, kinds }) => kinds.map(() => version)), [outline]);
   const complete = releases.length === outline.length;
@@ -142,25 +146,27 @@ export function Changelog({ outline, latest }: Props) {
     let frame = 0;
     // All at once they would make the page stumble, so they come after the bow, one in each frame. Someone who is
     // already further down, such as after a reload, is waiting for them.
-    const bow = window.scrollY > 0 ? undefined : stageNow()?.still();
+    const bow = before ? undefined : stageNow()?.still();
     void Promise.all([releasesIn(locale), bow]).then(([all]) => {
       const add = (count: number) => {
         if (gone) return;
         setReleases(all.slice(0, count));
         if (count < all.length) frame = requestAnimationFrame(() => add(count + 1));
       };
-      add(location.hash ? all.length : 2);
+      add(before || location.hash ? all.length : 2);
     });
     return () => {
       gone = true;
       cancelAnimationFrame(frame);
     };
-  }, [locale]);
+  }, [locale, before]);
 
-  // A link to an older release can only be followed when the ones before it have their full height.
+  // The place from before, or an older release that is linked to, is only there when everything above has its height.
   useEffect(() => {
-    if (complete && location.hash) sectionOf(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
-  }, [complete]);
+    if (!complete) return;
+    if (before) scrollTo({ top: before, behavior: 'instant' });
+    else if (location.hash) sectionOf(decodeURIComponent(location.hash.slice(1)))?.scrollIntoView();
+  }, [complete, before]);
 
   // Every change is a line across the bow, which is the one of all pages.
   useEffect(() => {

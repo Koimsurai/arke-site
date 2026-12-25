@@ -36,6 +36,18 @@ describe('the search syntax', () => {
     expect(finds('oak*')).toBe(false);
     expect(finds('*oak.pd?')).toBe(true);
     expect(finds('*.*', { name: 'readme' })).toBe(true);
+    expect(finds('*oice*2*oak*')).toBe(true);
+    expect(finds('*oak*2026*')).toBe(false);
+    expect(finds('?nvoice*oak.p?f')).toBe(true);
+    expect(finds('*oak.pdf?')).toBe(false);
+    expect(finds('a+(b).*', { name: 'a+(b).txt' })).toBe(true);
+  });
+
+  it('answers at once however many wildcards there are', () => {
+    const start = performance.now();
+    expect(finds(`${'*'.repeat(30)}x`)).toBe(false);
+    expect(finds(`${'*o'.repeat(30)}x`, { name: 'o'.repeat(250) })).toBe(false);
+    expect(performance.now() - start).toBeLessThan(200);
   });
 
   it('filters by kind and ending', () => {

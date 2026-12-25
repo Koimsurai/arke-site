@@ -82,6 +82,43 @@
   background-repeat: no-repeat;
 }
 
+/* On paper there is no night behind the text. */
+@media print {
+  .article,
+  .changelog {
+    --chalk: 0, 0, 0 !important;
+    --color-paper: #000 !important;
+  }
+
+  html,
+  body,
+  .article .code,
+  .article .code button {
+    background: none !important;
+  }
+
+  .docs {
+    display: block !important;
+  }
+
+  .docs .article,
+  .changelog .article {
+    width: auto;
+    margin: 0;
+  }
+
+  .site-header,
+  .docs-side,
+  .docs-toc,
+  .docs-ends,
+  .bow-toc,
+  .changelog-sky,
+  .changelog-search,
+  .changelog-pointed {
+    display: none !important;
+  }
+}
+
 @media (max-width: 899.98px) {
   .article {
     width: auto;

@@ -16,6 +16,16 @@ Arke（アルケー）はギリシャ神話に出てきます。双子の姉妹�
 
 お金で支援したい場合は、[Ko-fi](https://ko-fi.com/koimsurai) か、WeChat Pay と Alipay が使える[爱发电（Afdian）](https://afdian.com/a/koimsurai)があります。使い道は、開発に使う AI ツールとテスト用の PC だけです。支援しても機能は増えませんし、支援しなくてもまったく問題ありません。
 
+## 問題の報告と提案
+
+不具合を見つけたときや、ほしい機能があるときは、[issue](https://github.com/Koimsurai/Arke/issues) を作ってください。同じものがすでにあれば、そこに 👍 を付けるだけで十分です。[要望の多い機能](https://github.com/Koimsurai/Arke/issues/1716)はその数で集計しています。
+
+セキュリティの問題は公開の場に書かず、GitHub の [Security ページ](https://github.com/Koimsurai/Arke/security)から非公開で知らせてください。
+
+翻訳は AI で訳してから確認しています。不自然なところがあれば、[翻訳フォーム](https://github.com/Koimsurai/Arke/issues/new?template=translation.yml)で教えてください。
+
+プルリクエストはまだ受け付けていません。1.0 の前後に始める予定です。理由は [CONTRIBUTING.md](https://github.com/Koimsurai/Arke/blob/main/CONTRIBUTING.ja.md) に書いてあります。
+
 ## 土台とお手本
 
 - インターフェイスは、Zed エディターの [GPUI](https://github.com/zed-industries/gpui) の上に作っています。

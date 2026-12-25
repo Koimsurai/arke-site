@@ -10,12 +10,18 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as LocaleIndexRouteImport } from './routes/$locale/index'
+import { Route as LocaleSplatRouteImport } from './routes/$locale/$'
 import { Route as LocaleChangelogRouteImport } from './routes/$locale/changelog'
 import { Route as LocaleDocsChar123PageChar125RouteImport } from './routes/$locale/docs.{-$page}'
 
 const LocaleIndexRoute = LocaleIndexRouteImport.update({
   id: '/$locale/',
   path: '/$locale/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LocaleSplatRoute = LocaleSplatRouteImport.update({
+  id: '/$locale/$',
+  path: '/$locale/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LocaleChangelogRoute = LocaleChangelogRouteImport.update({
@@ -31,30 +37,41 @@ const LocaleDocsChar123PageChar125Route =
   } as any)
 
 export interface FileRoutesByFullPath {
+  '/$locale/$': typeof LocaleSplatRoute
   '/$locale/changelog': typeof LocaleChangelogRoute
   '/$locale/': typeof LocaleIndexRoute
   '/$locale/docs/{-$page}': typeof LocaleDocsChar123PageChar125Route
 }
 export interface FileRoutesByTo {
+  '/$locale/$': typeof LocaleSplatRoute
   '/$locale/changelog': typeof LocaleChangelogRoute
   '/$locale': typeof LocaleIndexRoute
   '/$locale/docs/{-$page}': typeof LocaleDocsChar123PageChar125Route
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/$locale/$': typeof LocaleSplatRoute
   '/$locale/changelog': typeof LocaleChangelogRoute
   '/$locale/': typeof LocaleIndexRoute
   '/$locale/docs/{-$page}': typeof LocaleDocsChar123PageChar125Route
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/$locale/changelog' | '/$locale/' | '/$locale/docs/{-$page}'
+  fullPaths:
+    '/$locale/$' | '/$locale/changelog' | '/$locale/' | '/$locale/docs/{-$page}'
   fileRoutesByTo: FileRoutesByTo
-  to: '/$locale/changelog' | '/$locale' | '/$locale/docs/{-$page}'
-  id: '__root__' | '/$locale/changelog' | '/$locale/' | '/$locale/docs/{-$page}'
+  to:
+    '/$locale/$' | '/$locale/changelog' | '/$locale' | '/$locale/docs/{-$page}'
+  id:
+    | '__root__'
+    | '/$locale/$'
+    | '/$locale/changelog'
+    | '/$locale/'
+    | '/$locale/docs/{-$page}'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  LocaleSplatRoute: typeof LocaleSplatRoute
   LocaleChangelogRoute: typeof LocaleChangelogRoute
   LocaleIndexRoute: typeof LocaleIndexRoute
   LocaleDocsChar123PageChar125Route: typeof LocaleDocsChar123PageChar125Route
@@ -67,6 +84,13 @@ declare module '@tanstack/react-router' {
       path: '/$locale'
       fullPath: '/$locale/'
       preLoaderRoute: typeof LocaleIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$locale/$': {
+      id: '/$locale/$'
+      path: '/$locale/$'
+      fullPath: '/$locale/$'
+      preLoaderRoute: typeof LocaleSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/$locale/changelog': {
@@ -87,6 +111,7 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
+  LocaleSplatRoute: LocaleSplatRoute,
   LocaleChangelogRoute: LocaleChangelogRoute,
   LocaleIndexRoute: LocaleIndexRoute,
   LocaleDocsChar123PageChar125Route: LocaleDocsChar123PageChar125Route,
@@ -96,10 +121,11 @@ export const routeTree = rootRouteImport
   ._addFileTypes<FileRouteTypes>()
 
 import type { getRouter } from './router.tsx'
-import type { createStart } from '@tanstack/react-start'
+import type { startInstance } from './start.ts'
 declare module '@tanstack/react-start' {
   interface Register {
     ssr: true
     router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
   }
 }

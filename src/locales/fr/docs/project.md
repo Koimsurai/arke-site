@@ -16,6 +16,16 @@ Le plus simple est de mettre une étoile sur [GitHub](https://github.com/Koimsur
 
 Si vous voulez donner de l'argent, il y a [Ko-fi](https://ko-fi.com/koimsurai), ou [Afdian](https://afdian.com/a/koimsurai) pour WeChat Pay et Alipay. Il sert uniquement aux outils d'IA avec lesquels je développe et aux PC de test. Un don ne débloque rien, et ne rien donner ne pose aucun problème.
 
+## Signaler un problème ou proposer une idée
+
+Si quelque chose ne marche pas ou s'il vous manque une fonctionnalité, ouvrez une [issue](https://github.com/Koimsurai/Arke/issues). S'il en existe déjà une, un 👍 dessus suffit : c'est ainsi que sont comptées les [fonctionnalités les plus demandées](https://github.com/Koimsurai/Arke/issues/1716).
+
+Merci de ne pas publier les problèmes de sécurité. Signalez-les-moi en privé sur la [page Security](https://github.com/Koimsurai/Arke/security) de GitHub.
+
+Les traductions sont faites avec une IA, puis vérifiées. Si une phrase sonne bizarrement, dites-le-moi avec le [formulaire de traduction](https://github.com/Koimsurai/Arke/issues/new?template=translation.yml).
+
+Je n'accepte pas encore les pull requests. C'est prévu aux alentours de la 1.0, et les raisons sont dans [CONTRIBUTING.md](https://github.com/Koimsurai/Arke/blob/main/CONTRIBUTING.fr.md).
+
 ## Sur quoi Arke s'appuie
 
 - L'interface est construite sur [GPUI](https://github.com/zed-industries/gpui), qui vient de l'éditeur Zed.

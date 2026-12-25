@@ -16,6 +16,16 @@ Arke теж мала мерехтливі крила, поки не стала �
 
 Якщо хочете допомогти грошима, є [Ko-fi](https://ko-fi.com/koimsurai) або [Afdian](https://afdian.com/a/koimsurai) для WeChat Pay й Alipay. Ці гроші йдуть лише на інструменти ШІ, з якими я розробляю, і на ПК для тестування. Додаткових функцій за них не буде, і не платити цілком нормально.
 
+## Повідомити про проблему або запропонувати ідею
+
+Якщо щось не працює або бракує якоїсь функції, створіть [issue](https://github.com/Koimsurai/Arke/issues). Якщо такий уже є, досить поставити йому 👍: саме так рахуються [найбажаніші функції](https://github.com/Koimsurai/Arke/issues/1716).
+
+Про проблеми з безпекою, будь ласка, не пишіть публічно. Повідомте мене приватно на [сторінці Security](https://github.com/Koimsurai/Arke/security) на GitHub.
+
+Переклади робить ШІ, потім їх перевіряють. Якщо щось звучить дивно, напишіть мені через [форму для перекладів](https://github.com/Koimsurai/Arke/issues/new?template=translation.yml).
+
+Pull request я поки не приймаю. Планую почати приблизно з версії 1.0, причини описані в [CONTRIBUTING.md](https://github.com/Koimsurai/Arke/blob/main/CONTRIBUTING.md) (англійською).
+
 ## На чому він побудований
 
 - Інтерфейс побудовано на [GPUI](https://github.com/zed-industries/gpui) з редактора Zed.

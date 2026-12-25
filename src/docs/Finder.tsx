@@ -36,6 +36,8 @@ export function Finder({ onClose }: { onClose: () => void }) {
     dialog?.showModal();
     // Beside the box is still the dialog itself; everything in the box is something else.
     dialog?.addEventListener('click', (event) => event.target === dialog && dialog.close(), { signal: life.signal });
+    // Whoever goes back wants to see the page from before.
+    addEventListener('popstate', () => dialog?.close(), { signal: life.signal });
     return () => {
       gone = true;
       life.abort();
