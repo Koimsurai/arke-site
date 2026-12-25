@@ -12,7 +12,8 @@
   width: min(680px, 100% - 410px);
   margin-left: max(56px, calc(50% - 550px));
   color: var(--body);
-  font: 500 16px / 1.85 var(--font-text);
+  /* Only the titles have the serif: its thin strokes are tiring to read in light on black, above all in Chinese. */
+  font: 400 16px / 1.8 var(--font-sans);
   text-autospace: normal;
   text-spacing-trim: trim-start;
   line-break: strict;
@@ -36,7 +37,7 @@
 .article strong,
 .article b {
   color: var(--color-paper);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .article a {
@@ -80,6 +81,45 @@
     var(--corner) right bottom / 10px 1px,
     var(--corner) right bottom / 1px 10px;
   background-repeat: no-repeat;
+}
+
+/* On paper there is no night behind the text. */
+@media print {
+  .article,
+  .changelog {
+    --chalk: 0, 0, 0 !important;
+    --color-paper: #000 !important;
+  }
+
+  html,
+  body,
+  .article .code,
+  .article .code button {
+    background: none !important;
+  }
+
+  .docs {
+    display: block !important;
+  }
+
+  .docs .article,
+  .changelog .article {
+    width: auto;
+    margin: 0;
+  }
+
+  .site-header,
+  .docs-side,
+  .docs-toc,
+  .docs-contents,
+  .docs-ask,
+  .docs-ends,
+  .bow-toc,
+  .changelog-sky,
+  .changelog-search,
+  .changelog-pointed {
+    display: none !important;
+  }
 }
 
 @media (max-width: 899.98px) {

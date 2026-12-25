@@ -7,7 +7,7 @@
   flex-direction: column;
   align-items: center;
   min-height: max(100vh, 800px);
-  padding: 0 24px 22px;
+  padding: 0 24px 12px;
   overflow-x: clip;
   background: #070708;
   color: rgb(var(--chalk));
@@ -69,6 +69,35 @@
   fill: none;
   stroke: rgba(18, 18, 20, 0.42);
   stroke-width: 0.9;
+}
+
+/* Violet from above and red from below, as the bow lies around the button. */
+#bow-light stop {
+  stop-color: #8f7bff;
+}
+
+#bow-light stop:nth-child(2) {
+  stop-color: rgba(111, 183, 232, 0.5);
+}
+
+#bow-light stop:nth-child(3) {
+  stop-color: transparent;
+}
+
+#bow-light stop:nth-child(4) {
+  stop-color: rgba(255, 192, 105, 0.55);
+}
+
+#bow-light stop:nth-child(5) {
+  stop-color: #ff5a3c;
+}
+
+.get-button .light {
+  fill: none;
+  stroke: url("#bow-light");
+  stroke-width: 9;
+  filter: url("#bow-soft");
+  opacity: 0.55;
 }
 
 .get-button:hover .fill {
@@ -213,10 +242,16 @@
 
 .get footer {
   display: flex;
-  gap: 26px;
-  margin-top: 26px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 16px;
   color: rgba(var(--grey), 0.66);
   font-size: 13px;
+}
+
+/* Large enough for a finger. */
+.get footer a {
+  padding: 10px 13px;
 }
 
 .get :is(.get-note, footer) a:hover {

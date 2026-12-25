@@ -113,6 +113,25 @@
   color: var(--color-signal);
 }
 
+.docs-near {
+  padding: 14px 20px 0;
+  color: var(--quiet);
+  font-size: 13px;
+}
+
+.docs-finder .docs-ask {
+  padding: 12px 20px 14px;
+  border-top: 1px solid var(--hair);
+  color: var(--quiet);
+  font-size: 13.5px;
+}
+
+.docs-finder .docs-ask a {
+  color: var(--color-paper);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
 .docs-found .docs-none {
   padding: 34px 12px;
   text-align: center;

@@ -9,8 +9,9 @@ import { fontFor } from '@/lib/fonts';
 export const Route = createFileRoute('/$locale/docs/{-$page}')({
   loader: async ({ params, context: { locale } }) => {
     const loaded = await loadPage({ data: { locale, page: params.page } });
-    const { common, docs } = textsIn(locale);
-    await fontFor(locale, JSON.stringify([loaded.page, common.nav, docs]));
+    // Only the titles have a font that has to be fetched.
+    const { title, sections } = loaded.page;
+    await fontFor(locale, JSON.stringify([title, sections, textsIn(locale).common.nav]));
     return loaded;
   },
   head: ({ loaderData, match }) => {

@@ -16,6 +16,16 @@ Arke (произносится «АР-ке», по-русски Арка) — г
 
 Если хочется помочь деньгами, есть [Ko-fi](https://ko-fi.com/koimsurai), а для WeChat Pay и Alipay — [Afdian](https://afdian.com/a/koimsurai). Деньги идут только на ИИ-инструменты для разработки и на компьютеры для тестирования. Дополнительных функций за них не будет, и не платить совершенно нормально.
 
+## Сообщить о проблеме или предложить идею
+
+Если что-то не работает или не хватает функции, создайте [issue](https://github.com/Koimsurai/Arke/issues). Если такой уже есть, достаточно поставить ему 👍: так считаются [самые востребованные функции](https://github.com/Koimsurai/Arke/issues/1716).
+
+О проблемах с безопасностью, пожалуйста, не пишите публично. Сообщите мне о них лично на [странице Security](https://github.com/Koimsurai/Arke/security) на GitHub.
+
+Переводы делает ИИ, затем они проверяются. Если что-то звучит странно, напишите мне через [форму для переводов](https://github.com/Koimsurai/Arke/issues/new?template=translation.yml).
+
+Pull request я пока не принимаю. Планирую начать примерно к версии 1.0, причины описаны в [CONTRIBUTING.md](https://github.com/Koimsurai/Arke/blob/main/CONTRIBUTING.ru.md).
+
 ## На чем он построен
 
 - Интерфейс построен на [GPUI](https://github.com/zed-industries/gpui) из редактора Zed.

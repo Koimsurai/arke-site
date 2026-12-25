@@ -15,6 +15,7 @@ import { SiteHeader } from '@/components/SiteHeader';
 import { useLocale } from '@/i18n/locale-context';
 import { stageNow } from '@/stage/current';
 import { glideTo } from '@/stage/glide';
+import { Ask } from './Ask';
 import { Finder } from './Finder';
 import { follow } from './follow';
 import { Keyboard } from './Keyboard';
@@ -249,9 +250,20 @@ export function Docs({ id, page }: { id: PageId; page: Page }) {
       <h1>{page.title}</h1>
       {/* eslint-disable @eslint-react/dom-no-dangerously-set-innerhtml -- made from our own files */}
       <div className="lead" dangerouslySetInnerHTML={{ __html: page.intro }} />
+      {/* On a phone, where it is not beside the text. A click on a link is taken care of by the frame. */}
+      <nav className="docs-contents" aria-label={t('contents')}>
+        <ul>
+          {sections.map(({ id: section, title }) => (
+            <li key={section}>
+              <a href={`#${encodeURIComponent(section)}`}>{title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
       {part && <part.Part />}
       <div className="prose" dangerouslySetInnerHTML={{ __html: page.body }} />
       {/* eslint-enable @eslint-react/dom-no-dangerously-set-innerhtml */}
+      <Ask />
       <div className="docs-ends">
         {ends.map(
           ({ name, page: other }) =>

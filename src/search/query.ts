@@ -106,15 +106,30 @@ const readTime =
 const within = (span: Span | null, value: (file: Subject) => number): Test | null =>
   span && ((file) => value(file) >= span[0] && value(file) <= span[1]);
 
-/** `*` is any run of characters, `?` exactly one, and the pattern covers the whole name. */
+/**
+ * `*` is any run of characters, `?` exactly one, and the pattern covers the whole name. Not as a regular expression:
+ * with a few `*` in a row, those try so many ways that the page would stand still for minutes.
+ */
 function wildcard(pattern: string): Test {
   if (pattern === '*.*') return () => true;
-  const source = pattern
-    .replace(/[.+^${}()|[\]\\]/g, '\\$&')
-    .replaceAll('*', '.*')
-    .replaceAll('?', '.');
-  const regex = new RegExp(`^${source}$`);
-  return (file) => regex.test(file.name);
+  return ({ name }) => {
+    let [at, next] = [0, 0];
+    // Where the last `*` is, and where in the name to go on when it takes one more character.
+    let [star, retry] = [-1, 0];
+    while (at < name.length) {
+      if (pattern[next] === '*') {
+        star = next++;
+        retry = at;
+      } else if (pattern[next] === '?' || pattern[next] === name[at]) {
+        at++;
+        next++;
+      } else if (star >= 0) {
+        next = star + 1;
+        at = ++retry;
+      } else return false;
+    }
+    return /^\**$/.test(pattern.slice(next));
+  };
 }
 
 /** A filter such as `size:>10mb`; null while it is not complete, undefined if this is no filter. */

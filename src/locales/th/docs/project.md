@@ -16,6 +16,16 @@ Arke ก็เคยมีปีกที่ส่องประกายเห
 
 ถ้าอยากช่วยเป็นเงิน มี [Ko-fi](https://ko-fi.com/koimsurai) หรือ [Afdian](https://afdian.com/a/koimsurai) สำหรับ WeChat Pay และ Alipay เงินจะใช้กับเครื่องมือ AI ที่ใช้พัฒนาและพีซีสำหรับทดสอบเท่านั้น จ่ายแล้วไม่ได้ปลดล็อกอะไรเพิ่ม และไม่จ่ายก็ไม่เป็นไรเลย
 
+## แจ้งปัญหาและเสนอไอเดีย
+
+ถ้ามีอะไรเสียหรืออยากได้ฟีเจอร์เพิ่ม เปิด [issue](https://github.com/Koimsurai/Arke/issues) ได้เลย ถ้ามีคนเขียนไว้แล้ว แค่กด 👍 ที่อันนั้นก็พอ [ฟีเจอร์ที่มีคนขอมากที่สุด](https://github.com/Koimsurai/Arke/issues/1716) นับจากตรงนี้
+
+ถ้าเป็นปัญหาด้านความปลอดภัย โปรดอย่าโพสต์แบบสาธารณะ แจ้งเป็นการส่วนตัวได้ที่ [หน้า Security](https://github.com/Koimsurai/Arke/security) บน GitHub
+
+คำแปลทำด้วย AI แล้วตรวจทานอีกที ถ้าตรงไหนอ่านแล้วแปลก บอกได้ผ่าน [แบบฟอร์มคำแปล](https://github.com/Koimsurai/Arke/issues/new?template=translation.yml)
+
+ตอนนี้ยังไม่รับ pull request วางแผนจะเปิดรับช่วงเวอร์ชัน 1.0 เหตุผลอยู่ใน [CONTRIBUTING.md](https://github.com/Koimsurai/Arke/blob/main/CONTRIBUTING.md) (ภาษาอังกฤษ)
+
 ## สิ่งที่ Arke นำมาต่อยอด
 
 - อินเทอร์เฟซสร้างบน [GPUI](https://github.com/zed-industries/gpui) จากโปรแกรมแก้ไขโค้ด Zed

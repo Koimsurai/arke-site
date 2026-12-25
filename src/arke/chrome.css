@@ -28,6 +28,46 @@
   user-select: none;
 }
 
+/* ---- Its edge, where the bow meets it ---- */
+
+/* The colours are --light, --far is how far they come, and --shine is 1 while the bow is there. */
+.lit {
+  position: relative;
+  isolation: isolate;
+}
+
+.lit::before,
+.lit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--light);
+  opacity: calc(var(--shine, 0) * var(--strength));
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+
+/* A little of it falls on the glass, */
+.lit::before {
+  --strength: 0.2;
+
+  z-index: -1;
+  mask: linear-gradient(var(--towards), #000, transparent var(--far));
+}
+
+/* and the rim catches it. */
+.lit::after {
+  --strength: 1;
+
+  z-index: 1;
+  padding: 1px;
+  mask:
+    linear-gradient(var(--towards), #000, transparent calc(var(--far) * 1.6)) intersect,
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+
 /* ---- The top ---- */
 
 .title-bar {

@@ -1,5 +1,18 @@
 {
   "contents": "Na tej stronie",
+  "help": {
+    "near": "Brak dokładnych wyników. Najbliższe są te",
+    "elsewhere": "Odpowiedzi na innych stronach",
+    "ask": "Nie ma tu odpowiedzi?",
+    "askLink": "Zapytaj w dyskusjach",
+    "words": {
+      "free": "darmowy bezpłatny cena płatny licencja",
+      "virus": "wirus fałszywy alarm trojan złośliwe bezpieczny",
+      "remove": "odinstalować odinstaluj usunąć skasować",
+      "broken": "awaria zawiesza się nie działa nie uruchamia się",
+      "restore": "przywrócić cofnąć domyślny"
+    }
+  },
   "titleOf": "{{page}} — pomoc Arke",
   "missing": "Nie ma takiej strony",
   "missingHint": "Być może zmieniła adres. Poszukaj jej na liście stron albo w wyszukiwarce.",

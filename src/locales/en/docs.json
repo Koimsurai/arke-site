@@ -1,5 +1,18 @@
 {
   "contents": "On this page",
+  "help": {
+    "near": "No exact match. These come close",
+    "elsewhere": "Answered on other pages",
+    "ask": "Didn't find your answer?",
+    "askLink": "Ask me in the discussions",
+    "words": {
+      "free": "free price paid pay license",
+      "virus": "virus malware trojan false positive blocked safe",
+      "remove": "uninstall delete",
+      "broken": "crash crashes freeze not starting won't start startup",
+      "restore": "restore revert undo default reset"
+    }
+  },
   "titleOf": "{{page}} — Arke docs",
   "missing": "There is no such page",
   "missingHint": "It may have moved. Try the list of pages or the search.",

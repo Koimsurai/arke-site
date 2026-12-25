@@ -16,6 +16,16 @@ Arke 原本也有閃著虹光的翅膀，後來她站到泰坦那一邊，翅膀
 
 想出點錢的話，可以用[愛發電](https://afdian.com/a/koimsurai)（微信支付、支付寶）或 [Ko-fi](https://ko-fi.com/koimsurai)。收到的錢只會花在開發用的 AI 工具和測試用的電腦上。贊助不會多出什麼功能，不贊助也完全沒關係。
 
+## 回報問題和建議
+
+東西壞了，或是想要什麼功能，都可以開 [issue](https://github.com/Koimsurai/Arke/issues)。已經有人提過的話，在那一篇按 👍 就好，[最多人想要的功能](https://github.com/Koimsurai/Arke/issues/1716)就是照這個數的。
+
+如果是安全問題，請不要公開貼出來，到 GitHub 的 [Security 頁面](https://github.com/Koimsurai/Arke/security)私下告訴我。
+
+翻譯是用 AI 翻完再檢查的，讀起來怪怪的地方可以用[翻譯表單](https://github.com/Koimsurai/Arke/issues/new?template=translation.yml)告訴我。
+
+目前還不收 pull request，預計 1.0 前後開放，原因寫在 [CONTRIBUTING.md](https://github.com/Koimsurai/Arke/blob/main/CONTRIBUTING.zh-TW.md)。
+
 ## 用到和參考的東西
 
 - 介面建立在 Zed 編輯器的 [GPUI](https://github.com/zed-industries/gpui) 上。

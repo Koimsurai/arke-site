@@ -16,6 +16,16 @@ Arke는 제가 혼자 만드는 오픈 소스 프로젝트입니다. Rust로 작
 
 돈으로 후원하고 싶다면 [Ko-fi](https://ko-fi.com/koimsurai)가 있고, WeChat Pay와 Alipay는 [Afdian](https://afdian.com/a/koimsurai)에서 쓸 수 있습니다. 받은 돈은 개발에 쓰는 AI 도구와 테스트용 PC에만 씁니다. 후원해도 추가되는 기능은 없고, 후원하지 않아도 전혀 괜찮습니다.
 
+## 문제 보고와 제안
+
+무언가 고장 났거나 필요한 기능이 있으면 [이슈](https://github.com/Koimsurai/Arke/issues)를 열어 주세요. 이미 같은 이슈가 있다면 거기에 👍만 눌러도 충분합니다. [가장 많이 요청된 기능](https://github.com/Koimsurai/Arke/issues/1716)은 그 수로 집계합니다.
+
+보안 문제는 공개된 곳에 올리지 말고 GitHub의 [Security 페이지](https://github.com/Koimsurai/Arke/security)에서 비공개로 알려 주세요.
+
+번역은 AI로 옮긴 뒤 확인한 것입니다. 어색한 곳이 있으면 [번역 양식](https://github.com/Koimsurai/Arke/issues/new?template=translation.yml)으로 알려 주세요.
+
+풀 리퀘스트는 아직 받지 않습니다. 1.0 무렵에 받을 계획이고, 이유는 [CONTRIBUTING.md](https://github.com/Koimsurai/Arke/blob/main/CONTRIBUTING.ko.md)에 적어 두었습니다.
+
 ## 바탕이 된 것들
 
 - 인터페이스는 Zed 편집기의 [GPUI](https://github.com/zed-industries/gpui) 위에 만들었습니다.

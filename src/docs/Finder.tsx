@@ -5,8 +5,9 @@ import { wordsOf } from '@/changelog/parse';
 import { Icon } from '@/components/Icon';
 import { Marked } from '@/components/Rich';
 import { useLocale } from '@/i18n/locale-context';
+import { Ask } from './Ask';
 import { filtersOf } from './filters';
-import { excerptOf, find, type Entry } from './find';
+import { answer, excerptOf, type Answer, type Entry } from './find';
 import { readEntries } from './load';
 import { paramOf } from './pages';
 import { GROUPS } from './shortcuts';
@@ -36,6 +37,8 @@ export function Finder({ onClose }: { onClose: () => void }) {
     dialog?.showModal();
     // Beside the box is still the dialog itself; everything in the box is something else.
     dialog?.addEventListener('click', (event) => event.target === dialog && dialog.close(), { signal: life.signal });
+    // Whoever goes back wants to see the page from before.
+    addEventListener('popstate', () => dialog?.close(), { signal: life.signal });
     return () => {
       gone = true;
       life.abort();
@@ -65,10 +68,11 @@ export function Finder({ onClose }: { onClose: () => void }) {
   );
   const words = useMemo(() => wordsOf(text), [text]);
   // Before anything is typed, all pages.
-  const found = useMemo(
-    () => (words.length ? find(entries, words).slice(0, SHOWN) : texts.filter(({ id }) => !id)),
-    [entries, texts, words],
-  );
+  const { found, marks, near } = useMemo((): Answer => {
+    if (!words.length) return { found: texts.filter(({ id }) => !id), marks: [], near: false };
+    const all = answer(entries, words);
+    return { ...all, found: all.found.slice(0, SHOWN) };
+  }, [entries, texts, words]);
 
   useEffect(() => {
     listRef.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -110,6 +114,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
             <span>{t('find.close')}</span>
           </button>
         </label>
+        {near && found.length > 0 && <p className="docs-near">{t('help.near')}</p>}
         <div className="docs-found" id="docs-found" role="listbox" aria-label={t('find.results')} ref={listRef}>
           {found.map(({ page, id, title, text: passage, keys }, i) => (
             <Link
@@ -126,17 +131,17 @@ export function Finder({ onClose }: { onClose: () => void }) {
               onClick={() => dialogRef.current?.close()}
             >
               <b>
-                <Marked text={title} words={words} />
+                <Marked text={title} words={marks} />
               </b>
               {keys && (
                 <kbd>
-                  <Marked text={keys} words={words} />
+                  <Marked text={keys} words={marks} />
                 </kbd>
               )}
               {id && <span>{t(`pages.${page}`)}</span>}
               {!keys && (
                 <p>
-                  <Marked text={excerptOf({ title, text: passage }, words)} words={words} />
+                  <Marked text={excerptOf({ title, text: passage }, marks)} words={marks} />
                 </p>
               )}
             </Link>
@@ -145,6 +150,7 @@ export function Finder({ onClose }: { onClose: () => void }) {
             <p className="docs-none">{t('find.nothing', { text })}</p>
           )}
         </div>
+        {(near || (words.length > 0 && !found.length)) && <Ask />}
       </div>
     </dialog>
   );

@@ -43,6 +43,28 @@
   background: rgba(16, 16, 18, 0.93);
 }
 
+/* The names that were found shine on its side, where there is room for them. */
+.finder-window {
+  --towards: to right;
+  --far: 150px;
+  --light: linear-gradient(
+    transparent 1%,
+    #e2583a 7%,
+    #e8a23c 24%,
+    #dfd75a 36%,
+    #55c27a 52%,
+    #45b4d8 68%,
+    #6d74ee 86%,
+    transparent 98%
+  );
+}
+
+@media (min-width: 1260px) {
+  .finder.asked:not(.flat, .no-match) .finder-window {
+    --shine: 1;
+  }
+}
+
 .finder .search {
   flex-basis: 460px;
   padding-right: 4px;

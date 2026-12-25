@@ -153,7 +153,7 @@ export function Speed() {
               </p>
             </div>
             {racer === 'arke' ? (
-              <div className="frame arke">
+              <div className="frame arke lit">
                 <TitleBar search={t('window.searchIn', { folder })} />
                 <div className="main">
                   <div className="path-bar">
@@ -165,7 +165,7 @@ export function Speed() {
                 </div>
               </div>
             ) : (
-              <div className="frame windows">
+              <div className="frame windows lit">
                 <div className="windows-tabs">
                   <span className="windows-tab">
                     <Art svg={folderIcon} />

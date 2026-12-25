@@ -11,6 +11,7 @@ export const LINKS = {
   repository: 'https://github.com/Koimsurai/Arke',
   benchmarks: 'https://github.com/Koimsurai/Arke/blob/main/docs/benchmarks.md#with-microsoft-defender-alone',
   download: 'https://github.com/Koimsurai/Arke/releases/latest',
+  discussions: 'https://github.com/Koimsurai/Arke/discussions',
   fakes: 'https://github.com/Koimsurai/Arke/issues/1034',
   license: 'https://github.com/Koimsurai/Arke/blob/main/LICENSE',
 };

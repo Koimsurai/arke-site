@@ -17,3 +17,7 @@ extend-exclude = [
   "src/locales/pt-BR/",
   "src/locales/vi/",
 ]
+
+[default.extend-words]
+# German for "is", which the search of the docs leaves out.
+ist = "ist"

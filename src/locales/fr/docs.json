@@ -1,5 +1,18 @@
 {
   "contents": "Sur cette page",
+  "help": {
+    "near": "Aucun résultat exact. Voici ce qui s'en rapproche",
+    "elsewhere": "Questions traitées sur d'autres pages",
+    "ask": "Vous n'avez pas trouvé la réponse ?",
+    "askLink": "Posez la question dans les discussions",
+    "words": {
+      "free": "gratuit prix payer licence",
+      "virus": "virus faux positif cheval de troie malveillant sûr",
+      "remove": "désinstaller supprimer enlever",
+      "broken": "plante plantage bloqué ne démarre pas",
+      "restore": "restaurer rétablir annuler par défaut"
+    }
+  },
   "titleOf": "{{page}} — Aide d'Arke",
   "missing": "Cette page n'existe pas",
   "missingHint": "Elle a peut-être changé de place. Essayez la liste des pages ou la recherche.",

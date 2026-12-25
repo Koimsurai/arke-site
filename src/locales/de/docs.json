@@ -1,5 +1,18 @@
 {
   "contents": "Auf dieser Seite",
+  "help": {
+    "near": "Kein genauer Treffer. Das kommt dem am nächsten",
+    "elsewhere": "Auf anderen Seiten beantwortet",
+    "ask": "Keine Antwort gefunden?",
+    "askLink": "In den Diskussionen fragen",
+    "words": {
+      "free": "kostenlos gratis preis kosten bezahlen",
+      "virus": "virus schadsoftware trojaner fehlalarm sicher",
+      "remove": "deinstallieren löschen entfernen",
+      "broken": "absturz stürzt ab hängt startet nicht",
+      "restore": "wiederherstellen zurücksetzen rückgängig standard"
+    }
+  },
   "titleOf": "{{page}} — Arke-Doku",
   "missing": "Diese Seite gibt es nicht",
   "missingHint": "Vielleicht ist sie umgezogen. Schauen Sie in die Liste der Seiten oder suchen Sie danach.",

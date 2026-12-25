@@ -13,7 +13,7 @@ import { ContextMenu } from './menu';
 import { Orbit } from './orbit';
 import { Pacer } from './pacer';
 import { Preview } from './preview';
-import { seededRandom, type Random } from './random';
+import { seededRandom } from './random';
 import { RealWindow } from './real/window';
 import { Shards } from './shards';
 import { isDaytime, labelOf, type PartId, type SiteFile } from './site-files';
@@ -30,6 +30,17 @@ const CALM = 1.2;
 
 /** The files of the last visit, with the language of their names. */
 let made: { locale: Locale; library: Library } | null = null;
+
+/** Making up 100,000 files takes a while. Whoever comes back finds the same ones, all in place again. */
+function libraryIn(locale: Locale): Library {
+  if (made?.locale !== locale) {
+    made = { locale, library: new Library(seededRandom(20261223), textsIn(locale).names) };
+  }
+  return made.library;
+}
+
+/** For someone who is about to come here from another page, so that it does not have to be done on the way. */
+export const prepareHero = (locale: Locale): void => void setTimeout(() => libraryIn(locale));
 
 /** The first screen: a folder whose files are the things on the page. Delete one and it is gone. */
 class HeroScene {
@@ -95,12 +106,8 @@ class HeroScene {
       window: [this.panel],
     };
 
-    const random = seededRandom(20261223);
-    // Making up 100,000 files takes a while. Whoever comes back finds the same ones, all in place again.
-    const { names } = textsIn(locale);
-    if (made?.locale !== locale) made = { locale, library: new Library(random, names) };
-    this.library = made.library;
-    this.disk = new Disk(t, names, this.library, (ids, here) => {
+    this.library = libraryIn(locale);
+    this.disk = new Disk(t, textsIn(locale).names, this.library, (ids, here) => {
       if (here) this.sky?.bringBack(ids);
       else {
         this.sky?.feed();
@@ -110,7 +117,7 @@ class HeroScene {
     this.files = this.disk.site;
     // A bow that comes along from another page is there first: building the sky would make it stumble.
     void Promise.all([graphicsAwake(), stageNow()?.still()]).then(() => {
-      if (!signal.aborted) this.light(random);
+      if (!signal.aborted) this.light();
     });
 
     this.geometry = measure(hero.clientWidth, hero.clientHeight);
@@ -191,7 +198,7 @@ class HeroScene {
       cancelAnimationFrame(this.frame);
       cancelAnimationFrame(this.growing);
       const stage = stageNow();
-      if (stage) stage.photograph = null;
+      if (stage) stage.photograph = stage.skyAge = null;
     });
     void this.bringReal(locale, signal);
   }
@@ -282,13 +289,14 @@ class HeroScene {
   }
 
   /** Brings in the picture behind the page. */
-  private light(random: Random) {
-    this.sky = Sky.create(find<HTMLCanvasElement>(this.hero, '#sky'), this.library, random, this.reduced);
+  private light() {
+    const canvas = find<HTMLCanvasElement>(this.hero, '#sky');
+    this.sky = Sky.create(canvas, this.library, seededRandom(20261224), this.reduced);
     this.shards = this.sky && new Shards(this.sky.gl, this.reduced);
     this.hero.classList.toggle('flat', !this.sky);
     this.sky?.resize(this.geometry);
     const stage = stageNow();
-    if (stage?.arriving || this.oldSky) this.sky?.skipIntro();
+    if (stage && (stage.arriving || this.oldSky)) this.sky?.skipIntro(stage.clock);
     if (!this.sky) stage?.skyShown();
     // The page may have been used in the meantime.
     this.selectionChanged();
@@ -304,7 +312,10 @@ class HeroScene {
     sky.bowThere = 1 - (stage?.standsIn ?? 0);
     sky.draw();
     if (stage?.arriving || this.oldSky) this.skyArrives();
-    if (stage && !stage.photograph) stage.photograph = () => this.photograph(sky);
+    if (stage && !stage.photograph) {
+      stage.photograph = () => this.photograph(sky);
+      stage.skyAge = () => sky.age;
+    }
     const whole = shards?.draw(this.geometry, sky.ratio, !this.file('window').gone) ?? [];
     for (const part of whole) this.showPart(part, true);
   };

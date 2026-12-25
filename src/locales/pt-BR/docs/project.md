@@ -16,6 +16,16 @@ O jeito mais fácil é dar uma estrela no [GitHub](https://github.com/Koimsurai/
 
 Se quiser contribuir com dinheiro, há o [Ko-fi](https://ko-fi.com/koimsurai) ou, para WeChat Pay e Alipay, o [Afdian](https://afdian.com/a/koimsurai). Ele vai apenas para as ferramentas de IA que uso no desenvolvimento e para PCs de teste. Contribuir não desbloqueia nada, e não contribuir não é problema nenhum.
 
+## Relatar um problema ou sugerir algo
+
+Se algo não funciona ou falta um recurso, abra uma [issue](https://github.com/Koimsurai/Arke/issues). Se já existir uma, basta um 👍 nela: é assim que os [recursos mais pedidos](https://github.com/Koimsurai/Arke/issues/1716) são contados.
+
+Por favor, não publique problemas de segurança. Avise-me em particular na [página Security](https://github.com/Koimsurai/Arke/security) do GitHub.
+
+As traduções são feitas com IA e depois revisadas. Se algo soar estranho, avise pelo [formulário de tradução](https://github.com/Koimsurai/Arke/issues/new?template=translation.yml).
+
+Ainda não aceito pull requests. A ideia é abrir por volta da 1.0, e os motivos estão no [CONTRIBUTING.md](https://github.com/Koimsurai/Arke/blob/main/CONTRIBUTING.pt-BR.md).
+
 ## Em que ele se baseia
 
 - A interface é construída sobre o [GPUI](https://github.com/zed-industries/gpui), do editor Zed.

@@ -40,7 +40,7 @@ export function Search() {
     <section className="finder" ref={sectionRef}>
       <canvas aria-hidden="true" />
       <h2>{t('search.title')}</h2>
-      <div className="finder-window arke">
+      <div className="finder-window arke lit">
         <TitleBar>
           <label className="search">
             <Icon name="search" />

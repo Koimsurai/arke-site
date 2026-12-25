@@ -88,7 +88,47 @@ test('pages from before an update still get their files', async ({ request }) =>
   expect((await request.get('/assets/..%2Fpages.spec.ts')).status()).toBe(404);
 });
 
+test('an address without a page says so, and leads on', async ({ page }) => {
+  const response = await page.goto('/nothing/here');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('沒有這一頁');
+  await page.locator('.docs-toc').waitFor({ state: 'attached' });
+  await page.getByRole('link', { name: 'Arke 首頁' }).click();
+  await expect(page.locator('#status')).toHaveText(/^7 /);
+});
+
 test.describe('changelog', () => {
+  test('whoever comes back or loads it again is where they were', async ({ page }) => {
+    /** The release that is read, and where it is. */
+    const place = () =>
+      page.evaluate(() => {
+        const sections = [...document.querySelectorAll('.releases > section')];
+        const read = sections.find((section) => section.getBoundingClientRect().bottom > 100);
+        return [read?.id, Math.round((read?.getBoundingClientRect().top ?? 0) / 10)];
+      });
+    /** The router keeps the place only after the browser has said that it scrolled. */
+    const scrolled = () =>
+      page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    await page.goto('/changelog');
+    await expect(page.locator('section[id="0.1.1"] li').first()).toBeAttached();
+    await page.evaluate(() => scrollTo({ top: 9000, behavior: 'instant' }));
+    await page.evaluate(() => scrollBy({ top: -100, behavior: 'instant' }));
+    await scrolled();
+    const before = await place();
+    // A click of the test itself scrolls the page in WebKit when the header is still on its way.
+    await page
+      .locator('.site-header')
+      .getByRole('link', { name: '說明' })
+      .evaluate((link: HTMLElement) => link.click());
+    await expect(page.getByRole('heading', { level: 1, name: '安裝' })).toBeVisible();
+    await page.goBack();
+    await expect.poll(place).toEqual(before);
+    await scrolled();
+    await page.reload();
+    await expect(page.locator('section[id="0.1.1"] li').first()).toBeAttached();
+    await expect.poll(place).toEqual(before);
+  });
+
   test('all releases are there, and an old one can be linked to', async ({ page }) => {
     await page.goto('/changelog#0.13.0');
     const release = page.locator('section[id="0.13.0"]');
@@ -185,6 +225,16 @@ test.describe('documentation', () => {
     await expect(last).toBeHidden();
   });
 
+  test('on a phone a page begins with what is on it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/docs/faq');
+    const question = page.locator('.docs-contents').getByRole('link', { name: 'Arke 打不開' });
+    await question.click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Arke 打不開' })).toBeInViewport();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(question).toBeHidden();
+  });
+
   test('the search leads to sections, shortcuts and filters', async ({ page }) => {
     await page.goto('/docs');
     // The page listens once it is awake.
@@ -202,9 +252,20 @@ test.describe('documentation', () => {
     await page.keyboard.press('Control+k');
     await box.fill('重新命名');
     await expect(found.first()).toContainText('F2');
-    await box.fill('沒有這種東西');
-    await expect(page.getByText('找不到「沒有這種東西」')).toBeVisible();
+    // A question that nothing answers word by word.
+    await box.fill('右鍵選單很慢');
+    await expect(page.getByText('這些比較接近')).toBeVisible();
+    await expect(found.first()).toContainText('右鍵選單');
+    await box.fill('qwxz');
+    await expect(page.getByText('找不到「qwxz」')).toBeVisible();
+    await expect(page.locator('dialog').getByRole('link', { name: '到討論區問我' })).toBeVisible();
     await box.press('Escape');
+    // It is hidden a moment before it is gone, and only then the keys open it again.
+    await expect(page.locator('dialog')).toHaveCount(0);
+
+    await page.keyboard.press('Control+k');
+    await expect(box).toBeVisible();
+    await page.goBack();
     await expect(box).toBeHidden();
   });
 
