@@ -340,13 +340,17 @@
   justify-content: space-between;
   gap: 14px;
   min-height: 38px;
+  padding-block: 5px;
   border-bottom: 1px dotted var(--hair);
 }
 
+/* The text gives way first. Two combinations only go below each other when its longest word needs the room. */
 .shortcuts dt {
   order: 1;
-  flex: none;
+  flex: 0 1 auto;
   font-size: 12px;
+  line-height: 2.1;
+  text-align: right;
 }
 
 .shortcuts dt i {
@@ -356,6 +360,8 @@
 }
 
 .shortcuts dd {
+  flex: 1 1 0;
+  min-width: min-content;
   font-size: 14px;
   line-height: 1.5;
 }
