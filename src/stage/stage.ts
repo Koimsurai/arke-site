@@ -94,6 +94,7 @@ export class Stage {
     signal: AbortSignal,
   ) {
     this.context = canvas.getContext('2d');
+    this.pacer.rest(signal);
     addEventListener(
       'scroll',
       () => {

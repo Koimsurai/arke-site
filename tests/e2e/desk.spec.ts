@@ -33,6 +33,31 @@ test('the first visit shows how it goes', async ({ page }) => {
   await expect(look(page)).toBeHidden();
 });
 
+test('what moves by itself scrolls with the page, and what is held stays with the pointer', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: '把照片拖到另一邊' }).click();
+  const ghost = page.locator('.desk-ghost');
+  await expect(ghost.locator('img')).toBeVisible();
+  const [before, after] = await ghost.evaluate((element) => {
+    const placeInScreen = () => {
+      const screen = element.closest('.desk')?.getBoundingClientRect();
+      return Math.round(element.getBoundingClientRect().top - (screen?.top ?? 0));
+    };
+    const place = placeInScreen();
+    scrollBy({ top: -180, behavior: 'instant' });
+    return [place, placeInScreen()];
+  });
+  expect(after).toBe(before);
+  await expect(files(page, 1)).toHaveCount(1);
+
+  await show(page);
+  await drag(page, files(page, 0).first(), pane(page, 1));
+  const top = (await ghost.boundingBox())?.y;
+  await page.evaluate(() => scrollBy({ top: -60, behavior: 'instant' }));
+  expect((await ghost.boundingBox())?.y).toBe(top);
+  await page.mouse.up();
+});
+
 test('a tab dragged to the right half opens beside the other one', async ({ page }) => {
   await open(page);
   await drag(page, tab(page, '精選'), page.locator('.desk-main'), 0.75);

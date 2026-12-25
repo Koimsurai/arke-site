@@ -71,7 +71,12 @@ function Menu({ id, sections, onFind, onGo }: MenuProps) {
   return (
     <div className="docs-side" ref={rootRef} data-open={open || undefined}>
       <div className="docs-bar">
-        <button type="button" aria-expanded={open} aria-label={t('menu')} onClick={() => setOpen(!open)}>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-label={id ? `${t('menu')}: ${t(`pages.${id}`)}` : t('menu')}
+          onClick={() => setOpen(!open)}
+        >
           <Icon name="chevron-right" />
           <span>{id ? t(`pages.${id}`) : t('menu')}</span>
         </button>

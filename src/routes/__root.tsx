@@ -9,7 +9,7 @@ import { createI18n } from '@/i18n/start-i18n';
 import { loadTexts } from '@/i18n/texts';
 import { preferredLocale } from '@/i18n/visitor';
 import { aboutPage } from '@/lib/about-page';
-import { fontSheetOf, loadFontSheet } from '@/lib/fonts';
+import { firstFontsOf, fontSheetOf, loadFontSheet } from '@/lib/fonts';
 import { SITE } from '@/lib/release';
 import { visitScripts } from '@/lib/visits';
 import { BowStage } from '@/stage/BowStage';
@@ -54,6 +54,13 @@ export const Route = createRootRoute({
         { rel: 'icon', type: 'image/svg+xml', href: logo },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         { rel: 'stylesheet', href: fontSheetOf(locale) },
+        ...firstFontsOf(locale).map((href) => ({
+          rel: 'preload',
+          as: 'font',
+          type: 'font/woff2',
+          href,
+          crossOrigin: 'anonymous' as const,
+        })),
         { rel: 'canonical', href: SITE + addressIn(locale, page) },
         ...LOCALES.map((other) => ({ rel: 'alternate', hrefLang: other, href: SITE + addressIn(other, page) })),
         // For everyone else: the address that looks at the language of the browser.

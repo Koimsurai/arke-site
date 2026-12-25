@@ -24,6 +24,14 @@ describe('the pacer', () => {
   it('draws fast movements on every frame', () => {
     expect(drawn(165, true)).toBe(165);
   });
+
+  it('draws half as often while the visitor does nothing', () => {
+    const pacer = new Pacer();
+    pacer.wake(0);
+    const times = Array.from({ length: 180 }, (_, i) => (i * 1000) / 60).filter((time) => pacer.due(time));
+    expect(times.filter((time) => time < 1000)).toHaveLength(60);
+    expect(times.filter((time) => time >= 2000)).toHaveLength(30);
+  });
 });
 
 describe('the resolution', () => {
