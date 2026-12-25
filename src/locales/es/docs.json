@@ -1,5 +1,18 @@
 {
   "contents": "En esta página",
+  "help": {
+    "near": "No hay coincidencias exactas. Esto es lo más parecido",
+    "elsewhere": "Respondido en otras páginas",
+    "ask": "¿No está la respuesta aquí?",
+    "askLink": "Preguntar en los debates",
+    "words": {
+      "free": "gratis gratuito precio pagar licencia",
+      "virus": "virus falso positivo troyano malware seguro",
+      "remove": "desinstalar eliminar borrar",
+      "broken": "se cierra bloqueado fallo no abre no inicia",
+      "restore": "restaurar restablecer deshacer predeterminado"
+    }
+  },
   "titleOf": "{{page}} — Ayuda de Arke",
   "missing": "Esta página no existe",
   "missingHint": "Puede que haya cambiado de lugar. Mire en la lista de páginas o use la búsqueda.",

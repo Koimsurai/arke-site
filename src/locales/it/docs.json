@@ -1,5 +1,18 @@
 {
   "contents": "In questa pagina",
+  "help": {
+    "near": "Nessuna corrispondenza esatta. Questi si avvicinano",
+    "elsewhere": "Risposte in altre pagine",
+    "ask": "Non c’è la risposta che cerchi?",
+    "askLink": "Chiedi nelle discussioni",
+    "words": {
+      "free": "gratis gratuito prezzo pagare licenza",
+      "virus": "virus falso positivo trojan malware sicuro",
+      "remove": "disinstallare eliminare cancellare",
+      "broken": "si blocca si chiude errore non si apre non si avvia",
+      "restore": "ripristinare annullare predefinito"
+    }
+  },
   "titleOf": "{{page}} — Guida di Arke",
   "missing": "Questa pagina non esiste",
   "missingHint": "Forse è stata spostata. Prova con l’elenco delle pagine o con la ricerca.",

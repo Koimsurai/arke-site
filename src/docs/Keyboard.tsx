@@ -49,6 +49,8 @@ export function Keyboard() {
   const [chosen, setChosen] = useState<readonly Modifier[]>(['Ctrl']);
   const [pressed, setPressed] = useState<readonly Modifier[]>([]);
   const [key, setKey] = useState<string | null>(null);
+  /** Whether the visitor has changed something, and the light goes over the keys. */
+  const [lively, setLively] = useState(false);
 
   useEffect(() => {
     const life = new AbortController();
@@ -59,6 +61,7 @@ export function Keyboard() {
       const id = KEY_OF_CODE.get(event.code);
       const held = heldIn(event);
       setPressed(held);
+      if (held.length) setLively(true);
       if (!id || isModifier(id)) {
         if (trying && id === 'Alt') event.preventDefault();
         return;
@@ -89,14 +92,17 @@ export function Keyboard() {
 
   return (
     <>
-      <div className="keyboard">
+      <div className={lively ? 'keyboard lively' : 'keyboard'}>
         <div className="layers">
           {LAYERS.map((layer) => (
             <button
               key={layer.join('+')}
               type="button"
               aria-pressed={layer.length === held.size && layer.every((modifier) => held.has(modifier))}
-              onClick={() => setChosen(layer)}
+              onClick={() => {
+                setChosen(layer);
+                setLively(true);
+              }}
             >
               {layer.join('+') || t('keyboard.alone')}
             </button>

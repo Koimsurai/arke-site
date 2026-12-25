@@ -225,6 +225,16 @@ test.describe('documentation', () => {
     await expect(last).toBeHidden();
   });
 
+  test('on a phone a page begins with what is on it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/docs/faq');
+    const question = page.locator('.docs-contents').getByRole('link', { name: 'Arke 打不開' });
+    await question.click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Arke 打不開' })).toBeInViewport();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(question).toBeHidden();
+  });
+
   test('the search leads to sections, shortcuts and filters', async ({ page }) => {
     await page.goto('/docs');
     // The page listens once it is awake.
@@ -242,10 +252,16 @@ test.describe('documentation', () => {
     await page.keyboard.press('Control+k');
     await box.fill('重新命名');
     await expect(found.first()).toContainText('F2');
-    await box.fill('沒有這種東西');
-    await expect(page.getByText('找不到「沒有這種東西」')).toBeVisible();
+    // A question that nothing answers word by word.
+    await box.fill('右鍵選單很慢');
+    await expect(page.getByText('這些比較接近')).toBeVisible();
+    await expect(found.first()).toContainText('右鍵選單');
+    await box.fill('qwxz');
+    await expect(page.getByText('找不到「qwxz」')).toBeVisible();
+    await expect(page.locator('dialog').getByRole('link', { name: '到討論區問我' })).toBeVisible();
     await box.press('Escape');
-    await expect(box).toBeHidden();
+    // It is hidden a moment before it is gone, and only then the keys open it again.
+    await expect(page.locator('dialog')).toHaveCount(0);
 
     await page.keyboard.press('Control+k');
     await expect(box).toBeVisible();

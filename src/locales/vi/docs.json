@@ -1,5 +1,18 @@
 {
   "contents": "Trong trang này",
+  "help": {
+    "near": "Không có kết quả khớp hoàn toàn. Gần nhất là",
+    "elsewhere": "Đã trả lời ở trang khác",
+    "ask": "Chưa thấy câu trả lời?",
+    "askLink": "Hỏi trong mục thảo luận",
+    "words": {
+      "free": "miễn phí giá trả tiền giấy phép",
+      "virus": "virus báo nhầm mã độc trojan an toàn",
+      "remove": "gỡ cài đặt xóa gỡ bỏ",
+      "broken": "bị văng treo lỗi không mở được không khởi động",
+      "restore": "khôi phục hoàn tác đổi lại mặc định"
+    }
+  },
   "titleOf": "{{page}} — Hướng dẫn Arke",
   "missing": "Không có trang này",
   "missingHint": "Có thể trang đã chuyển chỗ. Thử tìm trong danh sách trang hoặc ô tìm kiếm xem.",

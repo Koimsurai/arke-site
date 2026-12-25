@@ -3,9 +3,11 @@ import { join } from 'node:path';
 import { describe, expect, test } from 'vite-plus/test';
 import { LOCALES, type Locale } from '@/i18n/locales';
 import { loadTexts, textsIn } from '@/i18n/texts';
-import { excerptOf, find } from './find';
+import { wordsOf } from '@/changelog/parse';
+import { answer, excerptOf, find } from './find';
+import { entriesIn, pageIn } from './help';
 import { PAGES, pageOf, paramOf, type PageId } from './pages';
-import { passagesOf, renderPage, type Page } from './render';
+import { renderPage, type Page } from './render';
 import { comboOf, GROUPS, KEY_OF_CODE, isModifier, ROWS, SHORTCUT_OF } from './shortcuts';
 
 await Promise.all(LOCALES.map(loadTexts));
@@ -15,6 +17,7 @@ const folderOf = (locale: Locale) => join(import.meta.dirname, '../locales', loc
 const read = (locale: Locale, id: PageId) => readFileSync(join(folderOf(locale), `${id}.md`), 'utf8');
 const pagesIn = (locale: Locale): Map<PageId, Page> =>
   new Map(PAGES.map((id) => [id, renderPage(read(locale, id), { ...AROUND, locale })]));
+const entriesOf = (locale: Locale) => entriesIn(locale, (page) => read(locale, page));
 /** How many there are of everything, which a translation does not change. */
 const shapeOf = (pages: Map<PageId, Page>) =>
   [...pages].map(([id, { intro, body, sections }]) => {
@@ -65,8 +68,8 @@ test('a warning and a command come out as such', () => {
   expect(body).toContain('<code>a &gt; b</code></pre><button type="button">複製</button>');
 });
 
-test('the search finds titles before texts, and the part of a text around a word', () => {
-  const entries = PAGES.flatMap((page) => passagesOf(read('zh-TW', page)).map((passage) => ({ page, ...passage })));
+test('the search finds titles before texts, and the part of a text around a word', async () => {
+  const entries = await entriesOf('zh-TW');
   const [first] = find(entries, ['win+e']);
   expect(first.title).toBe('按 Win+E 也開 Arke');
   expect(find(entries, ['快速鍵'])[0]).toMatchObject({ page: 'keyboard', id: '' });
@@ -75,7 +78,40 @@ test('the search finds titles before texts, and the part of a text around a word
   expect(excerptOf(command, ['restore-explorer'])).toContain('arke --restore-explorer');
   expect(excerptOf(first, ['win+e'])).toMatch(/^這是/);
   expect(command.text).not.toContain('複製');
-  expect(find(entries, ['沒有這種東西'])).toEqual([]);
+  expect(answer(entries, ['qwxz'])).toMatchObject({ found: [], near: true });
+});
+
+/** Questions as people type them, and the page and the number of the section that answers them. */
+const QUESTIONS: [Locale, string, PageId, number][] = [
+  ['zh-TW', '怎麼移除', 'update', 2],
+  ['zh-TW', '如何解除安裝', 'update', 2],
+  ['zh-TW', '閃退', 'faq', 9],
+  ['zh-TW', '資料夾打不開', 'default', 4],
+  ['zh-TW', '右鍵選單很慢', 'faq', 6],
+  ['zh-TW', '會不會有病毒', 'faq', 3],
+  ['zh-TW', '關掉自動更新', 'update', 0],
+  ['zh-TW', '找不到檔案', 'computer', 0],
+  ['zh-CN', '怎么卸载', 'update', 2],
+  ['en', 'how to uninstall', 'update', 2],
+  ['en', 'crashes on startup', 'faq', 9],
+  ['en', 'is it free', 'faq', 0],
+  ['en', 'antivirus false positive', 'faq', 3],
+  ['de', 'wie deinstallieren', 'update', 2],
+  ['ja', 'アンインストール方法', 'update', 2],
+  ['ko', '무료인가요', 'faq', 0],
+  ['ru', 'как удалить', 'update', 2],
+];
+
+test.each(QUESTIONS)('in %s, "%s" leads to %s', async (locale, question, page, section) => {
+  const { found } = answer(await entriesOf(locale), wordsOf(question));
+  const wanted = renderPage(read(locale, page), { ...AROUND, locale }).sections[section].id;
+  expect(found.slice(0, 3).map((entry) => `${entry.page}#${entry.id}`)).toContain(`${page}#${wanted}`);
+});
+
+test('the questions also name those that are answered on other pages', async () => {
+  const { body, sections } = await pageIn('en', 'faq', (page) => read('en', page));
+  expect(sections.at(-1)).toEqual({ id: 'elsewhere', title: 'Answered on other pages' });
+  expect(body.match(/<a href="\/en\/docs\/\w+#[^"]+">/g)?.length).toBeGreaterThan(4);
 });
 
 test('a page is split before its first section', () => {

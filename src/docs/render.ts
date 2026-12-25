@@ -122,6 +122,17 @@ export function renderPage(markdown: string, around: Around): Page {
   };
 }
 
+/** Adds a last section with links, each an address after the language and what it says. */
+export function withLinks(page: Page, locale: Locale, title: string, links: readonly [string, string][]): Page {
+  const id = 'elsewhere';
+  const items = links.map(([to, text]) => `<li><a href="/${locale}${encodeURI(to)}">${escape(text)}</a></li>`);
+  return {
+    ...page,
+    body: `${page.body}<h2 id="${id}"><a href="#${id}">${escape(title)}</a></h2><ul>${items.join('')}</ul>`,
+    sections: [...page.sections, { id, title }],
+  };
+}
+
 /** The same page for the search: its sections as plain text, where links and buttons do not show. */
 export function passagesOf(markdown: string): Passage[] {
   const { title, rest } = read(markdown);
