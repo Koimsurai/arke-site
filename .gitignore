@@ -1,6 +1,7 @@
 node_modules
 .output
 /.arke-web
+/.letters
 .nitro
 .tanstack
 .vite

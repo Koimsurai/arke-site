@@ -4,7 +4,10 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite';
 import viteReact from '@vitejs/plugin-react';
 import { nitro } from 'nitro/vite';
 import { defineConfig } from 'vite-plus';
+import { cutFonts } from './scripts/cut-fonts';
 import { REPORTS } from './src/lib/reports';
+
+const LETTERS = path.resolve(import.meta.dirname, '.letters');
 
 /** Sent with everything. Only the one about HTTPS is up to the proxy in front (deploy/nginx). */
 const HEADERS = {
@@ -31,9 +34,12 @@ const HEADERS = {
 };
 
 // Build and dev server. Lint and formatting live in vite.config.ts, unit tests in vitest.config.ts.
-export default defineConfig(({ command }) => ({
+export default defineConfig(async ({ command }) => ({
   resolve: {
-    alias: [{ find: '@', replacement: path.resolve(import.meta.dirname, './src') }],
+    alias: [
+      { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
+      { find: '@letters', replacement: await cutFonts(LETTERS) },
+    ],
   },
   build: {
     // The license texts of the packages and fonts have to come with the site.

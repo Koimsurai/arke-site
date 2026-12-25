@@ -127,6 +127,23 @@ test('a new folder gets its name and takes files that are dragged to it', async 
   await expect(status(page)).toHaveText(/^1 /);
 });
 
+test('what is dragged stays under the pointer when the page scrolls', async ({ page }) => {
+  const scroll = () => page.evaluate(() => scrollBy({ top: 40, behavior: 'instant' }));
+  const top = async (selector: string) => Math.round((await page.locator(selector).boundingBox())?.y ?? NaN);
+  await dragBy(page, row(page, 0), 60, 40);
+  const file = await top('#ghost');
+  await scroll();
+  await expect.poll(() => top('#ghost')).toBe(file);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+
+  await dragBy(page, title(page), 30, -20);
+  const part = await top('#title');
+  await scroll();
+  await expect.poll(() => top('#title')).toBe(part);
+  await page.mouse.up();
+});
+
 test('a tab shows two folders, and files go from one to the other', async ({ page }) => {
   const [left, right] = [page.locator('.window .main').nth(0), page.locator('.window .main').nth(1)];
   await page.click('[data-place="documents"]');

@@ -1,7 +1,8 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": ["src/routes/**/*.tsx", "server/routes/**/*.ts", "scripts/**/*.mjs", "tests/e2e/**/*.{ts,mjs}"],
-  "project": ["src/**/*.{ts,tsx}", "server/**/*.ts", "scripts/**/*.mjs", "tests/**/*.ts"],
+  "project": ["src/**/*.{ts,tsx}", "server/**/*.ts", "scripts/**/*.{ts,mjs}", "tests/**/*.ts"],
+  "ignoreUnresolved": ["@letters/.*"],
   "ignoreDependencies": ["@sentry/cli", "tailwindcss", "vitest"],
   "ignoreBinaries": ["yq"],
   "vite": ["vite.config.start.ts", "vite.config.ts"]

@@ -1,4 +1,5 @@
-import { find, listenUntil, newest } from '@/home/dom';
+import { find, followPointer, listenUntil, newest } from '@/home/dom';
+import type { Rect } from '@/home/geometry';
 import { canMerge, change, filesOf, lookedAt, START, tabOf, type Desk, type DeskAction, type FolderId } from './desk';
 
 /** What is under the pointer while dragging: a tab, or files of one folder. */
@@ -57,7 +58,7 @@ export class Hands {
         this.inView = Math.max(entry.intersectionRatio, filled) >= 0.6;
         if (!this.inView || this.greeted) return;
         this.greeted = true;
-        if (!this.reduced) void this.play(['split', 'move', 'look'], 700);
+        if (!this.reduced) void this.play(['split', 'move', 'look'], 700, true);
       }),
       { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
     );
@@ -82,8 +83,8 @@ export class Hands {
     this.show = null;
   }
 
-  /** Does these one after the other, as if by hand. */
-  async play(tricks: Trick[], delay = 0) {
+  /** Does these one after the other, as if by hand. When nobody asked for them they wait while nobody can see them. */
+  async play(tricks: Trick[], delay = 0, unasked = false) {
     this.stop();
     const show = new AbortController();
     this.show = show;
@@ -94,6 +95,8 @@ export class Hands {
       for (const [i, trick] of tricks.entries()) {
         // oxlint-disable-next-line no-await-in-loop -- one after the other is the point
         if (i) await this.wait(650, show.signal);
+        // oxlint-disable-next-line no-await-in-loop -- the same
+        while (unasked && !this.inView) await this.wait(200, show.signal);
         // oxlint-disable-next-line no-await-in-loop -- the same
         await this[trick](show.signal);
       }
@@ -129,8 +132,8 @@ export class Hands {
     const others = this.desk.tabs.filter((tab) => canMerge(this.desk, tab.id));
     const tab = others.find(({ panes }) => panes[0] === 'picks') ?? others.at(0);
     if (!tab) return;
-    const half = find(this.window, '.desk-main').getBoundingClientRect();
-    const to = { x: half.left + half.width * 0.75, y: half.top + half.height * 0.33 };
+    const half = this.placeOf(find(this.window, '.desk-main'));
+    const to = { x: half.x + half.width * 0.75, y: half.y + half.height * 0.33 };
     await this.glide({ tab: tab.id }, find(this.window, `[data-tab="${tab.id}"]`), to, 'split', signal);
     this.act({ type: 'merge', tab: tab.id });
   }
@@ -146,8 +149,8 @@ export class Hands {
     const from = this.desk.files[panes[1]].length > this.desk.files[panes[0]].length ? 1 : 0;
     const [{ id }] = this.desk.files[panes[from]];
     this.act({ type: 'select', pane: from, file: id, how: 'only' });
-    const target = find(this.window, `[data-pane="${1 - from}"]`).getBoundingClientRect();
-    const to = { x: target.left + target.width / 2, y: target.top + target.height * 0.4 };
+    const target = this.placeOf(find(this.window, `[data-pane="${1 - from}"]`));
+    const to = { x: target.x + target.width / 2, y: target.y + target.height * 0.4 };
     const cargo = { files: [id], from: panes[from] };
     await this.glide(
       cargo,
@@ -167,11 +170,11 @@ export class Hands {
     signal: AbortSignal,
   ) {
     if (this.reduced) return;
-    const { left, top, width, height } = element.getBoundingClientRect();
-    const from = { x: left + width * 0.4, y: top + height * 0.5 };
+    const place = this.placeOf(element);
+    const from = { x: place.x + place.width * 0.4, y: place.y + place.height * 0.5 };
     const began = performance.now();
     let landed = false;
-    this.place(from.x, from.y);
+    this.place(from.x, from.y, 'section');
     this.setup.onDrag({ cargo, over: null, copy: false });
     for (let t = 0; t < 1;) {
       // oxlint-disable-next-line no-await-in-loop -- frame by frame
@@ -179,7 +182,8 @@ export class Hands {
       if (signal.aborted) throw new Stopped();
       t = Math.min(1, (performance.now() - began) / GLIDE);
       const eased = t * t * (3 - 2 * t);
-      this.place(from.x + (to.x - from.x) * eased, from.y + (to.y - from.y) * eased - Math.sin(Math.PI * t) * 26);
+      const lift = Math.sin(Math.PI * t) * 26;
+      this.place(from.x + (to.x - from.x) * eased, from.y + (to.y - from.y) * eased - lift, 'section');
       if (!landed && t > 0.62) {
         landed = true;
         this.setup.onDrag({ cargo, over, copy: false });
@@ -240,12 +244,12 @@ export class Hands {
       ghost.style.translate = '';
       onDrag(null);
     };
-    listen<PointerEvent>(window, 'pointermove', (e) => {
+    followPointer<PointerEvent>(AbortSignal.any([life.signal, signal]), 'pointermove', (e) => {
       if (still && Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < SLACK) return;
       const cargo = still ? take() : drag?.cargo;
       still = false;
       if (!cargo) return;
-      this.place(e.clientX, e.clientY);
+      this.place(e.clientX, e.clientY, 'view');
       const next = { cargo, over: this.under(e, cargo), copy: e.ctrlKey };
       if (!drag || next.over !== drag.over || next.copy !== drag.copy) onDrag(next);
       drag = next;
@@ -278,8 +282,17 @@ export class Hands {
     return place === 'split' || place === cargo.from ? null : (place as FolderId);
   }
 
-  private place(x: number, y: number) {
-    this.setup.ghost.style.translate = `${x}px ${y}px`;
+  private placeOf(element: Element): Rect {
+    const section = this.setup.section.getBoundingClientRect();
+    const { left, top, width, height } = element.getBoundingClientRect();
+    return { x: left - section.left, y: top - section.top, width, height };
+  }
+
+  /** What a pointer carries stays with it in the view. What moves by itself belongs to the page and scrolls with it. */
+  private place(x: number, y: number, within: 'view' | 'section') {
+    const { style } = this.setup.ghost;
+    style.position = within === 'view' ? 'fixed' : 'absolute';
+    style.translate = `${x}px ${y}px`;
   }
 
   private key(e: KeyboardEvent) {

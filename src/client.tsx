@@ -2,11 +2,14 @@ import { isNotFound, isRedirect } from '@tanstack/react-router';
 import { StartClient } from '@tanstack/react-start/client';
 import { StrictMode, startTransition } from 'react';
 import { hydrateRoot } from 'react-dom/client';
-import { localeIn } from '@/i18n/locales';
+import { graphicsAwake } from '@/home/wake';
+import { isHome, localeIn } from '@/i18n/locales';
 import { loadTexts } from '@/i18n/texts';
 import { isTranslated, report, watchForErrors } from '@/lib/errors';
 
 watchForErrors();
+// It has time to start while React takes over the page.
+if (isHome(location)) void graphicsAwake();
 
 // The usual entry of TanStack Start, but React needs the texts the server wrote the page with first.
 const locale = localeIn(location.pathname);

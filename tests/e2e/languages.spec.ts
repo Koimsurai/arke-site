@@ -63,6 +63,32 @@ for (const language of LANGUAGES) {
   });
 }
 
+for (const language of ['zh-TW', 'zh-CN', 'ja', 'ko']) {
+  test(`the fonts cut for ${language} have every letter of the site`, async ({ page }) => {
+    for (const path of PAGES) {
+      await page.goto(`/${language}${path}`);
+      // The changelog comes one release after the other.
+      if (path === '/changelog') await expect(page.locator('section[id="0.1.0"]')).toBeAttached();
+      const missing = await page.evaluate(() => {
+        const ranges = [...document.fonts]
+          .filter(({ family }) => family.includes('Cut Serif'))
+          .flatMap(({ unicodeRange }) => unicodeRange.split(','))
+          .map((range) => (range.match(/[\da-f]+/gi) ?? []).map((hex) => Number.parseInt(hex, 16)));
+        const has = (letter: number) => ranges.some(([from, to = from]) => letter >= from && letter <= to);
+        const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        const found = new Set<string>();
+        while (texts.nextNode()) {
+          const { parentElement: parent, textContent: text } = texts.currentNode;
+          if (!parent || !getComputedStyle(parent).fontFamily.includes('Cut Serif')) continue;
+          for (const letter of text ?? '') if (/\S/.test(letter) && !has(letter.codePointAt(0) ?? 0)) found.add(letter);
+        }
+        return [...found].join('');
+      });
+      expect(missing, path).toBe('');
+    }
+  });
+}
+
 test('the menu shows the same page in another language, and remembers it', async ({ page }) => {
   await page.goto('/docs/update');
   await expect(page).toHaveURL('/zh-TW/docs/update');

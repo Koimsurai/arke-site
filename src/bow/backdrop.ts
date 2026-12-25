@@ -48,6 +48,7 @@ export class Backdrop {
       section.classList.toggle('flat', !this.strands);
       this.layout();
     });
+    this.pacer.rest(signal);
     listenUntil(signal)(window, 'resize', () => this.layout());
     const drawn = new IntersectionObserver(
       newest((entry) => {
@@ -69,8 +70,14 @@ export class Backdrop {
     });
   }
 
-  /** Asks for a new picture. Without motion there is only one when something changed. */
+  /** Something has changed. */
   redraw() {
+    this.pacer.wake();
+    this.next();
+  }
+
+  /** Asks for a new picture. Without motion there is only one when something changed. */
+  private next() {
     if (!this.frame && this.visible && this.strands) this.frame = requestAnimationFrame((time) => this.draw(time));
   }
 
@@ -101,13 +108,13 @@ export class Backdrop {
     const { strands } = this;
     if (!strands || !this.visible) return;
     if (!strands.ready || !this.pacer.due(frame, this.reduced)) {
-      this.redraw();
+      this.next();
       return;
     }
     const now = seconds();
     if (strands.sharpness.lower(now)) this.layout();
     const moment = { ...this.setup.moment(now, this.points), time: this.reduced ? 0 : now };
     strands.sharpness.measure(() => strands.draw(moment));
-    if (!this.reduced) this.redraw();
+    if (!this.reduced) this.next();
   }
 }

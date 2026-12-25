@@ -27,3 +27,18 @@ export const listenUntil =
   (target, type, handler, options) => {
     target.addEventListener(type, handler as EventListener, { ...options, signal });
   };
+
+/** Follows a pointer that carries something. When the page scrolls under it, it is somewhere else without having moved. */
+export function followPointer<E extends MouseEvent>(
+  signal: AbortSignal,
+  type: 'mousemove' | 'pointermove',
+  move: (event: E) => void,
+) {
+  const listen = listenUntil(signal);
+  let last: E | null = null;
+  listen<E>(window, type, (e) => {
+    last = e;
+    move(e);
+  });
+  listen(window, 'scroll', () => last && move(last), { passive: true });
+}

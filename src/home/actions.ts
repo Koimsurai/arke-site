@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import type { Disk, Entry, Item, Place } from './disk';
-import { find, type Listen } from './dom';
+import { find, followPointer, type Listen } from './dom';
 import type { Explorer } from './explorer';
 import { kindIcon } from './icons';
 import { KINDS, type SortKey } from './library';
@@ -539,7 +539,7 @@ export class Actions {
       else if (to === 'bin') this.remove();
       else this.move(() => (e.ctrlKey ? disk.copy(this.chosen, to) : disk.move(this.free, to)));
     };
-    window.addEventListener('mousemove', follow, { signal });
+    followPointer(signal, 'mousemove', follow);
     window.addEventListener('mouseup', drop, { signal });
     window.addEventListener('blur', end, { signal });
     window.addEventListener(

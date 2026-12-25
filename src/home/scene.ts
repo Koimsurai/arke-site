@@ -1,10 +1,11 @@
 import type { TFunction } from 'i18next';
 import type { Locale } from '@/i18n/locales';
 import { textsIn } from '@/i18n/texts';
+import { loadEveryLetter } from '@/lib/fonts';
 import { stageNow } from '@/stage/current';
 import { Actions } from './actions';
 import { Disk } from './disk';
-import { find, listenUntil, newest, type Listen } from './dom';
+import { find, followPointer, listenUntil, newest, type Listen } from './dom';
 import { Explorer } from './explorer';
 import { BOW_INNER, BOW_WIDTH, measure, type Geometry, type Rect } from './geometry';
 import { FILE_COUNT, Library } from './library';
@@ -76,11 +77,12 @@ class HeroScene {
   constructor(
     private readonly hero: HTMLElement,
     t: TFunction,
-    locale: Locale,
+    private readonly locale: Locale,
     signal: AbortSignal,
   ) {
     if (this.oldSky) hero.prepend(this.oldSky);
     this.listen = listenUntil(signal);
+    this.pacer.rest(signal);
     this.panel = find(hero, '#window');
     this.cardElement = find(hero, '#look');
     this.marker = find(hero, '#marker');
@@ -533,7 +535,9 @@ class HeroScene {
     if (!place) return;
     const element = find(this.hero, place);
     const label = labelOf(file);
-    if (element.textContent !== label) element.textContent = label;
+    if (element.textContent === label) return;
+    element.textContent = label;
+    loadEveryLetter(this.locale);
   }
 
   /** A file gets another name: the page shows it while it is typed. */
@@ -701,6 +705,7 @@ class HeroScene {
     const { explorer, hero } = this;
     const elements = this.parts[part] ?? [];
     const drag = new AbortController();
+    const scrolled = scrollY;
     let moving = false;
     if (this.real) this.real.reveal(this.file(part));
     else {
@@ -720,7 +725,7 @@ class HeroScene {
     };
     const move = (e: PointerEvent) => {
       const x = e.clientX - start.clientX;
-      const y = e.clientY - start.clientY;
+      const y = e.clientY - start.clientY + scrollY - scrolled;
       if (!moving) {
         if (Math.hypot(x, y) < DRAG_START) return;
         moving = true;
@@ -749,7 +754,7 @@ class HeroScene {
       }
       lift(0, 0);
     };
-    window.addEventListener('pointermove', move, { signal: drag.signal });
+    followPointer(drag.signal, 'pointermove', move);
     window.addEventListener('pointerup', release, { signal: drag.signal });
     window.addEventListener('pointercancel', release, { signal: drag.signal });
   }
