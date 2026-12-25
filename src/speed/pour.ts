@@ -373,6 +373,7 @@ export class Pour {
     write(side.status, this.texts.items(there));
     side.lane?.style.setProperty('--done', String(done));
     side.root.classList.toggle('done', done === 1);
+    side.root.classList.toggle('pouring', done > 0 && done < 1);
     side.root.classList.toggle('empty', there === 0);
     side.rows.style.height = `${there * ROW}px`;
 

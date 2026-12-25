@@ -265,9 +265,27 @@ button.task[aria-pressed="true"] {
 
 /* Both windows are as high as each other. The files fall behind them, and only a little of their light comes through. */
 .frame {
+  --towards: to bottom;
+  --far: 130px;
+  --light: linear-gradient(
+    90deg,
+    transparent 12%,
+    #e2583a 26%,
+    #e8a23c 38%,
+    #dfd75a 47%,
+    #55c27a 56%,
+    #45b4d8 67%,
+    #6d74ee 79%,
+    transparent 92%
+  );
+
   overflow: hidden;
   border-radius: 10px;
   user-select: none;
+}
+
+.speed:not(.flat) .pouring .frame {
+  --shine: 1;
 }
 
 .frame.arke {
@@ -316,8 +334,19 @@ button.task[aria-pressed="true"] {
   height: 10px;
 }
 
-/* File Explorer in the dark colours of Windows 11. */
+/* File Explorer in the dark colours of Windows 11. Fewer files reach it, and so does less of their light. */
 .windows {
+  --light: linear-gradient(
+    90deg,
+    transparent 22%,
+    #c9553a 33%,
+    #c9a13f 40%,
+    #4fae6c 47%,
+    #419fc0 54%,
+    #5e63cf 61%,
+    transparent 72%
+  );
+
   border-radius: 8px;
   background: rgba(25, 25, 25, 0.97);
   box-shadow: 0 0 0 0.5px rgba(255, 255, 255, 0.24);

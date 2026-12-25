@@ -11,10 +11,10 @@ export const PHOTO_HEIGHT = 1080;
 
 /** Bytes. */
 export const PHOTO_SIZES: Record<PhotoId, number> = {
-  lake: 336_378,
-  meadow: 129_298,
-  mountains: 286_920,
-  dunes: 45_150,
-  sea: 91_868,
-  night: 83_318,
+  lake: 451_370,
+  meadow: 83_584,
+  mountains: 171_416,
+  dunes: 42_622,
+  sea: 84_780,
+  night: 103_046,
 };

@@ -9,7 +9,7 @@ import { chromium } from '@playwright/test';
 const PHOTOS = ['sea', 'mountains', 'dunes', 'meadow', 'lake', 'night'];
 const THUMBNAIL = 400;
 
-const [width = '1920', samples = '5'] = process.argv.slice(2);
+const [width = '1920', samples = '6'] = process.argv.slice(2);
 const source = readFileSync(join(import.meta.dirname, 'scene.glsl'), 'utf8');
 const target = join(import.meta.dirname, '../../src/assets/photos');
 
@@ -71,7 +71,7 @@ function draw({ fragment, columns, passes, small }) {
     const file = await picture.convertToBlob({ type: 'image/webp', quality });
     return [...new Uint8Array(await file.arrayBuffer())];
   };
-  return Promise.all([save(columns, 0.82), save(small, 0.8)]);
+  return Promise.all([save(columns, 0.8), save(small, 0.8)]);
 }
 
 const browser = await chromium.launch({

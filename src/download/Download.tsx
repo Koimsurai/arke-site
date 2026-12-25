@@ -14,6 +14,7 @@ const BUTTON = { width: 2 * (EYE.half + EYE.tip), height: 84 };
 /** A straight piece of a very large circle, as eyePath() draws along one. */
 const FLAT = { width: BUTTON.width, centreY: 100_000 + BUTTON.height / 2 };
 const SHAPE = { ...EYE, angle: 0, radius: 100_000 };
+const FILL = eyePath(FLAT, SHAPE, 4);
 
 /** Pixels per second: how fast the bow arrives, and the light that runs along it after a click. */
 const ARRIVAL = 1500;
@@ -117,7 +118,24 @@ export function Download() {
         }}
       >
         <svg viewBox={`0 0 ${BUTTON.width} ${BUTTON.height}`} aria-hidden="true">
-          <path className="fill" d={eyePath(FLAT, SHAPE, 4)} />
+          <defs>
+            <linearGradient id="bow-light" x2="0" y2="1">
+              {[0, 0.3, 0.5, 0.72, 1].map((offset) => (
+                <stop key={offset} offset={offset} />
+              ))}
+            </linearGradient>
+            <filter id="bow-soft" x="-10%" y="-30%" width="120%" height="160%">
+              <feGaussianBlur stdDeviation="3.2" />
+            </filter>
+            <clipPath id="bow-inside">
+              <path d={FILL} />
+            </clipPath>
+          </defs>
+          <path className="fill" d={FILL} />
+          {/* The bow shines on its edge. */}
+          <g clipPath="url(#bow-inside)">
+            <path className="light" d={FILL} />
+          </g>
           {[6.4, 8.8, 11.2].map((inset) => (
             <path key={inset} className="engraved" d={eyePath(FLAT, SHAPE, inset, true)} />
           ))}
@@ -157,6 +175,7 @@ export function Download() {
           {t('nav.changelog')}
         </Link>
         <a href={LINKS.repository}>GitHub</a>
+        <a href={LINKS.discussions}>{t('nav.discussions')}</a>
         <a href={LINKS.license}>AGPL-3.0</a>
       </footer>
     </section>
