@@ -27,11 +27,17 @@ const CALLOUT = /^\[!(NOTE|WARNING)\]\s*/;
 
 const escape = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-/** French has spaces before some signs, and no line may break there. The files have ordinary ones, which can be seen. */
-const typeset = (text: string, locale: Locale) =>
-  locale === 'fr'
-    ? text.replace(/ (?=[;!?])/g, '\u202f').replace(/ (?=[:»%])|(?<=«) |(?<=\d) (?=\d{3}|[KMG]o\b)/g, '\u00a0')
-    : text;
+/**
+ * French has spaces before some signs, and no line may break there. In Polish and Ukrainian no line ends with a word of
+ * one letter. The files have ordinary spaces, which can be seen.
+ */
+function typeset(text: string, locale: Locale): string {
+  if (locale === 'fr') {
+    return text.replace(/ (?=[;!?])/g, '\u202f').replace(/ (?=[:»%])|(?<=«) |(?<=\d) (?=\d{3}|[KMG]o\b)/g, '\u00a0');
+  }
+  if (locale !== 'pl' && locale !== 'uk') return text;
+  return text.replace(/(?<=(?:^|[\s(„«])\p{L}) |(?<=\d) (?=\d{3}(?!\d)|[KMGКМГ][BБ])/gu, '\u00a0');
+}
 
 /** What the HTML has that is not in the page itself. */
 export interface Around {

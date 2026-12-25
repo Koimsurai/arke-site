@@ -9,7 +9,12 @@ export const LANGUAGES = {
   fr: 'Français',
   es: 'Español',
   'pt-BR': 'Português (Brasil)',
+  it: 'Italiano',
+  pl: 'Polski',
   ru: 'Русский',
+  uk: 'Українська',
+  vi: 'Tiếng Việt',
+  th: 'ไทย',
 } as const;
 
 export type Locale = keyof typeof LANGUAGES;

@@ -358,6 +358,7 @@ body > #arke-window {
 .window:lang(de),
 .window:lang(es),
 .window:lang(fr),
+.window:lang(it),
 .window:lang(ko) {
   --size: 108px;
 }

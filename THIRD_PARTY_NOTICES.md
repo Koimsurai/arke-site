@@ -2,8 +2,8 @@
 
 The packages and fonts the website is made with are listed in `package.json`. Each build writes the
 license texts of everything that ends up in the browser to `licenses.txt`, which is served with the
-site. The fonts are Instrument Serif, Source Serif 4 and Noto Serif (TC, SC, JP and KR), all under the
-SIL Open Font License 1.1.
+site. The fonts are Instrument Serif, Source Serif 4, Noto Serif (TC, SC, JP, KR and Thai) and Noto Sans
+Thai, all under the SIL Open Font License 1.1.
 
 The pictures in `src/assets/photos` are not photographs. `scripts/photos/render.mjs` draws them with
 `scene.glsl`; no other pictures are used in them.

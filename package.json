@@ -27,11 +27,13 @@
     "sync:texts": "node scripts/sync-texts.mjs"
   },
   "dependencies": {
+    "@expo-google-fonts/noto-sans-thai": "^0.4.2",
     "@fontsource/instrument-serif": "5.3.0",
     "@fontsource/noto-serif-jp": "^5.3.2",
     "@fontsource/noto-serif-kr": "^5.3.2",
     "@fontsource/noto-serif-sc": "^5.3.2",
     "@fontsource/noto-serif-tc": "^5.2.0",
+    "@fontsource/noto-serif-thai": "^5.3.1",
     "@fontsource/source-serif-4": "^5.3.2",
     "@sentry/browser": "^10.78.2",
     "@tanstack/react-router": "1.170.45",

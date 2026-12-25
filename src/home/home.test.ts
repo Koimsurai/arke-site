@@ -63,6 +63,7 @@ describe('site files', () => {
 
   it('takes a daytime name for the morning', () => {
     expect(['夜晚', '早晨', '白天', 'Night', 'Sunday'].map(isDaytime)).toEqual([false, true, true, false, true]);
+    expect(['Mattina', 'Poranek', 'Ранок', 'Ngày', 'กลางวัน'].every(isDaytime)).toBe(true);
   });
 });
 

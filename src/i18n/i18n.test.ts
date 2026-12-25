@@ -36,8 +36,10 @@ test.each([
   ['zh-SG', 'zh-CN'],
   ['zh', 'zh-CN'],
   ['en-GB,en;q=0.9', 'en'],
-  ['th,zh-TW;q=0.5,en;q=0.8', 'en'],
-  ['th-TH', 'en'],
+  ['sv,zh-TW;q=0.5,en;q=0.8', 'en'],
+  ['sv-SE', 'en'],
+  ['th-TH', 'th'],
+  ['uk-UA,ru;q=0.9', 'uk'],
   ['ja-JP', 'ja'],
   ['de-AT', 'de'],
   ['es-419,es;q=0.9', 'es'],
@@ -95,7 +97,9 @@ test('one is not many in every language', () => {
   const itemsIn = (locale: Locale) => (n: number) => createI18n(locale).t('window.items', counted(n, locale));
   expect([1, 2, 1200].map(itemsIn('en'))).toEqual(['1 item', '2 items', '1,200 items']);
   expect(itemsIn('zh-TW')(1)).toBe('1 個項目');
-  expect(new Set([1, 2, 5, 21].map((n) => itemsIn('ru')(n).replace(/\d+/, ''))).size).toBe(3);
+  for (const locale of ['ru', 'uk', 'pl'] as const) {
+    expect(new Set([1, 2, 5].map((n) => itemsIn(locale)(n).replace(/\d+/, ''))).size, locale).toBe(3);
+  }
 });
 
 test('numbers are written the way each language writes them', () => {

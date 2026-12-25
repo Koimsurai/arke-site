@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "Thư mục người dùng",
+    "desktop": "Màn hình chính",
+    "downloads": "Tải xuống",
+    "documents": "Tài liệu"
+  },
+  "col": {
+    "location": "Vị trí"
+  },
+  "search": {
+    "results_in": "Kết quả tìm kiếm trong {{place}}"
+  },
+  "filter": {
+    "computer_placeholder": "Tìm kiếm trong PC này"
+  },
+  "menu": {
+    "cut": "Cắt",
+    "copy": "Sao chép",
+    "paste": "Dán",
+    "paste_into": "Dán vào thư mục",
+    "rename": "Đổi tên",
+    "delete": "Xóa bỏ",
+    "open": "Mở",
+    "open_in_new_tab": "Mở trong thẻ mới",
+    "open_in_split": "Mở trong ngăn chia đôi",
+    "move_to_new_folder": "Di chuyển vào thư mục mới",
+    "compress": "Nén thành “{{name}}”",
+    "extract_here": "Giải nén tại đây",
+    "add_to_shelf": "Thêm vào ngăn tạm",
+    "copy_path": "Sao chép đường dẫn",
+    "properties": "Thuộc tính",
+    "new": "Mới",
+    "new_sub_folder": "Thư mục",
+    "new_text_file": "Tài liệu văn bản mới",
+    "view": "Xem",
+    "refresh": "Làm mới",
+    "undo": "Hoàn tác",
+    "select_all": "Chọn tất cả"
+  },
+  "ctx": {
+    "view_details": "Chi tiết",
+    "view_list": "D.sách",
+    "view_icons": "Biểu tượng lớn",
+    "view_photos": "Ảnh",
+    "new_folder": "Thư mục mới",
+    "split_on": "Chia thành hai ngăn"
+  },
+  "window": {
+    "minimize": "Thu nhỏ",
+    "maximize": "Phóng to",
+    "close": "Đóng cửa sổ"
+  },
+  "drive": {
+    "local": "Ổ đĩa cục bộ"
+  },
+  "recycle": {
+    "title": "Thùng rác",
+    "empty": "Thùng rác trống",
+    "restore": "Khôi phục",
+    "purge": "Xóa vĩnh viễn",
+    "restore_all": "Khôi phục tất cả",
+    "empty_bin": "Dọn sạch thùng rác",
+    "col_from": "Vị trí ban đầu",
+    "col_deleted": "Ngày xóa"
+  },
+  "shelf": {
+    "title": "Ngăn tạm",
+    "empty": "Kéo tệp từ nhiều thư mục khác nhau vào đây, rồi sao chép hoặc di chuyển chúng cùng lúc. Các tệp gốc vẫn ở nguyên chỗ cũ.",
+    "copy_here": "Sao chép vào đây",
+    "move_here": "Di chuyển đến đây",
+    "clear": "Xóa ngăn tạm",
+    "remove": "Loại bỏ khỏi ngăn tạm"
+  },
+  "ops": {
+    "new_folder_name": "Thư mục mới",
+    "new_text_file_name": "Tài liệu văn bản mới"
+  },
+  "settings": {
+    "title": "Cài đặt",
+    "appearance": "Giao diện",
+    "show_extensions": "Hiển thị phần mở rộng của tên tệp",
+    "sort_by": "Sắp xếp theo",
+    "ascending": "Tăng dần",
+    "descending": "Giảm dần",
+    "folders": "Thư mục",
+    "folders_first": "Theo chiều sắp xếp",
+    "folders_always_first": "Luôn ở đầu",
+    "folders_mixed": "Trộn lẫn với tệp"
+  },
+  "home": {
+    "title": "Trang chủ",
+    "recent": "Tệp gần đây",
+    "drives": "Ổ lưu trữ",
+    "space": "Còn trống {{free}} trong {{total}}"
+  },
+  "sidebar": {
+    "this_pc": "PC này",
+    "network": "Mạng",
+    "network_hint": "Các thư mục chia sẻ bạn đã mở sẽ hiện ở đây",
+    "favorites": "Mục yêu thích",
+    "tabs": "Thẻ",
+    "new_tab": "Thẻ mới"
+  },
+  "cmd": {
+    "refresh": "Làm mới",
+    "quick_look": "Xem nhanh",
+    "toggle_sidebar": "Thu gọn hoặc mở rộng thanh bên"
+  }
+}

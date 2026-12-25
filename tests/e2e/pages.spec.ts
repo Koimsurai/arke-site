@@ -18,7 +18,7 @@ test('search engines find every page in every language', async ({ request }) => 
   const response = await request.get('/sitemap.xml', { maxRedirects: 0 });
   expect(response.headers()['content-type']).toContain('application/xml');
   const addresses = [...(await response.text()).matchAll(/<loc>https:\/\/arke\.page(.*?)<\/loc>/g)].map(([, at]) => at);
-  expect(addresses).toHaveLength(14 * 10);
+  expect(addresses).toHaveLength(14 * 15);
   expect(addresses).toEqual(expect.arrayContaining(['/en', '/zh-TW/docs', '/ru/docs/linux', '/ja/changelog']));
   const statuses = await Promise.all(
     addresses.map(async (at) => (await request.get(at, { maxRedirects: 0 })).status()),

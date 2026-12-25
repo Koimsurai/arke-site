@@ -1,0 +1,110 @@
+{
+  "place": {
+    "profile": "Cartella utente",
+    "desktop": "Desktop",
+    "downloads": "Download",
+    "documents": "Documenti"
+  },
+  "col": {
+    "location": "Posizione"
+  },
+  "search": {
+    "results_in": "Risultati della ricerca in {{place}}"
+  },
+  "filter": {
+    "computer_placeholder": "Cerca in Questo PC"
+  },
+  "menu": {
+    "cut": "Taglia",
+    "copy": "Copia",
+    "paste": "Incolla",
+    "paste_into": "Incolla nella cartella",
+    "rename": "Rinomina",
+    "delete": "Elimina",
+    "open": "Apri",
+    "open_in_new_tab": "Apri in una nuova scheda",
+    "open_in_split": "Apri nel riquadro diviso",
+    "move_to_new_folder": "Sposta in nuova cartella",
+    "compress": "Comprimi in “{{name}}”",
+    "extract_here": "Estrai qui",
+    "add_to_shelf": "Aggiungi allo scaffale",
+    "copy_path": "Copia percorso",
+    "properties": "Proprietà",
+    "new": "Nuovo",
+    "new_sub_folder": "Cartella",
+    "new_text_file": "Nuovo documento di testo",
+    "view": "Visualizza",
+    "refresh": "Aggiorna",
+    "undo": "Annulla",
+    "select_all": "Seleziona tutti"
+  },
+  "ctx": {
+    "view_details": "Dettagli",
+    "view_list": "Elenco",
+    "view_icons": "Icone grandi",
+    "view_photos": "Foto",
+    "new_folder": "Nuova cartella",
+    "split_on": "Dividi in due riquadri"
+  },
+  "window": {
+    "minimize": "Riduci a icona",
+    "maximize": "Ingrandisci",
+    "close": "Chiudi finestra"
+  },
+  "drive": {
+    "local": "Disco locale"
+  },
+  "recycle": {
+    "title": "Cestino",
+    "empty": "Il Cestino è vuoto",
+    "restore": "Ripristina",
+    "purge": "Elimina permanentemente",
+    "restore_all": "Ripristina tutto",
+    "empty_bin": "Svuota il Cestino",
+    "col_from": "Percorso originale",
+    "col_deleted": "Data di eliminazione"
+  },
+  "shelf": {
+    "title": "Scaffale",
+    "empty": "Trascina qui i file da cartelle diverse, poi copiali o spostali tutti insieme. I file originali restano dove sono.",
+    "copy_here": "Copia qui",
+    "move_here": "Sposta qui",
+    "clear": "Svuota scaffale",
+    "remove": "Rimuovi dallo scaffale"
+  },
+  "ops": {
+    "new_folder_name": "Nuova cartella",
+    "new_text_file_name": "Nuovo documento di testo"
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "appearance": "Aspetto",
+    "show_extensions": "Mostra estensioni dei nomi file",
+    "sort_by": "Ordina per",
+    "ascending": "Crescente",
+    "descending": "Decrescente",
+    "folders": "Cartelle",
+    "folders_first": "Seguire il verso dell'ordinamento",
+    "folders_always_first": "Sempre per prime",
+    "folders_mixed": "Mescolate ai file"
+  },
+  "home": {
+    "title": "Home",
+    "recent": "File recenti",
+    "drives": "Dischi",
+    "space": "{{free}} liberi su {{total}}"
+  },
+  "sidebar": {
+    "this_pc": "Questo PC",
+    "network": "Rete",
+    "network_hint": "Le cartelle condivise che apri compaiono qui",
+    "favorites": "Preferiti",
+    "tabs": "Schede",
+    "new_tab": "Nuova scheda"
+  },
+  "cmd": {
+    "refresh": "Aggiorna",
+    "quick_look": "Anteprima rapida",
+    "toggle_sidebar": "Comprimi o espandi la barra laterale"
+  }
+}

@@ -13,10 +13,21 @@
   --font-mono: "Cascadia Mono", Consolas, monospace;
 }
 
-/* Every language with an alphabet. The titles' fonts are in lib/fonts.ts. */
-:root:not(:lang(zh), :lang(ja), :lang(ko)) {
+/* Every language with Latin or Cyrillic letters. The titles' fonts are in lib/fonts.ts. */
+:root:not(:lang(zh), :lang(ja), :lang(ko), :lang(th)) {
   --font-serif: "Instrument Serif", "Source Serif 4", Georgia, serif;
   --font-text: "Source Serif 4", Georgia, serif;
+}
+
+/* Instrument Serif has only some of the letters, and two fonts in one word look broken. */
+:root:lang(vi) {
+  --font-serif: "Source Serif 4", Georgia, serif;
+}
+
+:root:lang(th) {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", "Leelawadee UI", "Noto Sans Thai", system-ui, sans-serif;
+  --font-serif: "Instrument Serif", "Noto Serif Thai", serif;
+  --font-text: "Noto Serif Thai", serif;
 }
 
 /* The two kinds of Chinese and Japanese share their characters' codes but not their shapes. */

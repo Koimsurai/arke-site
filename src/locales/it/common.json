@@ -1,0 +1,199 @@
+{
+  "meta": {
+    "title": "Arke — Un file manager per Windows che non si blocca mai",
+    "description": "Un file manager per Windows scritto in Rust. Gratuito e open source. Copia 20.000 file piccoli in 7 secondi e apre una cartella con 100.000 file senza bloccarsi."
+  },
+  "nav": {
+    "docs": "Guida",
+    "changelog": "Novità",
+    "download": "Scarica",
+    "star": "Metti una stella su GitHub",
+    "home": "Pagina iniziale di Arke",
+    "languages": "Lingua"
+  },
+  "changelog": {
+    "title": "Novità — Arke",
+    "description": "Le nuove funzioni e le correzioni di ogni versione di Arke, con una ricerca.",
+    "facts": "{{releases}} versioni, {{changes}} modifiche",
+    "untranslated": "Il testo delle modifiche è solo in inglese.",
+    "hint": "Ogni linea dell’arcobaleno è una modifica",
+    "search": "Cerca tra le novità",
+    "placeholder": "Prova thumbnails o #515",
+    "found": "{{total}} modifiche",
+    "found_one": "{{total}} modifica",
+    "nothing": "Nessuna modifica trovata",
+    "versions": "Tutte le versioni",
+    "files": "Versione su GitHub",
+    "more": "Mostra altre {{total}} correzioni",
+    "kinds": { "highlights": "In evidenza", "features": "Nuove funzioni", "fixes": "Correzioni" }
+  },
+  "hero": {
+    "title": "Arke",
+    "tagline": "Un file manager per Windows che non si blocca mai",
+    "download": "Scarica Arke",
+    "hint": "Prova a eliminare Arke.txt",
+    "undo": "Annulla"
+  },
+  "speed": {
+    "arke": "Arke",
+    "explorer": "Esplora file",
+    "seconds": "s",
+    "took": "{{time}}\u00a0s",
+    "task": "Azione",
+    "tasks": {
+      "copy": "Copiare {{total}} file",
+      "move": "Spostare {{total}} file",
+      "extract": "Estrarre {{total}} file",
+      "erase": "Eliminare per sempre una cartella con {{total}} file",
+      "recycleFolder": "Spostare nel Cestino una cartella con {{total}} file",
+      "recycleFiles": "Spostare nel Cestino {{total}} file uno a uno"
+    },
+    "parent": "Progetti",
+    "source": "Sorgenti",
+    "target": "Nuova cartella",
+    "paste": "Incolla",
+    "delete": "Elimina",
+    "erase": "Elimina",
+    "again": "Ripeti",
+    "keys": { "paste": "Ctrl+V", "delete": "Delete", "erase": "Shift+Delete" },
+    "percent": "{{done}}% completato",
+    "more": "Più dettagli",
+    "close": "Chiudi",
+    "doing": {
+      "copy": "Copia di {{total}} elementi da {{from}} a {{to}}",
+      "move": "Spostamento di {{total}} elementi da {{from}} a {{to}}",
+      "extract": "Copia di {{total}} elementi da {{from}}.zip a {{to}}",
+      "erase": "Eliminazione di {{total}} elementi da {{from}}",
+      "recycleFolder": "Spostamento nel Cestino di {{total}} elementi da {{from}}",
+      "recycleFiles": "Spostamento nel Cestino di {{total}} elementi da {{from}}"
+    },
+    "note": "Tempi misurati sullo stesso PC con Windows 11, con Arke 0.14 e Microsoft Defender come unico antivirus.",
+    "how": "Come ho misurato"
+  },
+  "search": {
+    "title": "Cerca in tutto il PC",
+    "scope": "Questo PC",
+    "clear": "Cancella la ricerca",
+    "location": "Posizione",
+    "prompt": "Digita un nome per cercare in Questo PC",
+    "ready": "Questo PC: {{total}} elementi · in tempo reale",
+    "matched": "{{total}} risultati",
+    "matched_one": "{{total}} risultato",
+    "greeting": "Fiordaliso",
+    "examples": {
+      "name": { "query": "riunione 2025", "meaning": "Entrambe le parole nel nome" },
+      "ending": { "query": "fiordaliso*.pdf", "meaning": "PDF che iniziano con fiordaliso" },
+      "recent": { "query": "type:image dm:7d", "meaning": "Immagini degli ultimi 7 giorni" },
+      "big": { "query": "size:>100mb", "meaning": "File più grandi di 100\u00a0MB" }
+    },
+    "note": "Questi file sono inventati, quindi cerca quello che vuoi. In Arke questa ricerca va prima attivata nelle impostazioni.",
+    "syntax": "Tutta la sintassi di ricerca"
+  },
+  "desk": {
+    "title": "Riordina i file con due cartelle affiancate",
+    "folders": { "photos": "Foto", "picks": "Migliori", "wallpaper": "Sfondi" },
+    "photos": {
+      "lake": "Lago d’autunno",
+      "meadow": "Prato",
+      "mountains": "Montagne innevate",
+      "dunes": "Dune",
+      "sea": "Mare aperto",
+      "night": "Arcobaleno lunare"
+    },
+    "split": "Dividi in due riquadri",
+    "unsplit": "Torna a un solo riquadro",
+    "dropHere": "Rilascia per aprire “{{name}}” affiancato",
+    "moveTo": "Sposta in “{{name}}”",
+    "copyTo": "Copia in “{{name}}”",
+    "noTarget": "Trascina su una cartella",
+    "empty": "Trascina qui i file",
+    "look": "Anteprima rapida",
+    "step": "Precedente / successivo",
+    "previous": "Precedente",
+    "next": "Successivo",
+    "tricks": {
+      "split": { "how": "Trascina una scheda nella metà destra", "what": "Due riquadri" },
+      "move": { "how": "Trascina una foto dall’altra parte", "what": "Sposta i file" },
+      "look": { "how": "Scegli una foto e premi Spazio", "what": "Anteprima rapida" }
+    },
+    "note": "I paesaggi li ha disegnati un programma. Non sono foto vere."
+  },
+  "download": {
+    "free": "Gratuito e open source",
+    "needs": "Installer x64 per Windows 11 e Windows 10 (1809 o successivo)",
+    "others": "Altri download",
+    "linux": "Anteprima per Linux",
+    "files": {
+      "portable": { "name": "Portatile", "for": "Un solo exe" },
+      "setupArm": { "name": "Installer ARM64", "for": "Notebook Snapdragon" },
+      "portableArm": { "name": "Portatile ARM64", "for": "Un solo exe" }
+    },
+    "copied": "Copiato",
+    "signature": "Arke non ha ancora una firma digitale, quindi la prima volta che lo apri Windows potrebbe mostrare un avviso di SmartScreen.",
+    "official": "Pubblico Arke solo su GitHub e Scoop, con un mirror su SourceForge. Nessun altro sito di download è mio, e",
+    "why": "alcuni hanno già distribuito trojan"
+  },
+  "site": {
+    "folder": "Home",
+    "nav": "Menu",
+    "rainbow": "Arcobaleno",
+    "night": "Notte"
+  },
+  "window": {
+    "label": "Prova Arke",
+    "back": "Indietro",
+    "forward": "Avanti",
+    "up": "Livello superiore",
+    "search": "Cerca",
+    "searchIn": "Cerca in {{folder}}",
+    "favorites": "Preferiti",
+    "workspaces": { "work": "Lavoro", "photos": "Foto", "home": "Privato" },
+    "tabs": "{{total}} schede",
+    "tabs_one": "{{total}} scheda",
+    "closeTab": "Chiudi scheda",
+    "rename": "Rinomina",
+    "renameTip": "Rinomina (F2)",
+    "delete": "Elimina",
+    "deleteTip": "Elimina (Delete)",
+    "previewPane": "Riquadro di anteprima",
+    "newName": "Nuovo nome",
+    "columns": { "name": "Nome", "time": "Data modifica", "kind": "Tipo", "size": "Dimensione" },
+    "items": "{{total}} elementi",
+    "items_one": "{{total}} elemento",
+    "selected": "{{total}} selezionati",
+    "selected_one": "{{total}} selezionato",
+    "selectedItems": "{{total}} elementi selezionati",
+    "selectedItems_one": "{{total}} elemento selezionato",
+    "folderSize": "{{total}} elementi",
+    "noMatch": "Nessun elemento corrispondente",
+    "empty": "Questa cartella è vuota",
+    "info": "Info",
+    "contents": "Contenuto",
+    "folderKind": "Cartella"
+  },
+  "menu": {
+    "cut": "Taglia",
+    "copy": "Copia",
+    "rename": "Rinomina",
+    "delete": "Elimina",
+    "open": "Apri",
+    "selectAll": "Seleziona tutti",
+    "undo": "Annulla"
+  },
+  "kinds": {
+    "pdf": "Documento PDF",
+    "archive": "Archivio",
+    "code": "Codice",
+    "sheet": "Foglio di calcolo",
+    "audio": "Audio",
+    "doc": "Documento Word",
+    "photo": "Immagine",
+    "text": "Documento di testo",
+    "installer": "Applicazione",
+    "app": "Applicazione",
+    "link": "Link web",
+    "vector": "Immagine vettoriale",
+    "config": "Tema",
+    "folder": "Cartella"
+  }
+}

@@ -1,0 +1,197 @@
+{
+  "meta": {
+    "title": "Arke — eksplorator plików dla Windows, który nigdy się nie zawiesza",
+    "description": "Eksplorator plików dla Windows napisany w języku Rust. Darmowy, z otwartym kodem. Kopiuje 20\u00a0000 małych plików w 7\u00a0sekund i bez zacięć otwiera folder, w którym jest 100\u00a0000\u00a0plików."
+  },
+  "nav": {
+    "docs": "Pomoc",
+    "changelog": "Zmiany",
+    "download": "Pobierz",
+    "star": "Gwiazdka na GitHubie",
+    "home": "Strona główna Arke",
+    "languages": "Język"
+  },
+  "changelog": {
+    "title": "Lista zmian — Arke",
+    "description": "Nowe funkcje i poprawki w każdym wydaniu Arke, z wyszukiwarką.",
+    "facts": "Wydania: {{releases}}, zmiany: {{changes}}",
+    "untranslated": "Same opisy zmian są tylko po angielsku.",
+    "hint": "Każda linia na tęczy to jedna zmiana",
+    "search": "Szukaj na liście zmian",
+    "placeholder": "Na przykład thumbnails albo #515",
+    "found": "Znaleziono: {{total}}",
+    "nothing": "Brak pasujących zmian",
+    "versions": "Wszystkie wydania",
+    "files": "Wydanie na GitHubie",
+    "more": "Pokaż pozostałe poprawki: {{total}}",
+    "kinds": { "highlights": "Najważniejsze", "features": "Nowości", "fixes": "Poprawki" }
+  },
+  "hero": {
+    "title": "Arke",
+    "tagline": "Eksplorator plików dla Windows, który nigdy się nie zawiesza",
+    "download": "Pobierz Arke",
+    "hint": "Spróbuj usunąć Arke.txt",
+    "undo": "Cofnij"
+  },
+  "speed": {
+    "arke": "Arke",
+    "explorer": "Eksplorator plików",
+    "seconds": "s",
+    "took": "{{time}}\u00a0s",
+    "task": "Operacja",
+    "tasks": {
+      "copy": "Kopiowanie {{total}}\u00a0plików",
+      "move": "Przenoszenie {{total}}\u00a0plików",
+      "extract": "Wypakowanie {{total}}\u00a0plików",
+      "erase": "Usuwanie na stałe: folder, {{total}}\u00a0plików",
+      "recycleFolder": "Do Kosza: folder, {{total}}\u00a0plików",
+      "recycleFiles": "Do Kosza: {{total}}\u00a0plików po jednym"
+    },
+    "parent": "Projekty",
+    "source": "Źródła",
+    "target": "Nowy folder",
+    "paste": "Wklej",
+    "delete": "Usuń",
+    "erase": "Usuń",
+    "again": "Jeszcze raz",
+    "keys": { "paste": "Ctrl+V", "delete": "Delete", "erase": "Shift+Delete" },
+    "percent": "Ukończono: {{done}}%",
+    "more": "Więcej szczegółów",
+    "close": "Zamknij",
+    "doing": {
+      "copy": "Kopiowanie {{total}}\u00a0elementów z folderu {{from}} do folderu {{to}}",
+      "move": "Przenoszenie {{total}}\u00a0elementów z folderu {{from}} do folderu {{to}}",
+      "extract": "Kopiowanie {{total}}\u00a0elementów z folderu {{from}}.zip do folderu {{to}}",
+      "erase": "Usuwanie {{total}}\u00a0elementów z folderu {{from}}",
+      "recycleFolder": "Przenoszenie {{total}}\u00a0elementów z folderu {{from}} do Kosza",
+      "recycleFiles": "Przenoszenie {{total}}\u00a0elementów z folderu {{from}} do Kosza"
+    },
+    "note": "Wszystko zmierzono na tym samym komputerze z Windows 11 i Arke 0.14. Z antywirusów działał tylko Microsoft Defender.",
+    "how": "Jak to mierzę"
+  },
+  "search": {
+    "title": "Szukaj na całym komputerze",
+    "scope": "Ten komputer",
+    "clear": "Wyczyść wyszukiwanie",
+    "location": "Lokalizacja",
+    "prompt": "Wpisz nazwę, aby szukać na tym komputerze",
+    "ready": "Ten komputer · elementy: {{total}} · na żywo",
+    "matched": "Dopasowania: {{total}}",
+    "greeting": "Zimorodek",
+    "examples": {
+      "name": { "query": "notatki 2025", "meaning": "Oba słowa w nazwie" },
+      "ending": { "query": "zimorodek*.pdf", "meaning": "PDF-y z nazwą na „zimorodek”" },
+      "recent": { "query": "type:image dm:7d", "meaning": "Obrazy z ostatnich 7\u00a0dni" },
+      "big": { "query": "size:>100mb", "meaning": "Pliki większe niż 100\u00a0MB" }
+    },
+    "note": "Te pliki są zmyślone, więc szukaj, czego chcesz. W samym Arke trzeba to najpierw włączyć w Ustawieniach.",
+    "syntax": "Cała składnia wyszukiwania"
+  },
+  "desk": {
+    "title": "Porządkuj pliki w dwóch folderach obok siebie",
+    "folders": { "photos": "Zdjęcia", "picks": "Najlepsze", "wallpaper": "Tapety" },
+    "photos": {
+      "lake": "Jezioro jesienią",
+      "meadow": "Łąka",
+      "mountains": "Ośnieżone góry",
+      "dunes": "Wydmy",
+      "sea": "Otwarte morze",
+      "night": "Tęcza księżycowa"
+    },
+    "split": "Podziel na dwa okienka",
+    "unsplit": "Wróć do jednego okienka",
+    "dropHere": "Upuść, aby otworzyć „{{name}}” obok",
+    "moveTo": "Przenieś do „{{name}}”",
+    "copyTo": "Kopiuj do „{{name}}”",
+    "noTarget": "Przeciągnij na folder",
+    "empty": "Przeciągnij tu pliki",
+    "look": "Szybki podgląd",
+    "step": "Poprzednie / następne",
+    "previous": "Poprzednie",
+    "next": "Następne",
+    "tricks": {
+      "split": { "how": "Przeciągnij kartę na prawą połowę", "what": "Widok podzielony" },
+      "move": { "how": "Przeciągnij zdjęcie na drugą stronę", "what": "Przenoszenie plików" },
+      "look": { "how": "Zaznacz jedno, naciśnij spację", "what": "Szybki podgląd" }
+    },
+    "note": "Krajobrazy narysował program. To nie są prawdziwe zdjęcia."
+  },
+  "download": {
+    "free": "Darmowy, z otwartym kodem",
+    "needs": "Instalator x64 dla Windows 11 i Windows 10 (1809 lub nowszy)",
+    "others": "Inne pliki do pobrania",
+    "linux": "Wersja zapoznawcza na Linuksa",
+    "files": {
+      "portable": { "name": "Wersja przenośna", "for": "Jeden plik exe" },
+      "setupArm": { "name": "Instalator ARM64", "for": "Laptopy ze Snapdragonem" },
+      "portableArm": { "name": "Przenośna ARM64", "for": "Jeden plik exe" }
+    },
+    "copied": "Skopiowano",
+    "signature": "Arke nie ma jeszcze podpisu cyfrowego, więc przy pierwszym uruchomieniu Windows może pokazać ostrzeżenie SmartScreen.",
+    "official": "Publikuję Arke tylko na GitHubie i w Scoop, a kopia lustrzana jest na SourceForge. Żadna inna strona z plikami do pobrania nie jest moja, a",
+    "why": "niektóre rozdawały już trojany"
+  },
+  "site": {
+    "folder": "Strona główna",
+    "nav": "Menu",
+    "rainbow": "Tęcza",
+    "night": "Noc"
+  },
+  "window": {
+    "label": "Wypróbuj Arke",
+    "back": "Wstecz",
+    "forward": "Naprzód",
+    "up": "W górę o jeden poziom",
+    "search": "Szukaj",
+    "searchIn": "Szukaj w: „{{folder}}”",
+    "favorites": "Ulubione",
+    "workspaces": { "work": "Praca", "photos": "Zdjęcia", "home": "Prywatne" },
+    "tabs": "{{total}}\u00a0kart",
+    "tabs_one": "{{total}}\u00a0karta",
+    "tabs_few": "{{total}}\u00a0karty",
+    "closeTab": "Zamknij kartę",
+    "rename": "Zmień nazwę",
+    "renameTip": "Zmień nazwę (F2)",
+    "delete": "Usuń",
+    "deleteTip": "Usuń (Delete)",
+    "previewPane": "Okienko podglądu",
+    "newName": "Nowa nazwa",
+    "columns": { "name": "Nazwa", "time": "Data modyfikacji", "kind": "Typ", "size": "Rozmiar" },
+    "items": "{{total}}\u00a0elementów",
+    "items_one": "{{total}}\u00a0element",
+    "items_few": "{{total}}\u00a0elementy",
+    "selected": "Zaznaczono: {{total}}",
+    "selectedItems": "Zaznaczone elementy: {{total}}",
+    "folderSize": "{{total}}\u00a0szt.",
+    "noMatch": "Brak pasujących elementów",
+    "empty": "Ten folder jest pusty",
+    "info": "Informacje",
+    "contents": "Zawartość",
+    "folderKind": "Folder"
+  },
+  "menu": {
+    "cut": "Wytnij",
+    "copy": "Kopiuj",
+    "rename": "Zmień nazwę",
+    "delete": "Usuń",
+    "open": "Otwórz",
+    "selectAll": "Zaznacz wszystko",
+    "undo": "Cofnij"
+  },
+  "kinds": {
+    "pdf": "Dokument PDF",
+    "archive": "Archiwum",
+    "code": "Kod",
+    "sheet": "Arkusz",
+    "audio": "Dźwięk",
+    "doc": "Dokument Word",
+    "photo": "Obraz",
+    "text": "Dokument tekstowy",
+    "installer": "Aplikacja",
+    "app": "Aplikacja",
+    "link": "Link",
+    "vector": "Obraz wektorowy",
+    "config": "Motyw",
+    "folder": "Folder"
+  }
+}

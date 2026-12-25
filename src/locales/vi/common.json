@@ -1,0 +1,193 @@
+{
+  "meta": {
+    "title": "Arke — Trình quản lý tệp cho Windows, không bao giờ bị đơ",
+    "description": "Trình quản lý tệp cho Windows, viết bằng Rust. Miễn phí, mã nguồn mở. Sao chép 20.000 tệp nhỏ trong 7 giây, mở thư mục 100.000 tệp mà không bị đơ."
+  },
+  "nav": {
+    "docs": "Hướng dẫn",
+    "changelog": "Có gì mới",
+    "download": "Tải về",
+    "star": "Tặng sao trên GitHub",
+    "home": "Trang chủ Arke",
+    "languages": "Ngôn ngữ"
+  },
+  "changelog": {
+    "title": "Nhật ký thay đổi — Arke",
+    "description": "Tính năng mới và lỗi đã sửa trong từng phiên bản Arke, có thể tìm kiếm.",
+    "facts": "{{releases}} phiên bản, {{changes}} thay đổi",
+    "untranslated": "Nội dung các thay đổi chỉ có bằng tiếng Anh.",
+    "hint": "Mỗi vạch trên cầu vồng là một thay đổi",
+    "search": "Tìm trong nhật ký thay đổi",
+    "placeholder": "Thử thumbnails hoặc #515",
+    "found": "{{total}} thay đổi",
+    "nothing": "Không có thay đổi nào khớp",
+    "versions": "Tất cả phiên bản",
+    "files": "Xem trên GitHub",
+    "more": "Xem thêm {{total}} lỗi đã sửa",
+    "kinds": { "highlights": "Nổi bật", "features": "Tính năng", "fixes": "Sửa lỗi" }
+  },
+  "hero": {
+    "title": "Arke",
+    "tagline": "Trình quản lý tệp cho Windows, không bao giờ bị đơ",
+    "download": "Tải Arke",
+    "hint": "Thử xóa Arke.txt xem",
+    "undo": "Hoàn tác"
+  },
+  "speed": {
+    "arke": "Arke",
+    "explorer": "File Explorer",
+    "seconds": "s",
+    "took": "{{time}} s",
+    "task": "Thao tác",
+    "tasks": {
+      "copy": "Sao chép {{total}} tệp",
+      "move": "Di chuyển {{total}} tệp",
+      "extract": "Giải nén {{total}} tệp",
+      "erase": "Xóa vĩnh viễn thư mục {{total}} tệp",
+      "recycleFolder": "Bỏ thư mục {{total}} tệp vào Thùng rác",
+      "recycleFiles": "Bỏ {{total}} tệp lẻ vào Thùng rác"
+    },
+    "parent": "Dự án",
+    "source": "Mã nguồn",
+    "target": "Thư mục mới",
+    "paste": "Dán",
+    "delete": "Xóa bỏ",
+    "erase": "Xóa bỏ",
+    "again": "Chạy lại",
+    "keys": { "paste": "Ctrl+V", "delete": "Delete", "erase": "Shift+Delete" },
+    "percent": "Đã hoàn thành {{done}}%",
+    "more": "Thêm chi tiết",
+    "close": "Đóng",
+    "doing": {
+      "copy": "Đang sao chép {{total}} mục từ {{from}} đến {{to}}",
+      "move": "Đang di chuyển {{total}} mục từ {{from}} đến {{to}}",
+      "extract": "Đang sao chép {{total}} mục từ {{from}}.zip đến {{to}}",
+      "erase": "Đang xóa {{total}} mục khỏi {{from}}",
+      "recycleFolder": "Đang chuyển {{total}} mục từ {{from}} vào Thùng rác",
+      "recycleFiles": "Đang chuyển {{total}} mục từ {{from}} vào Thùng rác"
+    },
+    "note": "Đo trên cùng một máy Windows 11 với Arke 0.14, phần mềm diệt virus chỉ có Microsoft Defender.",
+    "how": "Cách mình đo"
+  },
+  "search": {
+    "title": "Tìm trên cả máy tính",
+    "scope": "PC này",
+    "clear": "Xóa tìm kiếm",
+    "location": "Vị trí",
+    "prompt": "Nhập tên để tìm kiếm trong PC này",
+    "ready": "PC này: {{total}} mục · trực tiếp",
+    "matched": "{{total}} kết quả khớp",
+    "greeting": "Nắng",
+    "examples": {
+      "name": { "query": "họp 2025", "meaning": "Tên có cả hai từ" },
+      "ending": { "query": "nắng*.pdf", "meaning": "PDF có tên bắt đầu bằng nắng" },
+      "recent": { "query": "type:image dm:7d", "meaning": "Hình ảnh trong 7 ngày qua" },
+      "big": { "query": "size:>100mb", "meaning": "Tệp lớn hơn 100 MB" }
+    },
+    "note": "Tệp ở đây đều là giả, bạn cứ tìm thoải mái. Còn trong Arke, bạn cần bật tính năng này ở Cài đặt trước.",
+    "syntax": "Toàn bộ cú pháp tìm kiếm"
+  },
+  "desk": {
+    "title": "Mở hai thư mục cạnh nhau để sắp xếp tệp",
+    "folders": { "photos": "Ảnh", "picks": "Ảnh đẹp", "wallpaper": "Hình nền" },
+    "photos": {
+      "lake": "Hồ mùa thu",
+      "meadow": "Đồng cỏ",
+      "mountains": "Núi tuyết",
+      "dunes": "Đồi cát",
+      "sea": "Biển khơi",
+      "night": "Cầu vồng mặt trăng"
+    },
+    "split": "Chia thành hai ngăn",
+    "unsplit": "Quay lại một ngăn",
+    "dropHere": "Thả để mở “{{name}}” bên cạnh",
+    "moveTo": "Di chuyển đến {{name}}",
+    "copyTo": "Sao chép đến {{name}}",
+    "noTarget": "Kéo vào một thư mục",
+    "empty": "Kéo tệp vào đây",
+    "look": "Xem nhanh",
+    "step": "Trước / sau",
+    "previous": "Trước",
+    "next": "Sau",
+    "tricks": {
+      "split": { "how": "Kéo một thẻ sang nửa phải", "what": "Dạng xem chia đôi" },
+      "move": { "how": "Kéo ảnh sang bên kia", "what": "Di chuyển tệp" },
+      "look": { "how": "Chọn một ảnh, nhấn Space", "what": "Xem nhanh" }
+    },
+    "note": "Ảnh phong cảnh ở đây do chương trình vẽ ra, không phải ảnh chụp."
+  },
+  "download": {
+    "free": "Miễn phí, mã nguồn mở",
+    "needs": "Bản cài đặt x64 cho Windows 11 và Windows 10 (1809 trở lên)",
+    "others": "Các bản tải khác",
+    "linux": "Bản thử nghiệm cho Linux",
+    "files": {
+      "portable": { "name": "Bản portable", "for": "Chỉ một tệp exe" },
+      "setupArm": { "name": "Bản cài đặt ARM64", "for": "Laptop Snapdragon" },
+      "portableArm": { "name": "Bản portable ARM64", "for": "Chỉ một tệp exe" }
+    },
+    "copied": "Đã sao chép",
+    "signature": "Arke chưa có chữ ký số, nên lần đầu bạn mở, Windows có thể hiện cảnh báo SmartScreen.",
+    "official": "Mình chỉ phát hành Arke trên GitHub và Scoop, có thêm mirror trên SourceForge. Các trang tải khác đều không phải của mình, và",
+    "why": "đã có trang phát tán trojan"
+  },
+  "site": {
+    "folder": "Trang chủ",
+    "nav": "Menu",
+    "rainbow": "Cầu vồng",
+    "night": "Đêm"
+  },
+  "window": {
+    "label": "Dùng thử Arke",
+    "back": "Quay lại",
+    "forward": "Chuyển tiếp",
+    "up": "Lên một cấp",
+    "search": "Tìm kiếm",
+    "searchIn": "Tìm kiếm trong {{folder}}",
+    "favorites": "Mục yêu thích",
+    "workspaces": { "work": "Công việc", "photos": "Ảnh", "home": "Cá nhân" },
+    "tabs": "{{total}} thẻ",
+    "closeTab": "Đóng thẻ",
+    "rename": "Đổi tên",
+    "renameTip": "Đổi tên (F2)",
+    "delete": "Xóa bỏ",
+    "deleteTip": "Xóa bỏ (Delete)",
+    "previewPane": "Ngăn xem trước",
+    "newName": "Tên mới",
+    "columns": { "name": "Tên", "time": "Ngày sửa đổi", "kind": "Loại", "size": "Kích cỡ" },
+    "items": "{{total}} mục",
+    "selected": "Đã chọn {{total}}",
+    "selectedItems": "Đã chọn {{total}} mục",
+    "folderSize": "{{total}} mục",
+    "noMatch": "Không có mục nào khớp",
+    "empty": "Thư mục này trống",
+    "info": "Thông tin",
+    "contents": "Nội dung",
+    "folderKind": "Thư mục"
+  },
+  "menu": {
+    "cut": "Cắt",
+    "copy": "Sao chép",
+    "rename": "Đổi tên",
+    "delete": "Xóa bỏ",
+    "open": "Mở",
+    "selectAll": "Chọn tất cả",
+    "undo": "Hoàn tác"
+  },
+  "kinds": {
+    "pdf": "Tài liệu PDF",
+    "archive": "Tệp nén",
+    "code": "Mã nguồn",
+    "sheet": "Bảng tính",
+    "audio": "Âm thanh",
+    "doc": "Tài liệu Word",
+    "photo": "Hình ảnh",
+    "text": "Tài liệu văn bản",
+    "installer": "Ứng dụng",
+    "app": "Ứng dụng",
+    "link": "Liên kết web",
+    "vector": "Hình vector",
+    "config": "Chủ đề",
+    "folder": "Thư mục"
+  }
+}
