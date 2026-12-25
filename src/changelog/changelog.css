@@ -269,7 +269,6 @@
 
 @media (max-width: 899.98px) {
   .changelog {
-    /* On a phone that lies on its side the title has to fit under it. */
     --arch: min(50vw, calc(94vh - 64px));
   }
 
@@ -283,6 +282,13 @@
     margin-top: calc(var(--arch) * -0.24);
     padding: 0 20px;
     transform: none;
+  }
+
+  /* A phone on its side has no room under the bow, but enough in it. */
+  @media (orientation: landscape) {
+    .changelog-title {
+      margin-top: calc(var(--arch) * -0.45 - 64px);
+    }
   }
 
   .changelog-title h1 {
