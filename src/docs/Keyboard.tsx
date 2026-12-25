@@ -142,7 +142,7 @@ export function Keyboard() {
           {combo ? (
             <>
               <Combo keys={combo} />
-              {shortcut ? t(`shortcuts.${shortcut}.full`) : <i>{t('keyboard.nothing')}</i>}
+              {shortcut ? <span>{t(`shortcuts.${shortcut}.full`)}</span> : <i>{t('keyboard.nothing')}</i>}
             </>
           ) : (
             <i>{t('keyboard.hint')}</i>

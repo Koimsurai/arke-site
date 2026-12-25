@@ -67,7 +67,9 @@ const Changes = memo(function Changes({ group, words }: { group: Group; words: r
       <ul lang={language}>
         {shown.map((change, i) => (
           <Entry
-            key={`${change.title}${change.text}`}
+            // As a new entry for other words: a browser that translates the page puts its own text in the place of ours,
+            // and React cannot take apart what is no longer there.
+            key={`${words.join(' ')}|${change.title}${change.text}`}
             change={change}
             words={words}
             late={open && !words.length && i >= FIRST_FIXES}
@@ -226,7 +228,7 @@ export function Changelog({ outline, latest }: Props) {
             />
           </label>
           <output>{words.length > 0 && complete && t('changelog.found', counted(total, locale))}</output>
-          <p className="changelog-pointed" aria-hidden="true">
+          <p key={pointed} className="changelog-pointed" aria-hidden="true">
             {pointed < 0 ? (
               t('changelog.hint')
             ) : (

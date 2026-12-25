@@ -54,7 +54,8 @@ export function Hero() {
         <LanguageMenu />
       </nav>
 
-      <svg id="orbit">
+      {/* Chrome translates by putting HTML elements around the text, and inside an SVG nobody sees those. */}
+      <svg id="orbit" className="notranslate">
         <defs>
           <path id="line-arc" />
           <path id="tagline-arc" />
@@ -99,7 +100,9 @@ export function Hero() {
           </text>
         </g>
       </svg>
-      <h1 id="title">{t('hero.title')}</h1>
+      <h1 id="title" translate="no">
+        {t('hero.title')}
+      </h1>
 
       <ArkeWindow />
     </section>

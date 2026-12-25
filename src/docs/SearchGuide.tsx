@@ -57,7 +57,8 @@ export function SearchGuide() {
           {computer &&
             found &&
             Array.from(found.subarray(0, SHOWN), (i) => (
-              <li key={i}>
+              // With the words, for browsers that translate the page (see Changelog.tsx).
+              <li key={`${asked?.words.join(' ')}|${i}`}>
                 {/* eslint-disable-next-line @eslint-react/dom-no-dangerously-set-innerhtml -- our own SVG files */}
                 <span className="contents" dangerouslySetInnerHTML={{ __html: kindIcon(KINDS[computer.kinds[i]]) }} />
                 <b>
