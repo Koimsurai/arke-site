@@ -10,12 +10,8 @@ The pictures in `src/assets/photos` are not photographs. `scripts/photos/render.
 
 ## Arke in the browser
 
-`arke-web/std` has files of the [Rust standard library](https://github.com/rust-lang/rust) with changes,
-and `arke-web/arke.patch` contains `gpui-pre-web` (from [GPUI](https://github.com/zed-industries/zed)) and
-[parking_lot_core](https://github.com/Amanieu/parking_lot), also with changes. The standard library and
-parking_lot_core are under the MIT License or the Apache License 2.0, gpui-pre-web is under the Apache
-License 2.0. The patch has their license texts, and every build has those of all of Arke's parts in
-`licenses.txt`.
+The window on the first screen can be the real Arke, built from its own repository. Every build has the
+license texts of all of its parts in `licenses.txt`.
 
 ## Hash without Sine
 

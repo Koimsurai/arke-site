@@ -31,7 +31,10 @@ export interface Outline {
   kinds: Kind[];
 }
 
-/** The headings in Arke's changelogs, as `cargo xtask version` writes them. */
+/**
+ * The headings in Arke's changelogs, as `cargo xtask version` writes them. Since 0.15 there are others: they name a part
+ * of Arke, and each line under them begins with one of the `TAGS`.
+ */
 const HEADINGS = new Map<string, Kind>([
   ['Highlights', 'highlights'],
   ['Features', 'features'],
@@ -46,10 +49,6 @@ const HEADINGS = new Map<string, Kind>([
   ['用起来不一样的地方', 'changed'],
 ]);
 
-/** Since 0.15 the rest of a release is sorted by the parts of Arke, under one of these headings. */
-const BY_PART = new Set(['Find the problem you had', '找你遇到的問題', '找你遇到的问题']);
-
-/** What each line there begins with. */
 const TAGS = new Map<string, Kind>([
   ['Changed', 'changed'],
   ['New', 'features'],
@@ -106,10 +105,12 @@ export function parseChangelog(markdown: string): Release[] {
       byPart = false;
     } else if (!release || !line.trim()) {
       continue;
-    } else if (BY_PART.has(line.slice(4).trim())) {
-      byPart = true;
-      group = undefined;
-    } else if (byPart && !/^(- | {2}|#)/.test(line)) {
+    } else if (line.startsWith('### ')) {
+      const kind = HEADINGS.get(line.slice(4).trim());
+      byPart = !kind;
+      group = kind && { kind, changes: [] };
+      if (group) release.groups.push(group);
+    } else if (byPart && !/^(- | {2})/.test(line)) {
       // The names of the parts, which fold open on GitHub.
       continue;
     } else if (byPart && line.startsWith('- ')) {
@@ -118,11 +119,6 @@ export function parseChangelog(markdown: string): Release[] {
       group = release.groups.find((other) => other.kind === kind);
       if (!group) release.groups.push((group = { kind, changes: [] }));
       group.changes.push(readChange(text));
-    } else if (line.startsWith('### ')) {
-      const kind = HEADINGS.get(line.slice(4).trim());
-      if (!kind) throw new Error(`unknown heading in ${release.version}: ${line}`);
-      group = { kind, changes: [] };
-      release.groups.push(group);
     } else if (line.startsWith('- ')) {
       if (!group) throw new Error(`a change without a group in ${release.version}: ${line}`);
       const change = readChange(splitTag(line.slice(2)).text);

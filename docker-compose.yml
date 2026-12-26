@@ -18,7 +18,7 @@ services:
       - '127.0.0.1:13590:3000'
     volumes:
       - kept:/app/kept
-      # Made by arke-web/build.sh. It may be empty.
+      # Arke for browsers, which deploy/follow.sh puts there. It may be empty.
       - ./.arke-web:/app/arke-web:ro
     restart: unless-stopped
     init: true

@@ -69,7 +69,7 @@ const settings = (work: string, preview: boolean) => ({
   onboarding_done: true,
   onboarding_offered: true,
   start_menu_offered: true,
-  whats_new_seen: '0.15.0',
+  whats_new_auto: false,
   layout_tip_seen: true,
   theme: 'dark',
   preview_pane: preview,

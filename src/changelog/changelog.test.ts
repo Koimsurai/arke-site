@@ -79,9 +79,25 @@ test('changes sorted by the parts of Arke are put together by what they are', ()
   ]);
 });
 
-test('a heading or a kind nobody knows is an error, not a silent gap', () => {
-  expect(() => parseChangelog('## 1.0.0 (2026-01-01)\n\n### 其他\n')).toThrow('其他');
-  expect(() => parseChangelog('## 1.0.0 (2026-01-01)\n\n### 找你遇到的問題\n\n- `其他` 改名\n')).toThrow('其他');
+test('a heading nobody knows is a part of Arke, so each release can have new ones', () => {
+  const [release] = parseChangelog(
+    '## 1.3.1 (2026-12-26)\n\n### Sidebar and Home\n\n- `Fixed` The tree\n  stays open\n\n### Touch\n\n- `New` A gesture\n- `Fixed` A tap\n',
+  );
+  expect(release.groups).toEqual([
+    { kind: 'features', changes: [{ text: 'A gesture', issues: [] }] },
+    {
+      kind: 'fixes',
+      changes: [
+        { text: 'The tree stays open', issues: [] },
+        { text: 'A tap', issues: [] },
+      ],
+    },
+  ]);
+});
+
+test('a change of a kind nobody knows is an error, not a silent gap', () => {
+  expect(() => parseChangelog('## 1.0.0 (2026-01-01)\n\n### 其他\n\n- `其他` 改名\n')).toThrow('其他');
+  expect(() => parseChangelog('## 1.0.0 (2026-01-01)\n\n### 其他\n\n- 改名\n')).toThrow('改名');
 });
 
 test('wrapped lines are one text', () => {

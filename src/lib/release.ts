@@ -1,4 +1,4 @@
-/** The release the download button describes. Update it with each Arke release, and run `pnpm sync:changelog`. */
+/** The release the download button describes. `pnpm sync:release` writes it here, and the number of stars. */
 export const RELEASE = { version: '0.15.0', size: '21 MB' };
 
 /** On GitHub, rounded down and written the way GitHub does. Written here, so no visitor's browser has to ask GitHub. */
