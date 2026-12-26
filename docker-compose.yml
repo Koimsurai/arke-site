@@ -1,4 +1,4 @@
-# The site behind the nginx of the server: see "Going live" in README.md.
+# The site behind the nginx of the server: see docs/deployment.md.
 name: arke-site
 
 services:
