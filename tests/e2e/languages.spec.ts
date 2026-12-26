@@ -108,6 +108,42 @@ test('the menu shows the same page in another language, and remembers it', async
   await expect(page.locator('#title')).toHaveText('Arke');
 });
 
+for (const [path, section] of [
+  ['/zh-TW/changelog', 24],
+  ['/zh-TW/docs/faq', 7],
+] as const) {
+  test(`whoever reads ${path} goes on there in another language`, async ({ page }) => {
+    /** The number of the section that is read. */
+    const read = () =>
+      page.locator('.releases > section, .docs .article h2').evaluateAll((all) => {
+        return all.findLastIndex((element) => element.getBoundingClientRect().top <= 110);
+      });
+    await page.goto(path);
+    await expect(page.locator('section[id="0.1.1"] li, .docs-toc li.on').first()).toBeAttached();
+    await page
+      .locator('.releases > section, .docs .article h2')
+      .nth(section)
+      .evaluate((element) => {
+        const top = element.getBoundingClientRect().top + scrollY - 60;
+        scrollTo({ top: top + 40, behavior: 'instant' });
+        return top;
+      })
+      .then(async (top) => {
+        await expect(page.locator('.site-header')).toHaveAttribute('data-away');
+        await page.evaluate((y) => scrollTo({ top: y, behavior: 'instant' }), top);
+      });
+    // The header is back after the way up, and has to be: a click on what is out of the view scrolls there.
+    await expect(page.locator('.site-header')).not.toHaveAttribute('data-away');
+    await expect.poll(read).toBe(section);
+    await menu(page).click();
+    // Playwright's click may scroll the page while the menu opens.
+    await page.locator('.languages').getByRole('link', { name: 'English' }).press('Enter');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page.locator('section[id="0.1.1"] li, .docs-toc li.on').first()).toBeAttached();
+    await expect.poll(read).toBe(section);
+  });
+}
+
 test('the first page changes its files with the language', async ({ page }) => {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));

@@ -143,7 +143,7 @@ class HeroScene {
       },
       onGrab: (e) => this.actions.grab(e),
     });
-    const menu = new ContextMenu({ hero, listen: this.listen, onEscape: () => this.explorer.pane.focus() });
+    const menu = new ContextMenu({ hero, listen: this.listen, onLeave: () => this.explorer.pane.focus() });
     this.preview = new Preview(find(hero, '.preview'), t, locale, this.explorer, this.disk);
     this.card = new Preview(this.cardElement, t, locale, this.explorer, this.disk, true);
     this.actions = new Actions({

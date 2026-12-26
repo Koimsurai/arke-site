@@ -518,7 +518,9 @@
 
 @media (max-width: 899.98px) {
   .docs h1 {
-    font-size: 29px;
+    /* One long German word has to fit on the smallest phones. */
+    font-size: min(29px, 8.2vw);
+    overflow-wrap: break-word;
   }
 
   .docs-contents {

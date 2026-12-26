@@ -106,6 +106,42 @@ test('files are cut, pasted and deleted, and come back', async ({ page }) => {
   await expect(file).toBeVisible();
 });
 
+test('the keys go on in the list after a menu', async ({ page }) => {
+  await page.click('[data-place="documents"]');
+  await row(page, 0).click({ button: 'right' });
+  await page.locator('.menu').getByRole('menuitem', { name: '複製', exact: true }).click();
+  await page.keyboard.press('Control+v');
+  await expect(page.locator('.row.selected')).toContainText('(2)');
+
+  await row(page, 0).click();
+  await page.keyboard.press('Shift+ArrowDown');
+  await page.keyboard.press('Shift+ArrowDown');
+  await expect(page.locator('.row.selected')).toHaveCount(3);
+  await page.keyboard.press('Shift+ArrowUp');
+  await expect(page.locator('.row.selected')).toHaveCount(2);
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.row.selected')).toHaveCount(1);
+  await expect(row(page, 2)).toHaveClass(/selected/);
+
+  await row(page, 0).click({ button: 'right' });
+  await expect(page.locator('#menu .menu')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#menu .menu')).toHaveCount(0);
+});
+
+test('what a search from Home finds can be deleted', async ({ page }) => {
+  await page.click('[data-place="documents"]');
+  const name = (await row(page, 0).locator('.name').textContent()) ?? '';
+  await page.click('[data-place="home"]');
+  await page.locator('#search').fill(name);
+  const file = page.locator('.row', { hasText: name });
+  await file.click();
+  await page.locator('#list').press('Delete');
+  await expect(file).toHaveCount(0);
+  await page.keyboard.press('Control+z');
+  await expect(file).toHaveCount(1);
+});
+
 test('a new folder gets its name and takes files that are dragged to it', async ({ page }) => {
   await page.click('[data-place="documents"]');
   await page.locator('#list').click({ button: 'right', position: { x: 300, y: 260 } });

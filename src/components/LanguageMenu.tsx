@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/i18n/locale-context';
 import { addressIn, LANGUAGES, LOCALES, type Locale } from '@/i18n/locales';
 import { rememberLocale } from '@/i18n/visitor';
+import { keepReading } from '@/lib/reading';
 import { Icon } from './Icon';
 import './language-menu.css';
 
@@ -37,7 +38,9 @@ export function LanguageMenu() {
       return;
     }
     event.preventDefault();
-    void router.navigate({ href: addressIn(other, pathname), resetScroll: false });
+    const address = addressIn(other, pathname);
+    keepReading(address);
+    void router.navigate({ href: address, resetScroll: false });
   };
 
   return (

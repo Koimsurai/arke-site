@@ -156,7 +156,7 @@ export class Actions {
   private keep(cut: boolean) {
     const { disk, explorer } = this.setup;
     const ids = cut ? this.free : this.chosen;
-    if (!ids.length || explorer.place === 'home') return;
+    if (!ids.length) return;
     disk.clip = { ids, cut };
     explorer.renderRows();
     this.update();
@@ -176,7 +176,7 @@ export class Actions {
   remove(forGood = false) {
     const { disk, explorer } = this.setup;
     const { free } = this;
-    if (!free.length || explorer.place === 'home') return;
+    if (!free.length) return;
     const { pane } = explorer;
     // Like Arke, select the file that moves up into the empty place.
     const first = free.length > 100 ? 0 : Math.min(...free.map((id) => pane.rowOf(id)));
@@ -223,6 +223,8 @@ export class Actions {
     input.addEventListener('input', () => onNaming(id, input.value));
     input.addEventListener('keydown', (e) => {
       e.stopPropagation();
+      // Enter and Esc also choose among characters while Chinese is typed.
+      if (e.isComposing) return;
       if (e.key === 'Enter') finish(true);
       if (e.key === 'Escape') finish(false);
     });
@@ -232,7 +234,9 @@ export class Actions {
   private copyPath() {
     const { disk, explorer } = this.setup;
     const names = this.chosen.map((id) => disk.pathOf(explorer.place, disk.entry(id).name));
-    void navigator.clipboard.writeText((names.length ? names : [disk.pathOf(explorer.place)]).join('\n'));
+    const text = (names.length ? names : [disk.pathOf(explorer.place)]).join('\n');
+    // A browser may refuse it, and then there is nothing to be done.
+    navigator.clipboard.writeText(text).catch(() => undefined);
   }
 
   // ---- Keys ----

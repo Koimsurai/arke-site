@@ -121,7 +121,7 @@
 .finder-heads,
 .found {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 122px 68px;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 134px 68px;
   align-items: center;
   column-gap: 14px;
 }
@@ -132,6 +132,12 @@
   border-bottom: 1px solid rgba(var(--grey), 0.09);
   color: rgba(var(--grey), 0.58);
   font-size: 12.5px;
+}
+
+.finder-heads > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .finder-heads :first-child {

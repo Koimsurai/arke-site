@@ -172,6 +172,42 @@ test.describe('changelog', () => {
     await page.mouse.up();
     await expect(page.locator(`section[id="${version}"] h2`)).toBeInViewport();
   });
+
+  test('after a search the bow leads only to what was found', async ({ page }) => {
+    await page.goto('/changelog');
+    await expect(page.locator('section[id="0.1.1"] li').first()).toBeAttached();
+    await page.getByRole('searchbox', { name: '搜尋更新紀錄' }).fill('#515');
+    await expect(page.locator('.changelog output')).toHaveText(/^找到 \d+ 項$/);
+    const shown = await page
+      .locator('.releases section:visible')
+      .evaluateAll((sections) => sections.map(({ id }) => id));
+    const bow = await page.locator('.changelog-sky').boundingBox();
+    if (!bow) throw new Error('no bow');
+    const [centre, ground, radius] = [bow.x + bow.width / 2, bow.y + bow.height, (bow.height - 98) * 0.9];
+    const pointed = new Set<string>();
+    for (let angle = -1.4; angle <= 1.4; angle += 0.04) {
+      await page.mouse.move(centre + Math.sin(angle) * radius, ground - Math.cos(angle) * radius);
+      const version = page.locator('.changelog-pointed b');
+      if (await version.count()) pointed.add((await version.textContent()) ?? '');
+    }
+    expect(pointed.size).toBeGreaterThan(0);
+    expect(shown).toEqual(expect.arrayContaining([...pointed]));
+  });
+
+  test('a broken address still shows the page', async ({ page }) => {
+    await page.goto('/zh-TW/changelog#%');
+    await expect(page.locator('section[id="0.1.1"] li').first()).toBeAttached();
+    await expect(page.getByRole('heading', { level: 1, name: '更新紀錄' })).toBeVisible();
+  });
+
+  test('a link to the page itself leads to its top', async ({ page }) => {
+    await page.goto('/changelog');
+    await expect(page.locator('section[id="0.1.1"] li').first()).toBeAttached();
+    await page.evaluate(() => scrollTo({ top: 1500, behavior: 'instant' }));
+    await page.evaluate(() => scrollTo({ top: 1400, behavior: 'instant' }));
+    await page.locator('.site-header').getByRole('link', { name: '更新紀錄' }).click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  });
 });
 
 test.describe('documentation', () => {
@@ -247,7 +283,16 @@ test.describe('documentation', () => {
     await expect(found.first()).toContainText('按 Win+E 也開 Arke');
     await box.press('Enter');
     await expect(box).toBeHidden();
-    await expect(page.getByRole('heading', { level: 2, name: '按 Win+E 也開 Arke' })).toBeInViewport();
+    const answer = page.getByRole('heading', { level: 2, name: '按 Win+E 也開 Arke' });
+    await expect(answer).toBeInViewport();
+    // The same one again, from somewhere else on that page.
+    await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
+    await expect(answer).not.toBeInViewport();
+    await page.keyboard.press('Control+k');
+    await box.fill('win+e');
+    await expect(found.first()).toContainText('按 Win+E 也開 Arke');
+    await box.press('Enter');
+    await expect(answer).toBeInViewport();
 
     await page.keyboard.press('Control+k');
     await box.fill('重新命名');
@@ -447,6 +492,23 @@ test.describe('the header', () => {
     await expect(page.locator('.docs-toc li').nth(1)).toHaveClass(/on/);
     await expect(page.locator('.site-header')).not.toBeInViewport();
   });
+});
+
+test('a file that does not come once is asked for again', async ({ page }) => {
+  let lost = 0;
+  await page.route(/\/assets\/(zh-TW|en)-[^/]*\.js$/, (route) =>
+    lost++ % 2 ? route.continue() : route.fulfill({ status: 503, body: '' }),
+  );
+  await page.goto('/zh-TW/docs/faq');
+  await expect(page.locator('.docs-toc li.on')).toHaveCount(1);
+  expect(lost).toBe(2);
+  // Only a page that breaks again at once is left as it is.
+  await page.evaluate(() => sessionStorage.setItem('loaded-again', '0'));
+  await page.getByRole('button', { name: /繁體中文$/ }).click();
+  await page.locator('.languages').getByRole('link', { name: 'English' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Common questions');
+  await expect(page.locator('.docs-toc li.on')).toHaveCount(1);
+  expect(lost).toBe(4);
 });
 
 test('nothing sticks out on a phone', async ({ page }) => {

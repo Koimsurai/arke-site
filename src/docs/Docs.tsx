@@ -2,6 +2,7 @@ import { Link, useRouter } from '@tanstack/react-router';
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -13,6 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { Icon } from '@/components/Icon';
 import { SiteHeader } from '@/components/SiteHeader';
 import { useLocale } from '@/i18n/locale-context';
+import { goOnReading, toTop } from '@/lib/reading';
 import { stageNow } from '@/stage/current';
 import { glideTo } from '@/stage/glide';
 import { Ask } from './Ask';
@@ -102,7 +104,10 @@ function Menu({ id, sections, onFind, onGo }: MenuProps) {
                       to="/$locale/docs/{-$page}"
                       params={{ locale, page: paramOf(page) }}
                       activeOptions={{ exact: true, includeHash: false }}
-                      onClick={() => setOpen(false)}
+                      onClick={(event) => {
+                        setOpen(false);
+                        toTop(event);
+                      }}
                     >
                       <i className="here" />
                       <span>{t(`pages.${page}`)}</span>
@@ -184,24 +189,34 @@ function Frame({ id, sections, children }: { id?: PageId; sections: readonly Sec
   }, []);
 
   const go = useCallback((section: string) => {
-    const element = document.getElementById(section);
+    const element = section ? document.getElementById(section) : rootRef.current;
     if (!element || !textRef.current) return;
-    history.replaceState(history.state, '', `#${section}`);
+    history.replaceState(history.state, '', section ? `#${section}` : location.pathname);
     void glideTo(element, textRef.current);
   }, []);
+
+  const found = (section?: string) => {
+    setFinding(false);
+    if (section !== undefined) go(section);
+  };
 
   /** The texts are plain HTML, so what can be clicked in them is taken care of here. */
   const click = (event: MouseEvent) => {
     if (!(event.target instanceof Element)) return;
     const copy = event.target.closest<HTMLElement>('.code > button');
     if (copy) {
-      const code = copy.parentElement?.querySelector('code')?.textContent ?? '';
-      void navigator.clipboard.writeText(code.trim()).then(() => {
-        copy.textContent = t('copied');
-        setTimeout(() => {
-          copy.textContent = t('copy');
-        }, COPIED);
-      });
+      const code = copy.parentElement?.querySelector('code');
+      if (!code) return;
+      navigator.clipboard.writeText(code.textContent.trim()).then(
+        () => {
+          copy.textContent = t('copied');
+          setTimeout(() => {
+            copy.textContent = t('copy');
+          }, COPIED);
+        },
+        // The browser refuses it. Selected, it takes only one key.
+        () => getSelection()?.selectAllChildren(code),
+      );
       return;
     }
     const href = event.target.closest('a')?.getAttribute('href');
@@ -226,7 +241,7 @@ function Frame({ id, sections, children }: { id?: PageId; sections: readonly Sec
           <Sections sections={sections} onGo={go} />
         </div>
       </nav>
-      {finding && <Finder onClose={() => setFinding(false)} />}
+      {finding && <Finder here={id} onClose={found} />}
     </main>
   );
 }
@@ -239,6 +254,7 @@ export function Docs({ id, page }: { id: PageId; page: Page }) {
     () => (part ? [{ id: part.id, title: t(part.title) }, ...page.sections] : page.sections),
     [part, page, t],
   );
+  useLayoutEffect(goOnReading, []);
   const at = PAGES.indexOf(id);
   const ends = [
     { name: 'previous', page: at > 0 ? PAGES[at - 1] : undefined },

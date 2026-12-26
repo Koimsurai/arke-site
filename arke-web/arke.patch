@@ -193,6 +193,20 @@ index 3d558d8..c2965dc 100644
  /// Removes entries disabled in settings, in the user's submenus and the icon row too (one with
  /// nothing left goes as well), then tidies separators (none at the ends, no repeats).
  pub(super) fn hide_entries(entries: Vec<MenuEntry>, hidden: &[String]) -> Vec<MenuEntry> {
+diff --git a/crates/app/src/explorer/menu/sample.rs b/crates/app/src/explorer/menu/sample.rs
+index 8c83d05..8cadd44 100644
+--- a/crates/app/src/explorer/menu/sample.rs
++++ b/crates/app/src/explorer/menu/sample.rs
+@@ -301,7 +301,8 @@ pub(crate) fn sample(kind: MenuKind, settings: &Settings) -> Vec<Shown> {
+         {
+             if let Some(at) = submenus.iter().position(|(of, _)| *of == key) {
+                 row.inside = Some(submenus.swap_remove(at).1);
+-            } else if key == "more_options" {
++            // There are no other programs on the web, so it has nothing to open.
++            } else if key == "more_options" && cfg!(not(target_family = "wasm")) {
+                 row.inside = Some(std::mem::take(&mut others));
+             }
+         }
 diff --git a/crates/app/src/explorer/ops.rs b/crates/app/src/explorer/ops.rs
 index c92dbac..9a8da9e 100644
 --- a/crates/app/src/explorer/ops.rs
@@ -1268,6 +1282,111 @@ index 0000000..7e13af9
 +        from_setup: false,
 +    });
 +}
+diff --git a/crates/app/src/workspace/menu_editor.rs b/crates/app/src/workspace/menu_editor.rs
+index 553ea05..5b0580b 100644
+--- a/crates/app/src/workspace/menu_editor.rs
++++ b/crates/app/src/workspace/menu_editor.rs
+@@ -473,41 +473,55 @@ fn hidden_key(owner: &MenuOwner) -> Option<String> {
+ }
+ 
+ /// What follows the pointer: the row, lifted off the menu, where every list that shows where an
+-/// item lands has it (`reorder::follow_pointer`).
++/// item lands has it (`reorder::follow_pointer`). Rows that move as one are all there, as all of
++/// their places are left empty.
+ struct Lifted {
+-    row: DraggedRow,
++    rows: Vec<DraggedRow>,
+     /// Where in the row it was taken. What follows the pointer is drawn this far up and left of it.
+     grabbed: gpui::Point<gpui::Pixels>,
+ }
+ 
+ impl Render for Lifted {
+     fn render(&mut self, _: &mut Window, _: &mut Context<Self>) -> impl IntoElement {
+-        let row = div()
++        let rows = self.rows.iter().enumerate().map(|(ix, row)| {
++            div()
++                .h(row_h())
++                .px(theme::s_8())
++                .flex()
++                .items_center()
++                .gap(theme::s_8())
++                .child(mark(row.glyph, row.image.clone()))
++                .child(div().flex_1().min_w_0().truncate().child(row.label.clone()))
++                .when(ix == 0, |d| d.child(grip(theme::text_muted())))
++        });
++        let rows = div()
+             .w(menu_w())
+-            .h(row_h())
+-            .px(theme::s_8())
+             .flex()
+-            .items_center()
+-            .gap(theme::s_8())
++            .flex_col()
+             .rounded(theme::r_8())
+             .bg(theme::overlay())
+             .shadow(theme::elev_float())
+             .ui_font()
+             .text_size(theme::fs_14())
+             .text_color(theme::text())
+-            .child(mark(self.row.glyph, self.row.image.clone()))
+-            .child(
+-                div()
+-                    .flex_1()
+-                    .min_w_0()
+-                    .truncate()
+-                    .child(self.row.label.clone()),
+-            )
+-            .child(grip(theme::text_muted()));
+-        crate::reorder::follow_pointer(self.grabbed, row_h(), row)
++            .children(rows);
++        crate::reorder::follow_pointer(self.grabbed, row_h(), rows)
+     }
+ }
+ 
++/// The rows that move with row `at` of `rows`, itself among them ([`goes_along`]).
++fn along(rows: &[&Shown], at: usize) -> Vec<DraggedRow> {
++    let first = (0..=at).rev().find(|&ix| !goes_along(rows, ix));
++    let all = rows.get(first.unwrap_or(at)..landing(rows, at + 1));
++    all.into_iter()
++        .flatten()
++        .filter_map(|row| match row {
++            Shown::Row(row) => Some(DraggedRow::of(row, row.owner.as_ref()?)),
++            Shown::Line(_) | Shown::Icons(_) => None,
++        })
++        .collect()
++}
++
+ /// The menu's width here: as wide as menus usually open.
+ fn menu_w() -> gpui::Pixels {
+     crate::theme::scaled_px(280.)
+@@ -2152,8 +2166,13 @@ fn draggable_with(
+                 groups::focus_group(&start, key, window, cx);
+             }
+             let settings = SettingsStore::global(cx);
++            let mut rows = Vec::new();
+             let _ = start.update(cx, |panel, cx| {
+                 if let Some(editor) = panel.menu_editor.as_mut() {
++                    if let Some(Place::Row(level, ix)) = place {
++                        let shown = menu_sample(editor.kind, &settings.read(cx).settings);
++                        rows = along(&groups::rows_at(&shown, level), ix);
++                    }
+                     editor.swaps = swaps(&settings.read(cx).settings, editor.kind, row);
+                     editor.dragging = Some(row.clone());
+                     // Not where the last one was let go outside.
+@@ -2165,8 +2184,11 @@ fn draggable_with(
+                 // The page drawn for the drag: no tint under the pointer, the place left empty.
+                 cx.notify();
+             });
+-            let row = row.clone();
+-            cx.new(|_| Lifted { row, grabbed })
++            // A line, a button, or a row of the box.
++            if rows.is_empty() {
++                rows.push(row.clone());
++            }
++            cx.new(|_| Lifted { rows, grabbed })
+         })
+         .on_drag_move(move |e: &DragMoveEvent<DraggedRow>, _, cx| {
+             let Some(place) = place else {
 diff --git a/crates/core/src/fs.rs b/crates/core/src/fs.rs
 index e1edfb5..0c41b9c 100644
 --- a/crates/core/src/fs.rs

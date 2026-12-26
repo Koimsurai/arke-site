@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocale } from '@/i18n/locale-context';
+import { toTop } from '@/lib/reading';
 import { DOWNLOADS } from '@/lib/release';
 import { LanguageMenu } from './LanguageMenu';
 import { Mark } from './Mark';
@@ -27,15 +28,15 @@ export function SiteHeader({ home = false }: { home?: boolean }) {
 
   return (
     <header className={`site-header${home ? ' of-home' : ''}`} ref={headerRef} data-away={home || undefined}>
-      <Link to="/$locale" params={{ locale }} aria-label={t('nav.home')}>
+      <Link to="/$locale" params={{ locale }} aria-label={t('nav.home')} onClick={toTop}>
         <Mark />
       </Link>
       <nav>
-        <Link to="/$locale/docs/{-$page}" params={{ locale }}>
+        <Link to="/$locale/docs/{-$page}" params={{ locale }} onClick={toTop}>
           {t('nav.docs')}
           <i className="here" />
         </Link>
-        <Link to="/$locale/changelog" params={{ locale }}>
+        <Link to="/$locale/changelog" params={{ locale }} onClick={toTop}>
           {t('nav.changelog')}
           <i className="here" />
         </Link>

@@ -170,8 +170,16 @@ export const outlineOf = ({ version, date, groups }: Release): Outline => ({
   kinds: groups.flatMap(({ kind, changes }) => changes.map(() => kind)),
 });
 
-/** The words of a search: a change is found when it has all of them. `#515` looks for an issue. */
-export const wordsOf = (search: string): string[] => search.toLowerCase().split(/\s+/).filter(Boolean);
+/**
+ * The words of a search: a change is found when it has all of them. `#515` looks for an issue. While Chinese is being
+ * typed there are half words such as ㄈㄚˋ, which no text has.
+ */
+export const wordsOf = (search: string): string[] =>
+  search
+    .toLowerCase()
+    .replace(/[\u3105-\u312fˊˇˋ˙]+/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
 
 export const isFound = (change: Change, words: readonly string[]): boolean => {
   const text = `${change.title ?? ''}\n${change.text}`.toLowerCase();

@@ -86,11 +86,16 @@ export class Explorer {
     listen(find(root, '#forward'), 'click', () => this.travel(1));
     listen(find(root, '#refresh'), 'click', () => this.refresh());
     this.wireSidebar(find(root, '.side'));
-    listen(this.search, 'input', () => {
-      this.pane.query = this.search.value.trim().toLowerCase();
-      this.pane.select([]);
-      this.pane.refresh();
-    });
+    // While Chinese is being typed the box holds half words such as ㄈㄚ.
+    listen<InputEvent>(this.search, 'input', (e) => e.isComposing || this.look());
+    listen(this.search, 'compositionend', () => this.look());
+  }
+
+  /** Shows what the box asks for. */
+  private look() {
+    this.pane.query = this.search.value.trim().toLowerCase();
+    this.pane.select([]);
+    this.pane.refresh();
   }
 
   /** Draws the window for the first time. */
