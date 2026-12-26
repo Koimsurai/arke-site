@@ -4,7 +4,7 @@ import { globSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
-const files = globSync(['src/locales/*/docs/*.md', 'src/lib/release.ts', 'README.md', 'NOTICE', '*.md'], { cwd: root });
+const files = globSync(['src/locales/*/docs/*.md', 'src/lib/release.ts', 'NOTICE', '*.md', 'docs/*.md'], { cwd: root });
 
 /** Each address with the files it is in. */
 const found = new Map();

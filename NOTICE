@@ -26,7 +26,7 @@ allowed. TRADEMARK.md in the Arke repository says more.
 These are not under the AGPL. All rights reserved:
 
 - the texts of the website: src/locales/*/*.json and src/locales/*/docs
-- the pictures in src/assets/photos, and src/assets/share.jpg
+- the pictures in src/assets/photos and .github/screenshots, and src/assets/share.jpg
 
 The programs that draw the pictures (scripts/photos) are code, and so are the short texts inside
 other files.
