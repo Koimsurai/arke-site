@@ -44,7 +44,7 @@ export class Backdrop {
     this.canvas = find<HTMLCanvasElement>(section, 'canvas');
     void graphicsAwake().then(() => {
       if (signal.aborted) return;
-      this.strands = Strands.create(this.canvas);
+      this.strands = Strands.create(this.canvas, signal);
       section.classList.toggle('flat', !this.strands);
       this.layout();
     });

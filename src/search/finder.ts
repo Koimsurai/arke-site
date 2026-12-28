@@ -166,7 +166,7 @@ export class Finder {
     const canvas = find<HTMLCanvasElement>(this.section, 'canvas');
     // The names that the first search finds are on the bow from the start, so none has to change in full view.
     const first = computer.find(parseQuery(this.texts.greeting, computer.now));
-    const field = await Field.create(canvas, computer, first, random, fontFamily, breathe);
+    const field = await Field.create(canvas, this.signal, computer, first, random, fontFamily, breathe);
     if (left()) return;
     this.field = field;
     this.section.classList.toggle('flat', !field);

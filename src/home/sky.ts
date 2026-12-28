@@ -74,8 +74,14 @@ export class Sky {
   private all: 'still' | 'falling' | 'rising' = 'still';
   private fedAt = -Infinity;
 
-  static create(canvas: HTMLCanvasElement, library: Library, random: Random, reduced: boolean): Sky | null {
-    const gl = glOf(canvas);
+  static create(
+    canvas: HTMLCanvasElement,
+    signal: AbortSignal,
+    library: Library,
+    random: Random,
+    reduced: boolean,
+  ): Sky | null {
+    const gl = glOf(canvas, signal);
     if (!gl?.getExtension('EXT_color_buffer_float') && !gl?.getExtension('EXT_color_buffer_half_float')) return null;
     gl.getExtension('EXT_float_blend');
     gl.getExtension('OES_texture_float_linear');
@@ -89,7 +95,7 @@ export class Sky {
     random: Random,
     private readonly reduced: boolean,
   ) {
-    this.sharpness = new Sharpness(gl, 2);
+    this.sharpness = new Sharpness(gl, 'sky', 2);
     this.bow = new Program(gl, BOW_VERTEX, BOW_FRAGMENT, BOW_UNIFORMS);
     this.scene = new Program(gl, FULLSCREEN, SCENE, SCENE_UNIFORMS);
     this.blur = new Blur(gl);
