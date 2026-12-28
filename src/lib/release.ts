@@ -1,8 +1,8 @@
 /** The release the download button describes. `pnpm sync:release` writes it here, and the number of stars. */
-export const RELEASE = { version: '0.15.1', size: '21 MB' };
+export const RELEASE = { version: '0.15.2', size: '21 MB' };
 
 /** On GitHub, rounded down and written the way GitHub does. Written here, so no visitor's browser has to ask GitHub. */
-export const STARS = '28k';
+export const STARS = '29k';
 
 /** Where the site is. Search engines and link previews want whole addresses. */
 export const SITE = 'https://arke.page';
