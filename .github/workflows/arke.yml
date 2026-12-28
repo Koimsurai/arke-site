@@ -1,0 +1,189 @@
+name: arke
+
+# Follows the releases of Arke. A new one is written into the site (version, size, stars and changelog), and built for
+# browsers, which becomes a release of this repository. The server looks for both every hour: deploy/follow.sh.
+on:
+  schedule:
+    - cron: '47 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: arke
+  cancel-in-progress: false
+
+jobs:
+  look:
+    name: is there a new release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: read
+    outputs:
+      tag: ${{ steps.look.outputs.tag }}
+      site: ${{ steps.look.outputs.site }}
+      web: ${{ steps.look.outputs.web }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Nothing as long as its files are still being uploaded.
+          tag=$(gh api repos/Koimsurai/Arke/releases/latest \
+            --jq 'select(any(.assets[]; .name == "arke-setup.exe")) | .tag_name')
+          [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "No finished release: '$tag'"; exit 0; }
+
+          # It failed before. Closing the issue or starting this by hand tries again.
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 200 --json title --jq '.[].title')
+            if grep -qxF "The site cannot follow Arke $tag" <<< "$open"; then
+              echo "There is an open issue about $tag."
+              exit 0
+            fi
+          fi
+
+          has=$(gh api "repos/$GITHUB_REPOSITORY/contents/src/lib/release.ts?ref=main" \
+            -H 'Accept: application/vnd.github.raw' | awk -F "'" '/^export const RELEASE/ { print $2 }')
+          site=false web=false
+          [ "v$has" = "$tag" ] || site=true
+          # Releases from before Arke could be built for browsers do not have the file.
+          if gh api "repos/Koimsurai/Arke/contents/web/Dockerfile?ref=$tag" --silent; then
+            gh release view "arke-$tag" -R "$GITHUB_REPOSITORY" > /dev/null || web=true
+          fi
+          printf 'tag=%s\nsite=%s\nweb=%s\n' "$tag" "$site" "$web" | tee -a "$GITHUB_OUTPUT"
+
+  site:
+    name: bring the site to it
+    needs: look
+    if: needs.look.outputs.site == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ needs.look.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - name: get the changelog, the version, the size and the stars
+        run: |
+          git clone -q --depth 1 --branch "$TAG" https://github.com/Koimsurai/Arke "$RUNNER_TEMP/arke"
+          pnpm sync:release "$RUNNER_TEMP/arke" "$TAG"
+          git --no-pager diff --stat
+          git diff --binary > "$RUNNER_TEMP/release.patch"
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm e2e
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-patch
+          path: ${{ runner.temp }}/release.patch
+          retention-days: 3
+
+  # Only this job may write to the repository, and it runs none of the packages.
+  save:
+    name: save the change
+    needs: [look, site]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-patch
+          path: ${{ runner.temp }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.look.outputs.tag }}
+        run: |
+          git apply --index "$RUNNER_TEMP/release.patch"
+          git -c user.name=arke.page -c user.email=noreply@arke.page commit -qm "chore: Arke ${TAG#v}"
+          git push -q "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" HEAD:main
+
+  web:
+    name: build it for browsers
+    needs: look
+    if: needs.look.outputs.web == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ needs.look.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - name: build
+        run: |
+          git clone -q --depth 1 --branch "$TAG" https://github.com/Koimsurai/Arke "$RUNNER_TEMP/arke"
+          docker build -f "$RUNNER_TEMP/arke/web/Dockerfile" --build-arg "VERSION=${TAG#v}" \
+            --output "$RUNNER_TEMP/new" "$RUNNER_TEMP/arke"
+          bash scripts/pack-arke.sh "$RUNNER_TEMP/new" "$TAG" "$RUNNER_TEMP/web"
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: 26
+          package-manager-cache: false
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: try it in a browser
+        run: ARKE_WEB="$RUNNER_TEMP/web" pnpm e2e:arke
+      - run: tar -czf "$RUNNER_TEMP/arke-web.tar.gz" -C "$RUNNER_TEMP/web" .
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: arke-web
+          path: ${{ runner.temp }}/arke-web.tar.gz
+          retention-days: 3
+
+  publish:
+    name: publish it
+    needs: [look, web]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: arke-web
+          path: ${{ runner.temp }}
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.look.outputs.tag }}
+        run: |
+          gh release create "arke-$TAG" "$RUNNER_TEMP/arke-web.tar.gz" -R "$GITHUB_REPOSITORY" --target main \
+            --title "Arke ${TAG#v} for browsers" \
+            --notes "What the first screen of [arke.page](https://arke.page) runs, built from [Arke ${TAG#v}](https://github.com/Koimsurai/Arke/tree/$TAG). To install Arke, get it from [its own releases](https://github.com/Koimsurai/Arke/releases)."
+
+  failed:
+    name: tell about a failure
+    needs: [look, site, save, web, publish]
+    if: failure() && needs.look.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.look.outputs.tag }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh issue create -R "$GITHUB_REPOSITORY" --assignee "$GITHUB_REPOSITORY_OWNER" \
+            --title "The site cannot follow Arke $TAG" \
+            --body "It failed in $RUN. Visitors still have what worked before. Close this issue to try again within the hour."

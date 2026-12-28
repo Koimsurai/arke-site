@@ -22,8 +22,9 @@
     "e2e": "playwright test",
     "lighthouse": "pnpm dlx @lhci/cli@0.15.1 autorun --config=.config/lighthouserc.cjs",
     "check:links": "node scripts/check-links.mjs",
-    "sync:changelog": "node scripts/sync-changelog.mjs",
+    "e2e:arke": "playwright test --config playwright.arke.config.ts",
     "sync:icons": "node scripts/sync-icons.mjs",
+    "sync:release": "node scripts/sync-release.mjs",
     "sync:texts": "node scripts/sync-texts.mjs"
   },
   "dependencies": {

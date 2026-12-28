@@ -1,7 +1,7 @@
 # Going live
 
 The site is at [arke.page](https://arke.page): a container on a server that runs nginx, with Cloudflare in front.
-Nothing is deployed by itself. On the server:
+Changes of the site are not deployed by themselves. On the server:
 
 ```sh
 bash deploy/update.sh             # gets main, builds it, starts it on http://127.0.0.1:13590 and checks arke.page
@@ -19,11 +19,24 @@ says how long (`src/start.ts`): after five minutes the next visitor still gets t
 that the new one. Pages from before an update find their scripts and pictures, because the container keeps the files of
 earlier builds for 30 days (`deploy/start.sh`, `server/routes/assets`).
 
-## The real Arke
+## New versions of Arke
 
-The first screen shows the real Arke to visitors whose computer can run it. It is built apart from the site, with
-`bash arke-web/build.sh <Arke checkout>`, see [arke-web/README.md](../arke-web/README.md). Without it everyone gets the
-window that the site draws itself.
+The site follows Arke's releases by itself, in two halves:
+
+- **GitHub does the work.** `.github/workflows/arke.yml` looks for a new release every hour. It writes the version and
+  the changelog into the site, runs the tests and commits to `main`. It also builds that release for browsers, because the
+  first screen shows the real Arke to visitors whose computer can run it, starts it in a browser, and keeps it as a
+  release of this repository.
+- **The server gets the result.** Cron runs `deploy/follow.sh` every hour. When `main` has a new version of Arke, it puts
+  the site online, and goes back to the one before if that fails. When there is a new Arke for browsers, it downloads it
+  into `.arke-web`.
+
+Until everything worked, visitors keep what they have. An issue says what failed. GitHub stops looking when nothing has
+changed in this repository for 60 days, and shows a button to go on.
+
+How Arke is built for browsers is part of Arke (`web/README.md` there), and its CI checks that it still can be. It needs
+WebGPU, and shared memory for its threads. Browsers only allow that on pages that are isolated from others, which is why
+the site sends the headers `cross-origin-opener-policy` and `cross-origin-embedder-policy`.
 
 ## Visits and errors
 

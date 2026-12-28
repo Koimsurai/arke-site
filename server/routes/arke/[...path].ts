@@ -15,7 +15,7 @@ const missing = () => new Response(null, { status: 404, headers: { 'cache-contro
 const sizeOf = async (file: string) => (await stat(file).catch(() => null))?.size;
 
 /**
- * The real Arke for the first screen, which arke-web/build.sh puts into a folder of its own for every build. /arke/now
+ * The real Arke for the first screen, which deploy/follow.sh puts into a folder of its own for every build. /arke/now
  * says which one is the newest. Without the folder there is none, and the page keeps the window it has.
  */
 export default defineHandler(async (event) => {

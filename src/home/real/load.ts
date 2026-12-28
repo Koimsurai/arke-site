@@ -4,7 +4,7 @@ import semiBold from '@expo-google-fonts/noto-sans-thai/600SemiBold/NotoSansThai
 import bold from '@expo-google-fonts/noto-sans-thai/700Bold/NotoSansThai_700Bold.ttf?url';
 import type { Locale } from '@/i18n/locales';
 
-/** What the web build of Arke offers. See arke-web/README.md. */
+/** What Arke offers when it is built for browsers: `crates/app/src/web/page.rs` in its repository. */
 export interface Arke {
   /** Puts a file there. `size` can be more than its bytes, and `age` is in minutes. */
   arke_file(path: string, bytes: Uint8Array, size: number, age: number): void;

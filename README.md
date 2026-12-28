@@ -32,8 +32,9 @@ pnpm install
 pnpm dev                              # http://localhost:13998
 ```
 
-The real Arke is not part of this: it is [built apart from the site](arke-web/README.md), and without it the lighter
-window stays.
+The real Arke is not part of this, and without it the lighter window stays. To have it, unpack `arke-web.tar.gz` from the
+[releases](https://github.com/Koimsurai/arke-site/releases) into a folder and name that folder in the environment
+variable `ARKE_WEB`.
 
 | Command | What it does |
 | --- | --- |
@@ -41,16 +42,18 @@ window stays.
 | `pnpm format` | Formats everything |
 | `pnpm test` | Unit tests |
 | `pnpm build && pnpm e2e` | Builds the site and tests it in a browser (`E2E_CHANNEL=msedge` uses the installed Edge) |
+| `pnpm build && pnpm e2e:arke` | Starts the real Arke that is in `.arke-web`, or in the folder `ARKE_WEB` names |
 | `pnpm build && pnpm lighthouse` | Accessibility, search engines and speed, with the reports in `.lighthouseci` |
 | `pnpm check:links` | Asks every address the site links to whether it is still there |
 | `pnpm sync:icons ../Arke` | Copies the icons from an Arke checkout |
-| `pnpm sync:changelog ../Arke v0.15.0` | Copies the changelogs of that release |
+| `pnpm sync:release ../Arke v0.15.0` | Brings changelogs, version, size and stars to that release |
 
-With each Arke release, run `sync:changelog` and update `src/lib/release.ts`; a test checks that both name the same one.
+To look at a pull request without building it, get the site from its CI run: `gh run download <run> -n site -D .output`,
+then `pnpm start`.
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org), the same way as in Arke;
-`git config core.hooksPath .githooks` checks them. How the site gets onto its server is in
-[docs/deployment.md](docs/deployment.md).
+`git config core.hooksPath .githooks` checks them. How the site gets onto its server, and how it follows the releases of
+Arke, is in [docs/deployment.md](docs/deployment.md).
 
 ## Something wrong?
 

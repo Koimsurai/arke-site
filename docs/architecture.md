@@ -10,7 +10,6 @@ TanStack Start renders the pages on the server, and Nitro serves them. There is 
 - `src/home/real`: the real Arke, in place of that window. `load.ts` decides who gets it and downloads it once the mouse
   has moved, `files.ts` gives it the files and folders of the window it takes over from, and `window.ts` tells the page
   what happens to them. Everything has to work in both.
-- `arke-web`: how Arke is built for browsers.
 - `src/speed`: the second screen. The same files go into Arke and into File Explorer, side by side at the speed that was
   measured: `pour.ts` runs the windows and `stream.ts` draws the files on their way, which come down from the first
   screen. The numbers are in `tasks.ts`; they come from Arke's `docs/benchmarks.md`.
