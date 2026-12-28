@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Puts a new release of Arke online once GitHub has tested and built everything (.github/workflows/arke.yml). Cron runs
-# it every hour on the server:
+# Follows the releases of Arke. When there is a new one, it lets GitHub test and build everything
+# (.github/workflows/arke.yml), and an hour later it puts the result online. Cron runs it every hour on the server, where
+# gh has to be signed in:
 #   17 * * * * bash ~/Server/arke-site/deploy/follow.sh
 # Other changes of the site wait for the next release of Arke, or for deploy/update.sh. After three failures in a row it
 # opens an issue and waits for the next change on main.
@@ -27,6 +28,17 @@ version() {
   git show "$1:src/lib/release.ts" | awk -F "'" '/^export const RELEASE/ { print $2 }'
 }
 
+# Lets GitHub work when the site ($1 is its version of Arke) or the Arke for browsers is behind the latest release. From
+# here, because the schedules of GitHub itself may not start for hours.
+start() {
+  local tag
+  tag=$(gh api repos/Koimsurai/Arke/releases/latest --jq .tag_name) || return 1
+  if [ "$tag" != "v$1" ] || ! gh release view "arke-$tag" -R "$repo" > /dev/null; then
+    echo "GitHub gets to work on Arke $tag."
+    gh workflow run arke.yml -R "$repo" --ref main
+  fi
+}
+
 follow() {
   local out=$PWD/.arke-web now wanted name answer
   mkdir -p "$work" "$out"
@@ -38,14 +50,16 @@ follow() {
   # Builds that were replaced more than a day ago. Until then, a page that is open may still need them.
   [ -z "$now" ] || find "$out" -mindepth 1 -maxdepth 1 -type d -mtime +0 ! -name "$now" -exec rm -r {} +
 
+  exec > "$work/log" 2>&1
+  date
   git fetch -q origin main
   key=$(git rev-parse origin/main)
-  [ "$(tr '\n' ' ' 2> /dev/null < "$work/failed")" != "$key 3 " ] || return 0
-  exec > "$work/log" 2>&1
-  trap '[ $? = 0 ] || failed' EXIT
-  date
-
   wanted=$(version origin/main)
+  # Even after three failures here, because a new release may be what helps.
+  start "$wanted" || echo 'GitHub could not be asked; the next hour tries again.'
+
+  [ "$(tr '\n' ' ' 2> /dev/null < "$work/failed")" != "$key 3 " ] || return 0
+  trap '[ $? = 0 ] || failed' EXIT
   [[ $wanted =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "'$wanted' is not a version"; return 1; }
   # A file, because update.sh gets the new commit before it can fail.
   [ "$(version HEAD)" = "$wanted" ] || touch "$work/behind"

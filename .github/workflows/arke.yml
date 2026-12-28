@@ -1,10 +1,9 @@
 name: arke
 
 # Follows the releases of Arke. A new one is written into the site (version, size, stars and changelog), and built for
-# browsers, which becomes a release of this repository. The server looks for both every hour: deploy/follow.sh.
+# browsers, which becomes a release of this repository. The server starts this when there is a new release, and gets both
+# afterwards: deploy/follow.sh.
 on:
-  schedule:
-    - cron: '47 * * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -34,13 +33,11 @@ jobs:
             --jq 'select(any(.assets[]; .name == "arke-setup.exe")) | .tag_name')
           [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "No finished release: '$tag'"; exit 0; }
 
-          # It failed before. Closing the issue or starting this by hand tries again.
-          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
-            open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 200 --json title --jq '.[].title')
-            if grep -qxF "The site cannot follow Arke $tag" <<< "$open"; then
-              echo "There is an open issue about $tag."
-              exit 0
-            fi
+          # It failed before. Closing the issue tries again.
+          open=$(gh issue list -R "$GITHUB_REPOSITORY" --state open --limit 200 --json title --jq '.[].title')
+          if grep -qxF "The site cannot follow Arke $tag" <<< "$open"; then
+            echo "There is an open issue about $tag."
+            exit 0
           fi
 
           has=$(gh api "repos/$GITHUB_REPOSITORY/contents/src/lib/release.ts?ref=main" \
