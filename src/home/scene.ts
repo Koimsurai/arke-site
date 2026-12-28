@@ -117,7 +117,7 @@ class HeroScene {
     this.files = this.disk.site;
     // A bow that comes along from another page is there first: building the sky would make it stumble.
     void Promise.all([graphicsAwake(), stageNow()?.still()]).then(() => {
-      if (!signal.aborted) this.light();
+      if (!signal.aborted) this.light(signal);
     });
 
     this.geometry = measure(hero.clientWidth, hero.clientHeight);
@@ -289,9 +289,9 @@ class HeroScene {
   }
 
   /** Brings in the picture behind the page. */
-  private light() {
+  private light(signal: AbortSignal) {
     const canvas = find<HTMLCanvasElement>(this.hero, '#sky');
-    this.sky = Sky.create(canvas, this.library, seededRandom(20261224), this.reduced);
+    this.sky = Sky.create(canvas, signal, this.library, seededRandom(20261224), this.reduced);
     this.shards = this.sky && new Shards(this.sky.gl, this.reduced);
     this.hero.classList.toggle('flat', !this.sky);
     this.sky?.resize(this.geometry);

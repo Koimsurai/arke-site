@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vite-plus/test';
+import type { GL } from './gl';
 import { Pacer } from './pacer';
-import { ratioFor } from './sharpness';
+import { ratioFor, Sharpness } from './sharpness';
 
 /** How many pictures a screen with this many refreshes a second gets in its third second. */
 function drawn(refreshes: number, full = false): number {
@@ -36,12 +37,28 @@ describe('the pacer', () => {
 
 describe('the resolution', () => {
   it('stays while the graphics card is fast enough', () => {
-    expect(ratioFor(2, 7.9, 1)).toBe(2);
+    expect(ratioFor(2, 4.9)).toBe(2);
   });
 
-  it('goes down as far as the time asks for, but not below the lowest', () => {
-    expect(ratioFor(2, 11.4, 1)).toBe(1.25);
-    expect(ratioFor(1.5, 60, 1)).toBe(1);
-    expect(ratioFor(1, 60, 4 / 3)).toBe(1);
+  it('goes down as far as the time asks for, but not below 1', () => {
+    expect(ratioFor(2, 8)).toBe(1.5);
+    expect(ratioFor(1.5, 60)).toBe(1);
+    expect(ratioFor(1, 60)).toBe(1);
+  });
+
+  it('goes down soon when the page can hardly be scrolled, and is remembered for the next visit', () => {
+    // Without a way to ask the graphics card.
+    const gl = { getExtension: () => null } as unknown as GL;
+    /** How many pictures it takes to go down, with this many seconds between them. */
+    const picturesUntilLower = (sharpness: Sharpness, passed: number) => {
+      for (let i = 1; i < 200; i++) if (sharpness.lower(i * passed)) return i;
+      return Infinity;
+    };
+    expect(picturesUntilLower(new Sharpness(gl, 'slow', 2), 0.03)).toBeGreaterThanOrEqual(90);
+    const first = new Sharpness(gl, 'very slow', 2);
+    expect(picturesUntilLower(first, 0.1)).toBeLessThan(25);
+    expect(first.ratio).toBeLessThan(2);
+    expect(new Sharpness(gl, 'very slow', 2).ratio).toBe(first.ratio);
+    expect(new Sharpness(gl, 'another one', 2).ratio).toBe(2);
   });
 });

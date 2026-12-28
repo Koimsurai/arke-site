@@ -51,13 +51,14 @@ export class Field {
   /** Many of the names will be of the files in `first`. Writing them all takes a while, so it calls `pause` in between. */
   static async create(
     canvas: HTMLCanvasElement,
+    signal: AbortSignal,
     computer: Computer,
     first: Uint32Array,
     random: Random,
     font: string,
     pause: () => Promise<void>,
   ): Promise<Field | null> {
-    const gl = glOf(canvas, true);
+    const gl = glOf(canvas, signal, true);
     if (!gl?.getExtension('EXT_color_buffer_float') && !gl?.getExtension('EXT_color_buffer_half_float')) return null;
     if (gl.getParameter(gl.MAX_TEXTURE_SIZE) < LANE_LENGTH) return null;
     const pen = document.createElement('canvas').getContext('2d', { alpha: false, willReadFrequently: true });
@@ -87,7 +88,7 @@ export class Field {
     private readonly pen: CanvasRenderingContext2D,
     private readonly font: string,
   ) {
-    this.sharpness = new Sharpness(gl, Math.min(2, Math.max(1.5, devicePixelRatio)));
+    this.sharpness = new Sharpness(gl, 'field', Math.min(2, Math.max(1.5, devicePixelRatio)));
     this.back = new Program(gl, FULLSCREEN, BACK, BACK_UNIFORMS);
     this.ribbon = new Program(gl, RIBBON_VERTEX, RIBBON_FRAGMENT, RIBBON_UNIFORMS);
     this.blur = new Blur(gl);

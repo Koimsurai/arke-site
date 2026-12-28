@@ -7,9 +7,13 @@ const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render/i;
  * Null without a graphics card: drawing in software would freeze the page, so it shows its plain version instead.
  * With `alpha` the page shows through wherever the picture is not opaque.
  */
-export function glOf(canvas: HTMLCanvasElement, alpha = false): GL | null {
+export function glOf(canvas: HTMLCanvasElement, signal: AbortSignal, alpha = false): GL | null {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha, failIfMajorPerformanceCaveat: true });
   if (!gl) return null;
+  // The browser only gives the graphics card its memory back when it cleans up, which can be many pages later. A canvas
+  // that stays in the page is used again, and never gets another context.
+  const letGo = () => canvas.isConnected || gl.getExtension('WEBGL_lose_context')?.loseContext();
+  signal.addEventListener('abort', () => setTimeout(letGo));
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
   return SOFTWARE.test(renderer) ? null : gl;

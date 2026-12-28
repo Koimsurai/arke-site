@@ -41,8 +41,8 @@ export class Stream {
   private stroke: [number, number] = [1, 1];
   readonly sharpness: Sharpness;
 
-  static create(canvas: HTMLCanvasElement): Stream | null {
-    const gl = glOf(canvas, true);
+  static create(canvas: HTMLCanvasElement, signal: AbortSignal): Stream | null {
+    const gl = glOf(canvas, signal, true);
     return gl && new Stream(canvas, gl);
   }
 
@@ -50,7 +50,7 @@ export class Stream {
     private readonly canvas: HTMLCanvasElement,
     private readonly gl: GL,
   ) {
-    this.sharpness = new Sharpness(gl, Math.min(2, Math.max(1.5, devicePixelRatio)));
+    this.sharpness = new Sharpness(gl, 'stream', Math.min(2, Math.max(1.5, devicePixelRatio)));
     this.back = new Program(gl, FULLSCREEN, BACK, BACK_UNIFORMS);
     this.file = new Program(gl, FILE_VERTEX, FILE_FRAGMENT, FILE_UNIFORMS);
     this.empty = gl.createVertexArray();

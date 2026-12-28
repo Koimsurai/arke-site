@@ -36,8 +36,8 @@ export class Strands {
   private shape: Shape | null = null;
   readonly sharpness: Sharpness;
 
-  static create(canvas: HTMLCanvasElement): Strands | null {
-    const gl = glOf(canvas, true);
+  static create(canvas: HTMLCanvasElement, signal: AbortSignal): Strands | null {
+    const gl = glOf(canvas, signal, true);
     return gl && new Strands(canvas, gl);
   }
 
@@ -45,7 +45,7 @@ export class Strands {
     private readonly canvas: HTMLCanvasElement,
     private readonly gl: GL,
   ) {
-    this.sharpness = new Sharpness(gl, Math.min(2, Math.max(1.5, devicePixelRatio)));
+    this.sharpness = new Sharpness(gl, 'strands', Math.min(2, Math.max(1.5, devicePixelRatio)));
     this.strand = new Program(gl, STRAND_VERTEX, STRAND_FRAGMENT, STRAND_UNIFORMS);
     this.star = new Program(gl, STAR_VERTEX, STAR_FRAGMENT, STAR_UNIFORMS);
     this.empty = gl.createVertexArray();

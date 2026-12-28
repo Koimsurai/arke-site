@@ -109,7 +109,7 @@ export class Pour {
     const canvas = find<HTMLCanvasElement>(section, 'canvas');
     void graphicsAwake().then(() => {
       if (signal.aborted) return;
-      this.stream = Stream.create(canvas);
+      this.stream = Stream.create(canvas, signal);
       section.classList.toggle('flat', !this.stream);
       this.layout();
     });
