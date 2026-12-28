@@ -21,18 +21,18 @@ earlier builds for 30 days (`deploy/start.sh`, `server/routes/assets`).
 
 ## New versions of Arke
 
-The site follows Arke's releases by itself, in two halves:
+The site follows Arke's releases by itself. Cron runs `deploy/follow.sh` every hour on the server:
 
-- **GitHub does the work.** `.github/workflows/arke.yml` looks for a new release every hour. It writes the version and
-  the changelog into the site, runs the tests and commits to `main`. It also builds that release for browsers, because the
-  first screen shows the real Arke to visitors whose computer can run it, starts it in a browser, and keeps it as a
-  release of this repository.
-- **The server gets the result.** Cron runs `deploy/follow.sh` every hour. When `main` has a new version of Arke, it puts
-  the site online, and goes back to the one before if that fails. When there is a new Arke for browsers, it downloads it
-  into `.arke-web`.
+- **GitHub does the work.** When there is a new release, the server starts `.github/workflows/arke.yml` there. It writes
+  the version and the changelog into the site, runs the tests and commits to `main`. It also builds that release for
+  browsers, because the first screen shows the real Arke to visitors whose computer can run it, starts it in a browser,
+  and keeps it as a release of this repository.
+- **The server gets the result** the next time. When `main` has a new version of Arke, it puts the site online, and goes
+  back to the one before if that fails. When there is a new Arke for browsers, it downloads it into `.arke-web`.
 
-Until everything worked, visitors keep what they have. An issue says what failed. GitHub stops looking when nothing has
-changed in this repository for 60 days, and shows a button to go on.
+Until everything worked, visitors keep what they have. An issue says what failed. The server starts the workflow because
+GitHub's own schedules may not start for hours. `gh` has to be signed in on the server for that; what the last run did is
+in `~/.cache/arke-site/log`.
 
 How Arke is built for browsers is part of Arke (`web/README.md` there), and its CI checks that it still can be. It needs
 WebGPU, and shared memory for its threads. Browsers only allow that on pages that are isolated from others, which is why
