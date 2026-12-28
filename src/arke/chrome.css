@@ -254,8 +254,6 @@ button.nav-row:hover {
   min-width: 0;
   padding: 7px 2px 5px;
   border-radius: 8px;
-  background: rgba(var(--grey), 0.03);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
   color: var(--muted);
   font-size: 12px;
   line-height: 1.4;
@@ -269,12 +267,12 @@ button.nav-row:hover {
 }
 
 .favorites button:hover {
-  background: var(--wash);
+  background: var(--wash-strong);
+  color: var(--bright);
 }
 
 .favorites button.on {
   background: rgba(var(--grey), 0.1);
-  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
   color: var(--bright);
 }
 
