@@ -25,8 +25,19 @@ function parse(json: string): unknown {
 const has = <K extends string>(value: unknown, key: K): value is Record<K, unknown> =>
   typeof value === 'object' && value !== null && key in value;
 
-/** Extensions that visitors have change pages too, and what is blocked of theirs is none of our business. */
-const EXTENSION = /^[a-z-]+-extension/;
+const urlIn = (report: object, key: string): URL | null => {
+  const value = has(report, key) ? String(report[key]) : '';
+  return URL.canParse(value) ? new URL(value) : null;
+};
+
+/**
+ * Whether one of our own files asked for what was blocked. Extensions, apps and translators that visitors have put
+ * something into every page, and hardly ever does the browser say that it was them.
+ */
+function isAskedByUs(report: object): boolean {
+  const [page, source] = [urlIn(report, 'document-uri'), urlIn(report, 'source-file')];
+  return source !== null && source.origin === page?.origin && /^\/(?:assets|arke)\//.test(source.pathname);
+}
 
 /** Anyone can send something here, so only what our own pages send goes on. */
 function isOurs(kind: Kind, body: string): boolean {
@@ -35,9 +46,8 @@ function isOurs(kind: Kind, body: string): boolean {
     return has(head, 'dsn') && head.dsn === REPORTS.dsn;
   }
   const sent = parse(body);
-  if (!has(sent, 'csp-report') || typeof sent['csp-report'] !== 'object' || !sent['csp-report']) return false;
-  const report = sent['csp-report'];
-  return !['source-file', 'blocked-uri'].some((key) => has(report, key) && EXTENSION.test(String(report[key])));
+  const report = has(sent, 'csp-report') ? sent['csp-report'] : null;
+  return typeof report === 'object' && report !== null && isAskedByUs(report);
 }
 
 /**

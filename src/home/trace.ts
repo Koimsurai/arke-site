@@ -63,7 +63,8 @@ export function trace({ hero, elements, bounds, step, dragged, panel, picture, i
   canvas.width = Math.ceil(width / step);
   canvas.height = Math.ceil(height / step);
   const g = canvas.getContext('2d', { willReadFrequently: true });
-  if (!g) return { places: new Float32Array(), colors: new Uint8Array() };
+  // It has no size when the visitor has left for another page.
+  if (!g || !canvas.width || !canvas.height) return { places: new Float32Array(), colors: new Uint8Array() };
   g.scale(1 / step, 1 / step);
   g.translate(-left, -top);
   g.textBaseline = 'alphabetic';

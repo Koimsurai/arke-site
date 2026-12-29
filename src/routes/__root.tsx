@@ -4,7 +4,7 @@ import { HeadContent, Outlet, Scripts, createRootRoute, redirect } from '@tansta
 import logo from '@/assets/arke/logo.svg?url';
 import share from '@/assets/share.jpg?url';
 import { LocaleProvider } from '@/i18n/LocaleProvider';
-import { addressIn, LOCALES, localeIn, pageIn } from '@/i18n/locales';
+import { addressIn, LOCALES, localeIn, pageIn, withoutText } from '@/i18n/locales';
 import { createI18n } from '@/i18n/start-i18n';
 import { loadTexts } from '@/i18n/texts';
 import { preferredLocale } from '@/i18n/visitor';
@@ -17,10 +17,11 @@ import { BowStage } from '@/stage/BowStage';
 export const Route = createRootRoute({
   // Every page has its language in its address. The ones without, such as `/` and `/docs`, lead to the visitor's.
   beforeLoad: async ({ location }) => {
-    const locale = localeIn(location.pathname) ?? preferredLocale();
-    if (location.pathname.split('/')[1] !== locale) {
+    const pathname = withoutText(location.pathname);
+    const locale = localeIn(pathname) ?? preferredLocale();
+    if (pathname !== location.pathname || pathname.split('/')[1] !== locale) {
       throw redirect({
-        href: `${addressIn(locale, location.pathname)}${location.searchStr}`,
+        href: `${addressIn(locale, pathname)}${location.searchStr}`,
         statusCode: 307,
         headers: { 'Cache-Control': 'private, no-store', Vary: 'Accept-Language, Cookie' },
       });

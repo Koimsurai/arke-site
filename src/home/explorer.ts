@@ -368,7 +368,7 @@ export class Explorer {
       (place) =>
         `<button data-place="${place}"${this.lit(place === this.place)}>${iconOf(place, 20)}${name(place)}</button>`,
     ).join('');
-    for (const button of root.querySelectorAll<HTMLElement>('.side :is(.nav-row, .tool)[data-place]')) {
+    for (const button of root.querySelectorAll<HTMLElement>('.side .nav-row[data-place], .side .tool[data-place]')) {
       button.classList.toggle('on', button.dataset.place === this.place);
     }
     const tabs = this.tabsOf(this.here);

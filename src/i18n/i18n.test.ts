@@ -4,7 +4,7 @@ import { seededRandom } from '@/home/random';
 import { isDaytime } from '@/home/site-files';
 import { Computer } from '@/search/computer';
 import { parseQuery } from '@/search/query';
-import { addressIn, LOCALES, localeFor, localeIn, pageIn, type Locale } from './locales';
+import { addressIn, LOCALES, localeFor, localeIn, pageIn, withoutText, type Locale } from './locales';
 import { createI18n } from './start-i18n';
 import { loadTexts, textsIn } from './texts';
 
@@ -26,6 +26,11 @@ test('an address says its language', () => {
     '/zh-TW',
   ]);
   expect(['/en', '/en/docs', '/'].map(pageIn)).toEqual(['/', '/docs', '/']);
+});
+
+test('what was written right after a link is no part of it', () => {
+  const typed = ['/', '/zh-CN/docs/faq', '/zh-CN这个', '/zh-CN%e8%bf%99', '/en/docs/）。', '/这', '/en and more'];
+  expect(typed.map(withoutText)).toEqual(['/', '/zh-CN/docs/faq', '/zh-CN', '/zh-CN', '/en/docs', '/', '/en']);
 });
 
 test.each([

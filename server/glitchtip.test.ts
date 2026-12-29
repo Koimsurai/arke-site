@@ -37,8 +37,11 @@ test('our own errors go on, without the address of the visitor', async () => {
   );
 });
 
-test('what the security policy blocked goes on', async () => {
-  await passOn('security', post(blocked({ 'blocked-uri': 'https://example.com/a.js' })));
+const page = 'https://arke.page/en';
+const elsewhere = { 'document-uri': page, 'blocked-uri': 'https://example.com/a.js' };
+
+test('what the security policy blocked of our own goes on', async () => {
+  await passOn('security', post(blocked({ ...elsewhere, 'source-file': 'https://arke.page/assets/a.js' })));
   expect(upstream).toHaveBeenCalledOnce();
 });
 
@@ -49,8 +52,11 @@ test.each([
   ['security', blocked('text')],
   ['security', '{}'],
   ['security', 'null'],
-  ['security', blocked({ 'source-file': 'chrome-extension', 'blocked-uri': 'inline' })],
-  ['security', blocked({ 'blocked-uri': 'moz-extension://a/b.js' })],
+  ['security', blocked(elsewhere)],
+  ['security', blocked({ ...elsewhere, 'source-file': page })],
+  ['security', blocked({ ...elsewhere, 'source-file': 'chrome-extension' })],
+  ['security', blocked({ ...elsewhere, 'source-file': 'https://example.com/assets/a.js' })],
+  ['security', blocked({ 'source-file': 'https://arke.page/assets/a.js' })],
 ] as const)('anything else stops here and gets the same answer: %s %s', async (kind, body) => {
   expect((await passOn(kind, post(body))).status).toBe(202);
   expect(upstream).not.toHaveBeenCalled();

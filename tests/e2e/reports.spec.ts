@@ -9,17 +9,17 @@ const received = async (request: APIRequestContext, word: string) => {
   return all.filter(({ body }) => body.includes(word));
 };
 
-const breakWith = (page: Page, message: string, where: 'error' | 'promise') =>
-  page.evaluate(
-    ([text, kind]) => {
-      if (kind === 'promise') void Promise.reject(new Error(text));
-      else
-        setTimeout(() => {
-          throw new Error(text);
-        });
-    },
-    [message, where],
-  );
+/** Does it from a file of the site: what other scripts do is not reported. */
+async function breakWith(page: Page, message: string, where: 'error' | 'promise' | 'blocked') {
+  const file = `/assets/broken-${message}.js`;
+  const body = {
+    error: `throw new Error('${message}');`,
+    promise: `void Promise.reject(new Error('${message}'));`,
+    blocked: `new Image().src = 'https://example.com/${message}.png';`,
+  }[where];
+  await page.route(`**${file}`, (route) => route.fulfill({ contentType: 'text/javascript', body }));
+  await page.addScriptTag({ url: file });
+}
 
 for (const where of ['error', 'promise'] as const) {
   test(`an ${where} on the page reaches GlitchTip, without what it need not know`, async ({ page, request }) => {
@@ -46,19 +46,31 @@ test('errors in a loop do not flood it, and the package comes with the first one
   await expect.poll(async () => (await received(request, word)).length).toBe(10);
   await page.waitForTimeout(500);
   expect(await received(request, word)).toHaveLength(10);
-  expect(sent.slice(before).filter((url) => url.endsWith('.js'))).not.toHaveLength(0);
+  expect(sent.slice(before).filter((url) => url.endsWith('.js') && !url.includes(word))).not.toHaveLength(0);
 });
 
 test('what the security policy blocks is reported', async ({ page, request }) => {
   await page.goto('/en/docs/faq');
   const word = `blocked-${Date.now()}`;
-  await page.evaluate((name) => {
-    const image = new Image();
-    image.src = `https://example.com/${name}.png`;
-  }, word);
+  await breakWith(page, word, 'blocked');
   await expect
     .poll(async () => (await received(request, word)).map(({ url }) => url))
     .toEqual(['/api/7/security/?sentry_key=secret']);
+});
+
+test('what others put into the page is not reported', async ({ page, request }) => {
+  await page.goto('/en/docs/faq');
+  const word = `foreign-${Date.now()}`;
+  await page.evaluate((name) => {
+    new Image().src = `https://example.com/${name}.png`;
+    setTimeout(() => {
+      throw new Error(name);
+    });
+  }, word);
+  // Whatever is sent at all is there by the time this one is.
+  await breakWith(page, `after-${word}`, 'error');
+  await expect.poll(async () => (await received(request, `after-${word}`)).length).toBe(1);
+  expect(await received(request, word)).toHaveLength(1);
 });
 
 test('visits are not counted without a name from Plausible', async ({ page }) => {

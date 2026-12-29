@@ -36,6 +36,17 @@ test.describe('an address without a language', () => {
     const response = await request.get('/zh-tw/docs', { maxRedirects: 0 });
     expect(response.headers().location).toBe('/zh-TW/docs');
   });
+
+  test('and one with the text that came after the link lead to the page', async ({ request }) => {
+    for (const [typed, meant] of [
+      ['/zh-CN这个网站', '/zh-CN'],
+      ['/ja/docs/faq）。', '/ja/docs/faq'],
+      ['/这', '/en'],
+    ]) {
+      const response = await request.get(encodeURI(typed), { maxRedirects: 0, headers: { 'accept-language': 'en' } });
+      expect([response.status(), response.headers().location]).toEqual([307, meant]);
+    }
+  });
 });
 
 for (const language of LANGUAGES) {

@@ -1,3 +1,4 @@
+import '@/lib/missing';
 import { isNotFound, isRedirect } from '@tanstack/react-router';
 import { StartClient } from '@tanstack/react-start/client';
 import { StrictMode, startTransition } from 'react';
