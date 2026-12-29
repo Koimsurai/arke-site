@@ -31,8 +31,9 @@ const urlIn = (report: object, key: string): URL | null => {
 };
 
 /**
- * Whether one of our own files asked for what was blocked. Extensions, apps and translators that visitors have put
- * something into every page, and hardly ever does the browser say that it was them.
+ * Whether the browser says that one of our own files asked for what was blocked. Extensions, apps and translators that
+ * visitors have put something into every page. For pictures and fonts it never says who asked, so those stay here too:
+ * if one of ours was blocked, the tests of the pages would fail.
  */
 function isAskedByUs(report: object): boolean {
   const [page, source] = [urlIn(report, 'document-uri'), urlIn(report, 'source-file')];

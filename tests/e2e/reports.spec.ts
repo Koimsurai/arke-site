@@ -15,7 +15,7 @@ async function breakWith(page: Page, message: string, where: 'error' | 'promise'
   const body = {
     error: `throw new Error('${message}');`,
     promise: `void Promise.reject(new Error('${message}'));`,
-    blocked: `new Image().src = 'https://example.com/${message}.png';`,
+    blocked: `fetch('https://example.com/${message}').catch(() => undefined);`,
   }[where];
   await page.route(`**${file}`, (route) => route.fulfill({ contentType: 'text/javascript', body }));
   // Not with addScriptTag, which fails when the security policy blocks something.
