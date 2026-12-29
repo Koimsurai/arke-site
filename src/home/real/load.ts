@@ -56,8 +56,15 @@ async function isUpToIt(): Promise<boolean> {
   if (!matchMedia('(hover: hover) and (pointer: fine) and (min-width: 1100px)').matches) return false;
   // Arke draws its own colours, and a screen reader finds nothing in a picture.
   if (matchMedia('(forced-colors: active)').matches) return false;
-  const adapter = await gpu.requestAdapter();
-  return adapter !== null && !adapter.info.isFallbackAdapter;
+  // Some browsers have WebGPU and then cannot draw with it. Arke would try WebGL instead, which breaks it, so this asks
+  // for all that Arke asks for.
+  const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' });
+  if (!adapter || adapter.info.isFallbackAdapter) return false;
+  const { maxTextureDimension2D } = adapter.limits;
+  const device = await adapter.requestDevice({ requiredLimits: { maxTextureDimension2D } });
+  const drawn = document.createElement('canvas').getContext('webgpu');
+  device.destroy();
+  return drawn !== null && (await gpu.requestAdapter()) !== null;
 }
 
 async function fetched(url: string): Promise<Response> {

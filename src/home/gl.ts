@@ -9,7 +9,9 @@ const SOFTWARE = /swiftshader|llvmpipe|softpipe|basic render/i;
  */
 export function glOf(canvas: HTMLCanvasElement, signal: AbortSignal, alpha = false): GL | null {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha, failIfMajorPerformanceCaveat: true });
-  if (!gl) return null;
+  if (!gl || gl.isContextLost()) return null;
+  // The driver can crash, or the browser takes the context back. The page then goes on without the picture.
+  canvas.addEventListener('webglcontextlost', () => canvas.closest('section')?.classList.add('flat'), { signal });
   // The browser only gives the graphics card its memory back when it cleans up, which can be many pages later. A canvas
   // that stays in the page is used again, and never gets another context.
   const letGo = () => canvas.isConnected || gl.getExtension('WEBGL_lose_context')?.loseContext();
@@ -62,8 +64,12 @@ export class Program<Name extends string> {
     gl.linkProgram(this.program);
   }
 
-  /** Whether it can be used without waiting. Any other question makes the page stand still until it is compiled. */
+  /**
+   * Whether it can be used without waiting, which it never can once the context is lost. Any other question makes the
+   * page stand still until it is compiled.
+   */
   get ready(): boolean {
+    if (this.gl.isContextLost()) return false;
     if (this.places || !this.parallel) return true;
     return this.gl.getProgramParameter(this.program, this.parallel.COMPLETION_STATUS_KHR) === true;
   }

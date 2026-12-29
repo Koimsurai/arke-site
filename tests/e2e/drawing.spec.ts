@@ -33,5 +33,17 @@ test('all screens are drawn', async ({ page }) => {
     }).toPass({ timeout: 60_000 });
   }
   await expect(page.locator('.finder')).not.toHaveClass(/flat/);
+
+  // The driver crashes, and the page goes on without its pictures.
+  await page.evaluate(() => {
+    for (const canvas of document.querySelectorAll('canvas')) {
+      canvas.getContext('webgl2')?.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+  });
+  for (const screen of ['.get', '.finder', '.speed', '.hero']) {
+    await page.locator(screen).evaluate((section) => section.scrollIntoView());
+    await expect(page.locator(screen)).toHaveClass(/flat/);
+    await page.waitForTimeout(300);
+  }
   expect(problems).toEqual([]);
 });

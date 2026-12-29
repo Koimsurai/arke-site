@@ -103,7 +103,9 @@ export class Stage {
     private readonly canvas: HTMLCanvasElement,
     signal: AbortSignal,
   ) {
-    this.context = canvas.getContext('2d');
+    const context = canvas.getContext('2d');
+    // Browsers from before 2022 cannot paint it, and get their pages without a bow.
+    this.context = context && 'createConicGradient' in context ? context : null;
     this.pacer.rest(signal);
     addEventListener(
       'scroll',

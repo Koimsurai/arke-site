@@ -134,7 +134,7 @@ export class Hands {
     if (!tab) return;
     const half = this.placeOf(find(this.window, '.desk-main'));
     const to = { x: half.x + half.width * 0.75, y: half.y + half.height * 0.33 };
-    await this.glide({ tab: tab.id }, find(this.window, `[data-tab="${tab.id}"]`), to, 'split', signal);
+    await this.glide({ tab: tab.id }, await this.shown(`[data-tab="${tab.id}"]`, signal), to, 'split', signal);
     this.act({ type: 'merge', tab: tab.id });
   }
 
@@ -149,17 +149,28 @@ export class Hands {
     const from = this.desk.files[panes[1]].length > this.desk.files[panes[0]].length ? 1 : 0;
     const [{ id }] = this.desk.files[panes[from]];
     this.act({ type: 'select', pane: from, file: id, how: 'only' });
-    const target = this.placeOf(find(this.window, `[data-pane="${1 - from}"]`));
+    const target = this.placeOf(await this.shown(`[data-pane="${1 - from}"]`, signal));
     const to = { x: target.x + target.width / 2, y: target.y + target.height * 0.4 };
     const cargo = { files: [id], from: panes[from] };
     await this.glide(
       cargo,
-      find(this.window, `[data-pane="${from}"] [data-file="${id}"]`),
+      await this.shown(`[data-pane="${from}"] [data-file="${id}"]`, signal),
       to,
       panes[1 - from],
       signal,
     );
     this.act({ type: 'move', files: [id], to: panes[1 - from] });
+  }
+
+  /** An element that `act` may only just have brought: React puts it into the page a moment later. */
+  private async shown(selector: string, signal: AbortSignal): Promise<Element> {
+    for (;;) {
+      const element = this.window.querySelector(selector);
+      if (element) return element;
+      // oxlint-disable-next-line no-await-in-loop -- frame by frame
+      await new Promise(requestAnimationFrame);
+      if (signal.aborted) throw new Stopped();
+    }
   }
 
   private async glide(
@@ -236,7 +247,8 @@ export class Hands {
   private follow(start: PointerEvent, take: () => Cargo | null, onClick: () => void) {
     const { ghost, onDrag, signal } = this.setup;
     const life = new AbortController();
-    const listen = listenUntil(AbortSignal.any([life.signal, signal]));
+    signal.addEventListener('abort', () => life.abort(), { signal: life.signal });
+    const listen = listenUntil(life.signal);
     let drag: Drag | null = null;
     let still = true;
     const end = () => {
@@ -244,7 +256,7 @@ export class Hands {
       ghost.style.translate = '';
       onDrag(null);
     };
-    followPointer<PointerEvent>(AbortSignal.any([life.signal, signal]), 'pointermove', (e) => {
+    followPointer<PointerEvent>(life.signal, 'pointermove', (e) => {
       if (still && Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < SLACK) return;
       const cargo = still ? take() : drag?.cargo;
       still = false;

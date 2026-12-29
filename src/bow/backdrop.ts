@@ -83,9 +83,11 @@ export class Backdrop {
 
   private layout() {
     const { section, window: panel } = this.setup;
-    if (!this.strands) return;
+    const [end, photo] = ['[data-bow-end]', '[data-photo-frame]'].map((place) => document.querySelector(place));
+    // They are the first to go when the visitor leaves for another page.
+    if (!this.strands || !end || !photo) return;
     const { width, height } = this.canvas.getBoundingClientRect();
-    const button = onPage(find(document, '[data-bow-end]'));
+    const button = onPage(end);
     // On phones the button is a little smaller.
     const scale = button.width / 2 / (EYE.half + EYE.tip);
     const eye = {
@@ -95,7 +97,7 @@ export class Backdrop {
       height: EYE.height * scale,
       tip: EYE.tip * scale,
     };
-    this.points = courseThrough(onPage(find(document, '[data-photo-frame]')), eye, width);
+    this.points = courseThrough(onPage(photo), eye, width);
     course = this.points;
     const { y: top } = onPage(section);
     const behind = panel ? onPage(panel) : { x: 0, y: top, width: 0, height: 0 };

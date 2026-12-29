@@ -23,6 +23,12 @@ export const LOCALES = Object.keys(LANGUAGES) as Locale[];
 /** For everyone whose language is not here. */
 export const DEFAULT_LOCALE: Locale = 'en';
 
+/**
+ * An address up to the first letter that none of ours has. Many programs take what is written right after a link for a
+ * part of it, as in `https://arke.page/zh-CN这个网站`.
+ */
+export const withoutText = (pathname: string): string => pathname.replace(/(?:\/?(?:[^!-~]|%[89a-f])).*$/i, '') || '/';
+
 /** The language an address starts with, even if someone typed `/zh-tw`. */
 export function localeIn(pathname: string): Locale | undefined {
   const first = pathname.split('/')[1].toLowerCase();

@@ -76,6 +76,8 @@ export class Rail implements Scene {
 
   private measure() {
     const { text, sky, stage, root, onPlaces } = this.options;
+    // Nothing has a size any more when the visitor leaves for another page, and the bow would jump into the corner.
+    if (!sky.isConnected) return;
     const { width, height } = stage;
     const box = text.getBoundingClientRect();
     this.right = box.right;
@@ -85,7 +87,7 @@ export class Rail implements Scene {
     this.arch = {
       centre: over.left + over.width / 2,
       ground: over.bottom + scrollY,
-      radius: over.height - ABOVE,
+      radius: Math.max(1, over.height - ABOVE),
     };
     const tops = this.marks.map(({ id }) => {
       const section = document.getElementById(id);

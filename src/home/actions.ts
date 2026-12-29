@@ -515,6 +515,12 @@ export class Actions {
       hero.classList.remove('dragging');
     };
     const follow = (e: MouseEvent) => {
+      const ids = this.chosen;
+      // They can be deleted with the keys while they are held.
+      if (!ids.length) {
+        end();
+        return;
+      }
       if (!moving) {
         if (Math.hypot(e.clientX - start.clientX, e.clientY - start.clientY) < DRAG_START) return;
         moving = true;
@@ -522,7 +528,6 @@ export class Actions {
         ghost.hidden = false;
       }
       point(explorer.dropAt(document.elementFromPoint(e.clientX, e.clientY)));
-      const ids = this.chosen;
       const { name, kind } = disk.entry(ids[0]);
       const verb = e.ctrlKey ? 'desk.copyTo' : 'desk.moveTo';
       const to = target?.place;
