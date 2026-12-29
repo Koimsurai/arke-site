@@ -18,7 +18,8 @@ async function breakWith(page: Page, message: string, where: 'error' | 'promise'
     blocked: `new Image().src = 'https://example.com/${message}.png';`,
   }[where];
   await page.route(`**${file}`, (route) => route.fulfill({ contentType: 'text/javascript', body }));
-  await page.addScriptTag({ url: file });
+  // Not with addScriptTag, which fails when the security policy blocks something.
+  await page.evaluate((src) => document.head.append(Object.assign(document.createElement('script'), { src })), file);
 }
 
 for (const where of ['error', 'promise'] as const) {
